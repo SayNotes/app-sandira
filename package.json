@@ -1,0 +1,35 @@
+{
+  "name": "sandira",
+  "version": "0.1.0",
+  "private": true,
+  "packageManager": "pnpm@12.28.0",
+  "description": "Sandira (Sanding & Suara) — Platform audit anggaran desa/kelurahan berbasis Quadratic Voting & Policy Diff-Checker",
+  "scripts": {
+    "dev": "turbo run dev",
+    "build": "turbo run build",
+    "lint": "eslint .",
+    "typecheck": "turbo run typecheck",
+    "test": "turbo run test",
+    "test:coverage": "turbo run test:coverage",
+    "test:e2e": "pnpm --filter @sandira/web test:e2e",
+    "db:generate": "pnpm --filter @sandira/db db:generate",
+    "db:migrate": "pnpm --filter @sandira/db db:migrate",
+    "db:seed": "pnpm --filter @sandira/seed-data seed",
+    "format": "prettier --write \"**/*.{ts,tsx,mts,mjs,json,md}\""
+  },
+  "devDependencies": {
+    "@eslint/js": "^9.21.0",
+    "@types/node": "^22.13.9",
+    "@vitest/coverage-v8": "^3.0.7",
+    "eslint": "^9.21.0",
+    "prettier": "^3.5.3",
+    "tsx": "^4.19.3",
+    "turbo": "^2.4.4",
+    "typescript": "^5.8.2",
+    "typescript-eslint": "^8.26.0",
+    "vitest": "^3.0.7"
+  },
+  "engines": {
+    "node": ">=22.0.0"
+  }
+}
