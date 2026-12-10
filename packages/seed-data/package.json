@@ -1,0 +1,22 @@
+{
+  "name": "@sandira/seed-data",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "exports": {
+    ".": "./src/index.ts"
+  },
+  "scripts": {
+    "typecheck": "tsc --noEmit",
+    "lint": "eslint src test",
+    "test": "vitest run",
+    "seed": "tsx src/seed.ts"
+  },
+  "dependencies": {
+    "@sandira/db": "workspace:*",
+    "@sandira/engine": "workspace:*",
+    "@sandira/shared": "workspace:*",
+    "bcryptjs": "^3.0.2",
+    "exceljs": "^4.4.0"
+  }
+}
