@@ -1,0 +1,14 @@
+# Kredit Foto
+
+Foto pendukung diambil dari Wikimedia Commons dan diperkecil (maks. 1600 px, WebP).
+
+| File | Judul asli | Pembuat | Lisensi | Sumber |
+|---|---|---|---|---|
+| hero-bg.webp, hero-fg.webp | Gedung IKN (foto dari tim) | — | Perlu dikonfirmasi tim | Disediakan tim; langit diganti & gedung dipotong untuk efek hero |
+| pemungutan-suara.webp | Inserting ballot in Nusantara (2024).jpg | Humas Otorita Ibu Kota Nusantara | Public domain | https://commons.wikimedia.org/wiki/File:Inserting_ballot_in_Nusantara_(2024).jpg |
+| istana-garuda.webp | Istana Garuda IKN.png | Dianrana | CC0 | https://commons.wikimedia.org/wiki/File:Istana_Garuda_IKN.png |
+| kemenko-konstruksi.webp | Kemenko1 di IKN.jpg | Gov. of Indonesia | Public domain | https://commons.wikimedia.org/wiki/File:Kemenko1_di_IKN.jpg |
+| kawasan-inti.webp | Nusantara, June 2024.png | PUPR Permukiman Kaltim (East Kalimantan Public Works and Public Housing Office)as watermarked in the video | Public domain | https://commons.wikimedia.org/wiki/File:Nusantara,_June_2024.png |
+| plaza-seremoni.webp | Plaza Seremoni.jpg | Nusantara city gov. office | Public domain | https://commons.wikimedia.org/wiki/File:Plaza_Seremoni.jpg |
+| rs-nusantara.webp | RSUP Ibu Kota Nusantara.jpg | Hukmas RSIKN | CC BY 4.0 | https://commons.wikimedia.org/wiki/File:RSUP_Ibu_Kota_Nusantara.jpg |
+| trem-otonom.webp | Trem otonom terpadu IKN.jpg | Nusantara gov. city office in Indonesia | Public domain | https://commons.wikimedia.org/wiki/File:Trem_otonom_terpadu_IKN.jpg |

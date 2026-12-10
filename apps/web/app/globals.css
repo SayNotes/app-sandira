@@ -1,0 +1,152 @@
+@import "tailwindcss";
+
+/*
+ * Palet Sandira: Sky Blue #2C99D6 (utama), Cloud White #F8FAFC (latar),
+ * Scarlet Red #EB2F33 (satu warna aksen untuk ajakan & peringatan).
+ */
+@theme {
+  --color-sky: #2c99d6;
+  --color-sky-50: #eef7fc;
+  --color-sky-100: #d7edf8;
+  --color-sky-200: #aedaf1;
+  --color-sky-300: #7cc3e8;
+  --color-sky-600: #1f7fb8;
+  --color-sky-700: #176fa3;
+  --color-sky-800: #135a85;
+  --color-sky-900: #0e4466;
+
+  --color-cloud: #f8fafc;
+  --color-scarlet: #eb2f33;
+  --color-scarlet-50: #fdeeee;
+  --color-scarlet-600: #d32226;
+  --color-scarlet-700: #b0191d;
+
+  --color-ink: #0b1f33;
+  --color-ink-soft: #33475b;
+  --color-muted: #5f7186;
+  --color-line: #e3e9f0;
+  --color-line-strong: #cfd8e3;
+
+  /* Status diff: selalu dipasangkan dengan ikon + teks (SKPL-NF-08) */
+  --color-ok: #0e8a5f;
+  --color-ok-50: #e8f6ef;
+  --color-warn: #b45309;
+  --color-warn-50: #fdf3e4;
+  --color-inject: #6d3fd1;
+  --color-inject-50: #f1ecfd;
+  --color-scope: #64748b;
+  --color-scope-50: #f1f5f9;
+
+  --font-sans: var(--font-jakarta), ui-sans-serif, system-ui, sans-serif;
+  --font-mono: var(--font-jetbrains), ui-monospace, SFMono-Regular, monospace;
+
+  --radius-card: 1.25rem;
+  --shadow-soft: 0 1px 2px rgb(11 31 51 / 0.04), 0 8px 24px -12px rgb(11 31 51 / 0.12);
+  --shadow-lift: 0 2px 4px rgb(11 31 51 / 0.05), 0 24px 48px -24px rgb(11 31 51 / 0.28);
+
+  --animate-rise: rise 0.9s cubic-bezier(0.16, 1, 0.3, 1) both;
+  --animate-fade: fade 1.2s ease both;
+  --animate-drawer: drawer 0.35s cubic-bezier(0.16, 1, 0.3, 1) both;
+
+  @keyframes rise {
+    from {
+      opacity: 0;
+      transform: translateY(28px);
+    }
+    to {
+      opacity: 1;
+      transform: translateY(0);
+    }
+  }
+  @keyframes fade {
+    from {
+      opacity: 0;
+    }
+    to {
+      opacity: 1;
+    }
+  }
+  @keyframes drawer {
+    from {
+      transform: translateX(100%);
+    }
+    to {
+      transform: translateX(0);
+    }
+  }
+}
+
+@layer base {
+  html {
+    scroll-behavior: smooth;
+    -webkit-tap-highlight-color: transparent;
+  }
+  body {
+    background: var(--color-cloud);
+    color: var(--color-ink);
+    font-feature-settings: "ss01", "cv11";
+    -webkit-font-smoothing: antialiased;
+  }
+  ::selection {
+    background: var(--color-sky-200);
+    color: var(--color-ink);
+  }
+  :focus-visible {
+    outline: 2px solid var(--color-sky);
+    outline-offset: 2px;
+    border-radius: 6px;
+  }
+  @media (prefers-reduced-motion: reduce) {
+    *,
+    *::before,
+    *::after {
+      animation-duration: 0.01ms !important;
+      animation-iteration-count: 1 !important;
+      transition-duration: 0.01ms !important;
+      scroll-behavior: auto !important;
+    }
+  }
+}
+
+@utility num {
+  font-variant-numeric: tabular-nums;
+}
+
+@utility gutter {
+  padding-inline: 1.25rem;
+  @media (width >= 48rem) {
+    padding-inline: 2rem;
+  }
+  @media (width >= 80rem) {
+    padding-inline: 3rem;
+  }
+}
+
+/* Judul hero raksasa ala poster: dipakai untuk "SANDIRA" */
+@utility display-xxl {
+  font-weight: 800;
+  letter-spacing: -0.045em;
+  line-height: 0.8;
+}
+
+/* Cetak Berita Acara: sembunyikan semua kecuali lembar A4 */
+@media print {
+  @page {
+    size: A4;
+    margin: 0;
+  }
+  body * {
+    visibility: hidden;
+  }
+  .print-sheet,
+  .print-sheet * {
+    visibility: visible;
+  }
+  .print-sheet {
+    position: absolute;
+    inset: 0 auto auto 0;
+    width: 210mm;
+    box-shadow: none !important;
+    border: 0 !important;
+  }
+}
