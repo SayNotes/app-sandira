@@ -33,7 +33,7 @@ export function AboutSection() {
     { value: "0", unit: "NIK", label: "Nomor KK/NIK tidak disimpan" },
   ];
   return (
-    <section id="tentang" className="gutter scroll-mt-6 py-20 md:py-28">
+    <section id="tentang" className="gutter scroll-mt-6 py-20 md:py-28 flex min-h-svh flex-col justify-center">
       <div className="grid grid-cols-1 gap-12 lg:grid-cols-12 lg:gap-10">
         <div className="lg:col-span-7">
           <SectionTitle
@@ -114,7 +114,7 @@ const FLOW = [
 
 export function FlowSection() {
   return (
-    <section id="alur" className="scroll-mt-6 border-y border-line bg-white py-20 md:py-28">
+    <section id="alur" className="scroll-mt-6 border-y border-line bg-white py-20 md:py-28 flex min-h-svh flex-col justify-center">
       <div className="gutter flex flex-col justify-between gap-8 md:flex-row md:items-end">
         <SectionTitle
           eyebrow="Alur kerja"
@@ -156,7 +156,7 @@ export function FlowSection() {
 
 export function QvSection() {
   return (
-    <section id="fitur" className="gutter scroll-mt-6 py-20 md:py-28">
+    <section id="fitur" className="gutter scroll-mt-6 py-20 md:py-28 flex min-h-svh flex-col justify-center">
       <div className="grid grid-cols-1 gap-12 lg:grid-cols-12">
         <div className="lg:col-span-4">
           <SectionTitle
@@ -196,7 +196,7 @@ export function DiffPreviewSection() {
   const visible = rows.filter((r) => r.diffStatus !== "OUT_OF_SCOPE").slice(0, 9);
 
   return (
-    <section className="bg-ink py-20 text-white md:py-28">
+    <section className="bg-ink py-20 text-white md:py-28 flex min-h-svh flex-col justify-center">
       <div className="gutter grid grid-cols-1 gap-10 lg:grid-cols-12">
         <div className="flex flex-col gap-6 lg:col-span-4">
           <Eyebrow tone="dark">Policy diff-checker</Eyebrow>
@@ -283,7 +283,7 @@ export function DiffPreviewSection() {
 export function CaseStudiesSection() {
   const slugs: CaseSlug[] = ["sukamaju-2026", "tembalang-2026", "wanasari-2026"];
   return (
-    <section id="studi-kasus" className="gutter scroll-mt-6 py-20 md:py-28">
+    <section id="studi-kasus" className="gutter scroll-mt-6 py-20 md:py-28 flex min-h-svh flex-col justify-center">
       <div className="flex flex-col justify-between gap-8 md:flex-row md:items-end">
         <SectionTitle
           eyebrow="Sandbox 1-klik"
@@ -363,7 +363,7 @@ const ROLES = [
 
 export function RolesSection() {
   return (
-    <section className="border-t border-line bg-white py-20 md:py-28">
+    <section className="border-t border-line bg-white py-20 md:py-28 flex min-h-svh flex-col justify-center">
       <div className="gutter">
         <SectionTitle
           eyebrow="Empat peran"
@@ -410,7 +410,7 @@ export function VerifySection() {
     <section id="verifikasi" className="relative isolate scroll-mt-6 overflow-hidden">
       <Image src={PHOTOS.rsNusantara} alt="" fill sizes="100vw" className="-z-10 object-cover" />
       <div className="absolute inset-0 -z-10 bg-[linear-gradient(90deg,rgb(11_31_51/0.92)_0%,rgb(11_31_51/0.78)_45%,rgb(19_90_133/0.35)_100%)]" />
-      <div className="gutter grid min-h-[640px] grid-cols-1 items-center gap-12 py-20 text-white md:py-28 lg:grid-cols-12">
+      <div className="gutter grid min-h-svh grid-cols-1 items-center gap-12 py-20 text-white md:py-28 lg:grid-cols-12">
         <div className="lg:col-span-6">
           <Eyebrow tone="dark">Integritas data</Eyebrow>
           <h2 className="mt-5 text-[clamp(2rem,4.6vw,4rem)] leading-[1.02] font-bold tracking-[-0.035em] text-balance">
@@ -470,7 +470,7 @@ export function VerifySection() {
 
 export function CtaSection() {
   return (
-    <section className="gutter py-20 md:py-28">
+    <section className="gutter py-20 md:py-28 flex min-h-svh flex-col justify-center">
       <Card className="relative overflow-clip border-0 bg-sky p-8 text-white md:p-14">
         <div className="pointer-events-none absolute -top-24 -right-24 size-[420px] rounded-full bg-white/10" />
         <div className="pointer-events-none absolute -bottom-32 left-1/3 size-[320px] rounded-full bg-sky-600/40" />
