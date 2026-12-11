@@ -104,19 +104,20 @@ Database memiliki 4 trigger aktif (`packages/db/src/triggers.ts`) yang akan mele
 
 ## 6. Pedoman Visual & UI/UX (*Civic Code-Review Dashboard*)
 
-- **Palet Token CSS Wajib:**
-  - Latar halaman `--bg: #F7F8FA`, permukaan kartu/panel `--surface: #FFFFFF`, garis 1 px `--border: #E3E6EB`
-  - Teks utama `--text: #111827`, teks sekunder `--text-muted: #5B6472`, aksen utama `--brand: #1D4ED8`
-  - Semantik status diff (hanya dipakai untuk makna status, bukan dekorasi):
-    - `MATCHED` (*Terealisasi*): `#047857` / latar `#ECFDF5` + ikon `+`
-    - `MODIFIED` (*Berubah Pagu*): `#B45309` / latar `#FFFBEB` + ikon `~`
-    - `DROPPED` (*Dicoret*): `#6B7280` / latar `#F3F4F6` (judul dicoret) + ikon `−`
-    - `INJECTED` (*Sisipan*): `#DC2626` / latar `#FEF2F2` + ikon `!`
+- **Palet Token CSS Wajib** (didefinisikan di `apps/web/app/globals.css` lewat `@theme` Tailwind v4; pakai kelas utilitasnya, jangan menulis hex langsung di komponen):
+  - Aksen utama **Sky** `--color-sky: #2C99D6` (gradasi `sky-50` … `sky-900` untuk latar lembut & teks tautan), latar halaman **Cloud** `--color-cloud: #F8FAFC`, permukaan kartu/panel `#FFFFFF`, aksen peringatan **Scarlet** `--color-scarlet: #EB2F33`
+  - Teks utama `--color-ink: #0B1F33`, teks sekunder `--color-muted: #5F7186`, garis 1 px `--color-line: #E3E9F0` (`--color-line-strong: #CFD8E3`)
+  - Semantik status diff (hanya dipakai untuk makna status, bukan dekorasi; peta lengkap di `DIFF_STYLE` pada `apps/web/components/ui.tsx`):
+    - `MATCHED` (*Terealisasi*): `--color-ok: #0E8A5F` / latar `#E8F6EF` + ikon centang
+    - `MODIFIED` (*Berubah Pagu*): `--color-warn: #B45309` / latar `#FDF3E4` + ikon tren naik/turun
+    - `DROPPED` (*Dicoret*): Scarlet `#B0191D` / latar `#FDEEEE` + ikon silang
+    - `INJECTED` (*Sisipan*): `--color-inject: #6D3FD1` / latar `#F1ECFD` + ikon tambah
+    - `OUT_OF_SCOPE` (*Di Luar Lingkup*): `--color-scope: #64748B` / latar `#F1F5F9` + ikon minus
 - **Tipografi:** `Plus Jakarta Sans` untuk teks antarmuka; `JetBrains Mono` dengan `tabular-nums` untuk nominal Rupiah, persentase selisih, kode usulan (`USL-2026-001`), dan hash SHA-256.
 - **Aksesibilitas & Responsivitas:**
   - Status tidak pernah dibedakan dengan warna saja (selalu sertakan **ikon + label teks**).
   - Rapi tanpa *horizontal scroll* pada lebar layar `375px` hingga `1440px`; `DiffSplitView` berubah dari 2 kolom berdampingan menjadi kartu bertab `V1 / V2` pada layar `< 768px`.
-  - Hormati `prefers-reduced-motion` dan pastikan fokus keyboard (`2px` `--brand`) terlihat jelas serta `CommitDrawer` dapat ditutup dengan `Esc`.
+  - Hormati `prefers-reduced-motion` dan pastikan fokus keyboard (outline `2px` Sky) terlihat jelas serta `CommitDrawer` dapat ditutup dengan `Esc`.
 
 ---
 

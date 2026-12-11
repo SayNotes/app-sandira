@@ -131,9 +131,9 @@ Juri dan pengunjung dapat langsung mencoba seluruh fitur dalam 1 klik melalui **
 
 ### Token Pemilih Warga Demo
 
-- Siklus **Sukamaju 2026**: `SKMJ-2026-WRG2`, `SKMJ-2026-WRG3`, `SKMJ-2026-WRG4`
-- Siklus **Tembalang 2026**: `TMBL-2026-WRG2`, `TMBL-2026-WRG3`
-- Siklus **Wanasari 2026**: `WNSR-2026-WRG2`, `WNSR-2026-WRG3`
+- Siklus **Sukamaju 2026**: `SKMJ-WRG2-QV26`, `SKMJ-WRG3-QV26`, `SKMJ-WRG4-QV26`
+- Siklus **Tembalang 2026**: `TMBG-WRG2-QV26`, `TMBG-WRG3-QV26`
+- Siklus **Wanasari 2026**: `WNSR-WRG2-QV26`, `WNSR-WRG3-QV26`
 
 *(Catatan: Seluruh wilayah, nama, dan nominal pada studi kasus adalah data fiktif untuk demonstrasi.)*
 

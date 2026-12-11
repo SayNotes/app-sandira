@@ -4,7 +4,14 @@
   "private": true,
   "type": "module",
   "exports": {
-    ".": "./src/index.ts"
+    ".": "./src/index.ts",
+    "./canonical": "./src/canonical.ts",
+    "./qv": "./src/qv.ts",
+    "./match": "./src/match.ts",
+    "./diff": "./src/diff.ts",
+    "./score": "./src/score.ts",
+    "./normalize": "./src/normalize.ts",
+    "./similarity": "./src/similarity.ts"
   },
   "scripts": {
     "typecheck": "tsc --noEmit",
