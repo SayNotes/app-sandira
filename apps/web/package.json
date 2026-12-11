@@ -8,23 +8,40 @@
     "build": "next build",
     "start": "next start --port 3000",
     "typecheck": "tsc --noEmit",
-    "lint": "eslint app components lib"
+    "lint": "eslint app components lib proxy.ts",
+    "test:e2e": "playwright test"
   },
   "dependencies": {
+    "@radix-ui/react-dialog": "^1.1.6",
+    "@radix-ui/react-popover": "^1.1.6",
+    "@radix-ui/react-tabs": "^1.1.3",
+    "@radix-ui/react-toast": "^1.2.6",
+    "@radix-ui/react-tooltip": "^1.1.8",
+    "@react-pdf/renderer": "^4.3.0",
+    "@sandira/db": "workspace:*",
     "@sandira/engine": "workspace:*",
     "@sandira/seed-data": "workspace:*",
     "@sandira/shared": "workspace:*",
+    "@supabase/supabase-js": "^2.49.1",
+    "@tanstack/react-query": "^5.67.2",
+    "bcryptjs": "^3.0.2",
+    "date-fns": "^4.1.0",
+    "jose": "^6.0.10",
     "lucide-react": "^1.89.0",
     "next": "^16.5.1",
     "qrcode": "^1.5.4",
     "react": "^19.3.1",
-    "react-dom": "^19.3.1"
+    "react-dom": "^19.3.1",
+    "recharts": "^2.15.1",
+    "zod": "^3.24.2"
   },
   "devDependencies": {
+    "@playwright/test": "^1.51.0",
     "@tailwindcss/postcss": "^4.3.5",
     "@types/qrcode": "^1.5.5",
     "@types/react": "^19.2.0",
     "@types/react-dom": "^19.2.0",
+    "postcss": "^8.5.3",
     "tailwindcss": "^4.3.5"
   }
 }

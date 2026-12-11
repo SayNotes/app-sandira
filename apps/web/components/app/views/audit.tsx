@@ -4,8 +4,9 @@ import { useEffect, useMemo, useState } from "react";
 import { Download, FlaskConical, Link2, RotateCcw, ShieldAlert, ShieldCheck } from "lucide-react";
 import { GENESIS_HASH } from "@sandira/shared/constants";
 import { ROLE_LABELS, type AuditAction } from "@sandira/shared/enums";
-import { demo } from "@/lib/demo/store";
-import { verifyChain, type ChainVerification } from "@/lib/demo/logic";
+import { apiDownload } from "@/lib/api/client";
+import { useAudit, useAuditVerify } from "@/lib/api/hooks";
+import { forgeOneEntry, verifyChain, type ChainVerification } from "@/lib/chain";
 import { AUDIT_LABELS } from "@/lib/labels";
 import { formatDateTime, shortHash } from "@/lib/format";
 import { Button, Card, inputClass, cx } from "@/components/ui";
@@ -34,8 +35,15 @@ const ACTION_DOT: Partial<Record<AuditAction, string>> = {
 };
 
 export function AuditView() {
-  const { cycle } = useCycleCtx();
-  const { busy, run } = useAction();
+  const { id } = useCycleCtx();
+  const { run } = useAction();
+  const auditQ = useAudit(id);
+  const serverCheck = useAuditVerify(id);
+  const [tampered, setTampered] = useState(false);
+  const audit = useMemo(() => {
+    const items = auditQ.data ?? [];
+    return tampered ? forgeOneEntry(items) : items;
+  }, [auditQ.data, tampered]);
   const [result, setResult] = useState<ChainVerification | null>(null);
   const [checking, setChecking] = useState(false);
   const [group, setGroup] = useState("all");
@@ -43,39 +51,31 @@ export function AuditView() {
 
   async function check() {
     setChecking(true);
-    const [res] = await Promise.all([verifyChain(cycle.audit), new Promise((r) => setTimeout(r, 450))]);
+    const [res] = await Promise.all([verifyChain(audit), new Promise((r) => setTimeout(r, 450)), serverCheck.refetch()]);
     setResult(res);
     setChecking(false);
   }
 
   useEffect(() => {
     let alive = true;
-    void verifyChain(cycle.audit).then((r) => alive && setResult(r));
+    void verifyChain(audit).then((r) => alive && setResult(r));
     return () => {
       alive = false;
     };
-  }, [cycle.audit]);
+  }, [audit]);
 
   const entries = useMemo(() => {
     const allowed = GROUPS.find((g) => g.key === group)?.actions ?? null;
     const q = query.trim().toLowerCase();
-    return [...cycle.audit]
+    return [...audit]
       .reverse()
       .filter((e) => !allowed || allowed.includes(e.action))
       .filter((e) => !q || `${e.seq} ${e.action} ${AUDIT_LABELS[e.action]} ${e.entityId} ${e.hash}`.toLowerCase().includes(q));
-  }, [cycle.audit, group, query]);
+  }, [audit, group, query]);
 
   const brokenSeq = result && !result.valid ? result.brokenAtSeq : null;
-  const tampered = !!cycle.tamperBackup;
 
-  const exportJson = () => {
-    const url = URL.createObjectURL(new Blob([JSON.stringify(cycle.audit, null, 2)], { type: "application/json" }));
-    const a = document.createElement("a");
-    a.href = url;
-    a.download = `jejak-audit-${cycle.id}.json`;
-    a.click();
-    URL.revokeObjectURL(url);
-  };
+  const exportJson = () => apiDownload(`/api/cycles/${id}/audit`, `jejak-audit-${id.slice(0, 8)}.json`);
 
   return (
     <>
@@ -83,7 +83,7 @@ export function AuditView() {
         kicker={<><span>Jejak audit</span><span className="rounded bg-cloud px-1.5 font-mono text-[10px] text-muted">F-17</span></>}
         title="Setiap perubahan tercatat dan saling mengunci"
         actions={
-          <Button variant="outline" size="sm" onClick={exportJson}>
+          <Button variant="outline" size="sm" onClick={() => void run("export", exportJson)}>
             <Download className="size-4" /> Unduh rantai (JSON)
           </Button>
         }
@@ -98,7 +98,7 @@ export function AuditView() {
               </span>
               <div>
                 <p className="text-lg font-bold">{!result ? "Memeriksa rantai…" : result.valid ? "Rantai utuh" : `Rantai putus di entri #${result.brokenAtSeq}`}</p>
-                <p className="text-sm text-white/70">{cycle.audit.length} entri · dihitung ulang di browser Anda</p>
+                <p className="text-sm text-white/70">{audit.length} entri · dihitung ulang di browser Anda</p>
               </div>
             </div>
             {result && !result.valid ? <p className="mt-4 rounded-xl bg-white/10 p-3 text-sm leading-relaxed">{result.reason}</p> : null}
@@ -110,7 +110,13 @@ export function AuditView() {
               <div>
                 <dt className="text-xs text-white/55">Hash kepala rantai</dt>
                 <dd className="mt-1">
-                  <HashBadge hash={cycle.audit[cycle.audit.length - 1]?.hash} tone="dark" />
+                  <HashBadge hash={audit[audit.length - 1]?.hash} tone="dark" />
+                </dd>
+              </div>
+              <div>
+                <dt className="text-xs text-white/55">Verifikasi server (PostgreSQL)</dt>
+                <dd className="mt-1 text-sm font-semibold">
+                  {serverCheck.data ? `${serverCheck.data.statusLabel} · ${serverCheck.data.chain.entryCount} entri${serverCheck.data.v1Verification ? (serverCheck.data.v1Verification.valid ? " · hash V1 cocok" : " · hash V1 tidak cocok") : ""}` : "memeriksa…"}
                 </dd>
               </div>
             </dl>
@@ -124,20 +130,20 @@ export function AuditView() {
               <FlaskConical className="size-4 text-scarlet" /> Uji manipulasi data
             </p>
             <p className="mt-1 text-sm leading-relaxed text-muted">
-              Simulasikan orang dalam yang diam-diam menambah 40 surat suara pada entri Commit V1. Lalu lihat rantai mendeteksinya.
+              Simulasikan orang dalam yang diam-diam menambah 40 surat suara pada entri Commit V1, lalu lihat rantai mendeteksinya. Perubahan hanya terjadi pada salinan di browser Anda.
             </p>
             <div className="mt-4 flex flex-wrap gap-2">
               {!tampered ? (
-                <Button variant="primary" size="sm" disabled={!!busy || cycle.audit.length < 3} onClick={() => run("tamper", () => demo.tamper(cycle.id), "Satu entri diubah diam-diam. Rantai sekarang rusak.")}>
+                <Button variant="primary" size="sm" disabled={audit.length < 3} onClick={() => setTampered(true)}>
                   Ubah satu entri
                 </Button>
               ) : (
-                <Button variant="dark" size="sm" disabled={!!busy} onClick={() => run("restore", () => demo.restoreTamper(cycle.id), "Entri asli dipulihkan. Rantai kembali utuh.")}>
+                <Button variant="dark" size="sm" onClick={() => setTampered(false)}>
                   <RotateCcw className="size-4" /> Pulihkan data asli
                 </Button>
               )}
             </div>
-            <p className="mt-3 text-xs text-muted">Hanya tersedia di sandbox. Di server, tabel audit bersifat append-only.</p>
+            <p className="mt-3 text-xs text-muted">Di server, tabel audit bersifat append-only: trigger PostgreSQL menolak UPDATE dan DELETE.</p>
           </Card>
         </div>
 

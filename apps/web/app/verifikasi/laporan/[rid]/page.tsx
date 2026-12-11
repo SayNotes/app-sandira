@@ -8,13 +8,15 @@ export async function generateMetadata({ params }: { params: Promise<{ rid: stri
   return { title: `Verifikasi ${decodeURIComponent(rid)}` };
 }
 
-export default async function VerifyReportPage({ params }: { params: Promise<{ rid: string }> }) {
+export default async function VerifyReportPage({ params, searchParams }: { params: Promise<{ rid: string }>; searchParams: Promise<{ h?: string | string[] }> }) {
   const { rid } = await params;
+  const { h } = await searchParams;
+  const shortHash = typeof h === "string" && /^[0-9a-f]{4,64}$/i.test(h) ? h.toLowerCase() : null;
   return (
     <>
       <SiteHeader />
       <main>
-        <VerifyReportView rid={decodeURIComponent(rid)} />
+        <VerifyReportView rid={decodeURIComponent(rid)} h={shortHash} />
       </main>
       <SiteFooter />
     </>

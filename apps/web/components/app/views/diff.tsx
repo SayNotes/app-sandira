@@ -29,9 +29,10 @@ import {
 } from "@sandira/shared/enums";
 import { MAX_REASON_NOTE_LENGTH, MIN_REASON_NOTE_LENGTH } from "@sandira/shared/constants";
 import { requiresOfficialReason } from "@sandira/engine/diff";
-import { demo } from "@/lib/demo/store";
-import { can, diffSummary, latestReason, needsReason } from "@/lib/demo/logic";
-import type { DemoCycle, DemoDiffRow } from "@/lib/demo/types";
+import type { DiffRowViewDto } from "@sandira/shared";
+import { apiDownload, apiSend } from "@/lib/api/client";
+import { useDiff, useDiffHistory } from "@/lib/api/hooks";
+import type { CategoryBreakdown, DiffView as DiffViewData } from "@/lib/api/types";
 import { formatDateTime, formatPct, formatRupiah, formatRupiahShort, formatSignedPct, formatSignedRupiah } from "@/lib/format";
 import { Button, ButtonLink, Card, DIFF_STYLE, Field, StatusChip, inputClass, cx } from "@/components/ui";
 import { useCycleCtx } from "../cycle-shell";
@@ -50,22 +51,23 @@ const FILTERS: Array<{ key: Filter; label: string }> = [
   { key: "NEEDS_REASON", label: "Belum Ada Alasan" },
 ];
 
-function lookups(cycle: DemoCycle) {
-  return {
-    v1: new Map(cycle.proposals.map((p) => [p.id, p])),
-    v2: new Map((cycle.v2?.items ?? []).map((i) => [i.id, i])),
-  };
+type Row = DiffRowViewDto;
+
+function needsReason(row: Row): boolean {
+  return requiresOfficialReason(row.status) && row.reason === null;
 }
 
 export function DiffView() {
-  const { cycle } = useCycleCtx();
+  const { id, cycle } = useCycleCtx();
+  const diffQ = useDiff(id, cycle.status === "DIFFED" || cycle.status === "PUBLISHED");
+  const data = diffQ.data ?? null;
   const router = useRouter();
   const pathname = usePathname();
   const params = useSearchParams();
   const filter = (params.get("status") as Filter | null) ?? "ALL";
   const openId = params.get("baris");
-  const summary = diffSummary(cycle);
-  const { v1, v2 } = useMemo(() => lookups(cycle), [cycle]);
+  const summary = data?.summary ?? null;
+  const allRows = useMemo(() => data?.rows ?? [], [data]);
 
   const setParam = (key: string, value: string | null) => {
     const next = new URLSearchParams(params.toString());
@@ -74,7 +76,18 @@ export function DiffView() {
     router.replace(`${pathname}${next.size ? `?${next}` : ""}`, { scroll: false });
   };
 
-  if (!summary || !cycle.v2) {
+  if (diffQ.isPending && (cycle.status === "DIFFED" || cycle.status === "PUBLISHED")) {
+    return (
+      <>
+        <PageHeader kicker="Perbandingan" title="Perbandingan V1 vs V2" />
+        <div className="gutter py-8">
+          <div className="h-96 animate-pulse rounded-2xl bg-line/40" />
+        </div>
+      </>
+    );
+  }
+
+  if (!summary || !data) {
     return (
       <>
         <PageHeader kicker="Perbandingan" title="Perbandingan V1 vs V2" />
@@ -84,7 +97,7 @@ export function DiffView() {
             title="Belum ada yang dibandingkan"
             action={
               cycle.status === "LOCKED" ? (
-                <ButtonLink href={`/c/${cycle.id}/v2/unggah`} variant="primary">
+                <ButtonLink href={`/c/${id}/v2/unggah`} variant="primary">
                   Unggah APBDes final <ArrowRight className="size-4" />
                 </ButtonLink>
               ) : null
@@ -97,34 +110,17 @@ export function DiffView() {
     );
   }
 
-  const rows = cycle.diff.filter((r) => {
+  const rows = allRows.filter((r) => {
     if (filter === "ALL") return true;
     if (filter === "PENDING") return r.reviewState === "PENDING";
     if (filter === "NEEDS_REASON") return needsReason(r);
-    return r.diffStatus === filter;
+    return r.status === filter;
   });
   const countFor = (f: Filter) =>
-    f === "ALL" ? cycle.diff.length : f === "PENDING" ? summary.pendingReview : f === "NEEDS_REASON" ? summary.missingReason : summary.counts[f];
-  const openRow = cycle.diff.find((r) => r.id === openId) ?? null;
+    f === "ALL" ? allRows.length : f === "PENDING" ? summary.pendingReview : f === "NEEDS_REASON" ? summary.missingReason : summary.counts[f];
+  const openRow = allRows.find((r) => r.id === openId) ?? null;
 
-  const exportCsv = () => {
-    const lines = [
-      "status,peringkat_v1,kode_v1,judul_v1,pagu_v1,baris_v2,judul_v2,pagu_v2,selisih_persen,keyakinan,review,alasan,catatan",
-      ...cycle.diff.map((r) => {
-        const a = r.v1Id ? v1.get(r.v1Id) : null;
-        const b = r.v2Id ? v2.get(r.v2Id) : null;
-        const reason = latestReason(r);
-        const q = (s: string | null | undefined) => `"${(s ?? "").replace(/"/g, '""')}"`;
-        return [r.diffStatus, a?.rankOrder ?? "", a?.code ?? "", q(a?.title), a?.estBudget ?? "", b?.sourceRow ?? "", q(b?.title), b?.finalBudget ?? "", r.deltaPct ?? "", r.matchConfidence ?? "", r.reviewState, reason?.tag ?? "", q(reason?.note)].join(",");
-      }),
-    ].join("\n");
-    const url = URL.createObjectURL(new Blob([lines], { type: "text/csv" }));
-    const a = document.createElement("a");
-    a.href = url;
-    a.download = `diff-${cycle.id}-rev${cycle.v2!.revision}.csv`;
-    a.click();
-    URL.revokeObjectURL(url);
-  };
+  const exportCsv = () => apiDownload(`/api/cycles/${id}/diff/export.csv`, `sandira-diff-${id.slice(0, 8)}-rev${data.revision}.csv`);
 
   return (
     <>
@@ -133,9 +129,9 @@ export function DiffView() {
         title="Usulan warga vs APBDes final"
         actions={
           <>
-            <HashBadge hash={cycle.v1?.hash} label="V1" />
-            <HashBadge hash={cycle.v2.hash} label={`V2 rev ${cycle.v2.revision}`} />
-            <Button variant="outline" size="sm" onClick={exportCsv}>
+            <HashBadge hash={data.v1Hash} label="V1" />
+            <HashBadge hash={data.v2Hash} label={`V2 rev ${data.revision}`} />
+            <Button variant="outline" size="sm" onClick={() => void exportCsv()}>
               <Download className="size-4" /> Ekspor CSV
             </Button>
           </>
@@ -144,7 +140,7 @@ export function DiffView() {
 
       <div className="gutter flex flex-col gap-6 py-6">
         <div className="grid gap-4 lg:grid-cols-12">
-          <ScoreCard cycle={cycle} />
+          <ScoreCard data={data} />
           <Card className="flex flex-col justify-between gap-4 p-6 lg:col-span-3">
             <div>
               <p className="text-xs font-semibold tracking-wider text-muted uppercase">Total proyek sisipan</p>
@@ -180,7 +176,7 @@ export function DiffView() {
           </Card>
         </div>
 
-        <CategoryChart cycle={cycle} />
+        <CategoryChart items={data.categoryBreakdown} />
 
         <div className="flex gap-2 overflow-x-auto pb-1" role="tablist" aria-label="Saring status">
           {FILTERS.map((f) => {
@@ -217,20 +213,20 @@ export function DiffView() {
           ) : (
             <ul className="divide-y divide-line">
               {rows.map((r) => (
-                <DiffRowItem key={r.id} row={r} cycle={cycle} v1={v1} v2={v2} onOpen={() => setParam("baris", r.id)} />
+                <DiffRowItem key={r.id} row={r} onOpen={() => setParam("baris", r.id)} />
               ))}
             </ul>
           )}
         </Card>
       </div>
 
-      <RowDrawer row={openRow} onClose={() => setParam("baris", null)} />
+      <RowDrawer row={openRow} rows={allRows} onClose={() => setParam("baris", null)} />
     </>
   );
 }
 
-function ScoreCard({ cycle }: { cycle: DemoCycle }) {
-  const s = diffSummary(cycle)!;
+function ScoreCard({ data }: { data: DiffViewData }) {
+  const s = data.summary!;
   const r = 52;
   const c = 2 * Math.PI * r;
   return (
@@ -253,11 +249,12 @@ function ScoreCard({ cycle }: { cycle: DemoCycle }) {
   );
 }
 
-function CategoryChart({ cycle }: { cycle: DemoCycle }) {
+function CategoryChart({ items }: { items: CategoryBreakdown[] }) {
+  const byCat = new Map(items.map((i) => [i.category, i]));
   const data = CATEGORIES.map((cat) => ({
     cat,
-    v1: cycle.proposals.filter((p) => p.category === cat).reduce((s, p) => s + p.estBudget, 0),
-    v2: (cycle.v2?.items ?? []).filter((i) => i.category === cat && i.kind === "USULAN").reduce((s, i) => s + i.finalBudget, 0),
+    v1: byCat.get(cat)?.budgetV1 ?? 0,
+    v2: byCat.get(cat)?.budgetV2 ?? 0,
   })).filter((d) => d.v1 + d.v2 > 0);
   const max = Math.max(1, ...data.flatMap((d) => [d.v1, d.v2]));
   return (
@@ -266,7 +263,7 @@ function CategoryChart({ cycle }: { cycle: DemoCycle }) {
         <p className="font-bold">Anggaran per kategori</p>
         <p className="flex items-center gap-4 text-xs text-muted">
           <span className="flex items-center gap-1.5"><span className="size-2.5 rounded-sm bg-sky" /> V1 usulan warga</span>
-          <span className="flex items-center gap-1.5"><span className="size-2.5 rounded-sm bg-ink" /> V2 kegiatan jenis USULAN</span>
+          <span className="flex items-center gap-1.5"><span className="size-2.5 rounded-sm bg-ink" /> V2 APBDes final</span>
         </p>
       </div>
       <div className="mt-5 grid grid-cols-1 gap-x-10 gap-y-4 md:grid-cols-2">
@@ -293,13 +290,12 @@ function CategoryChart({ cycle }: { cycle: DemoCycle }) {
   );
 }
 
-function DiffRowItem({ row, cycle, v1, v2, onOpen }: { row: DemoDiffRow; cycle: DemoCycle; v1: ReturnType<typeof lookups>["v1"]; v2: ReturnType<typeof lookups>["v2"]; onOpen: () => void }) {
-  const a = row.v1Id ? v1.get(row.v1Id) : null;
-  const b = row.v2Id ? v2.get(row.v2Id) : null;
-  const reason = latestReason(row);
+function DiffRowItem({ row, onOpen }: { row: Row; onOpen: () => void }) {
+  const a = row.v1;
+  const b = row.v2;
+  const reason = row.reason;
   const missing = needsReason(row);
-  const clar = cycle.clarifications.filter((c) => c.diffId === row.id);
-  const style = DIFF_STYLE[row.diffStatus];
+  const style = DIFF_STYLE[row.status];
   return (
     <li>
       <button type="button" onClick={onOpen} className="group grid w-full grid-cols-1 text-left transition hover:bg-cloud/80 md:grid-cols-[minmax(0,1fr)_13rem_minmax(0,1fr)]">
@@ -307,11 +303,11 @@ function DiffRowItem({ row, cycle, v1, v2, onOpen }: { row: DemoDiffRow; cycle: 
           <span className={cx("absolute inset-y-0 left-0 w-1", style.bar)} aria-hidden />
           {a ? (
             <div className="flex gap-3">
-              <span className="num w-8 shrink-0 pt-0.5 font-mono text-xs text-muted">#{a.rankOrder}</span>
+              <span className="num w-8 shrink-0 pt-0.5 font-mono text-xs text-muted">#{a.rank}</span>
               <div className="min-w-0">
-                <p className={cx("font-semibold", row.diffStatus === "DROPPED" && "text-scarlet-700 line-through decoration-scarlet/40")}>{a.title}</p>
+                <p className={cx("font-semibold", row.status === "DROPPED" && "text-scarlet-700 line-through decoration-scarlet/40")}>{a.title}</p>
                 <p className="num mt-0.5 text-xs text-muted">
-                  {a.code} · {a.locationTag} · {formatRupiah(a.estBudget)} · {a.qvTotalVotes} suara
+                  {a.code} · {a.location} · {formatRupiah(a.budget)} · {a.votes} suara
                 </p>
               </div>
             </div>
@@ -320,12 +316,12 @@ function DiffRowItem({ row, cycle, v1, v2, onOpen }: { row: DemoDiffRow; cycle: 
           )}
         </div>
         <div className="flex flex-row flex-wrap items-center gap-2 px-5 pb-3 md:flex-col md:justify-center md:px-3 md:py-4">
-          <StatusChip status={row.diffStatus} deltaPct={row.deltaPct} />
+          <StatusChip status={row.status} deltaPct={row.deltaPct} />
           <span className="flex flex-wrap items-center justify-center gap-1.5 text-[11px]">
             {row.matchMethod === "CODE" ? <span className="rounded bg-cloud px-1.5 py-0.5 font-semibold text-muted">cocok kode</span> : null}
-            {row.matchMethod === "AUTO" && row.matchConfidence !== null ? (
-              <span className={cx("num rounded px-1.5 py-0.5 font-semibold", row.matchConfidence >= 0.8 ? "bg-sky-50 text-sky-700" : "bg-warn-50 text-warn")}>
-                keyakinan {Math.round(row.matchConfidence * 100)}%
+            {row.matchMethod === "AUTO" && row.confidence !== null ? (
+              <span className={cx("num rounded px-1.5 py-0.5 font-semibold", row.confidence >= 0.8 ? "bg-sky-50 text-sky-700" : "bg-warn-50 text-warn")}>
+                keyakinan {Math.round(row.confidence * 100)}%
               </span>
             ) : null}
             {row.matchMethod === "MANUAL" ? <span className="rounded bg-ink px-1.5 py-0.5 font-semibold text-white">manual</span> : null}
@@ -337,9 +333,9 @@ function DiffRowItem({ row, cycle, v1, v2, onOpen }: { row: DemoDiffRow; cycle: 
             <div className="flex gap-3">
               <span className="num w-10 shrink-0 pt-0.5 font-mono text-xs text-muted">r{b.sourceRow}</span>
               <div className="min-w-0">
-                <p className={cx("font-semibold", row.diffStatus === "INJECTED" && "text-inject")}>{b.title}</p>
+                <p className={cx("font-semibold", row.status === "INJECTED" && "text-inject")}>{b.title}</p>
                 <p className="num mt-0.5 text-xs text-muted">
-                  {b.locationTag} · {formatRupiah(b.finalBudget)} · {b.kind}
+                  {b.location} · {formatRupiah(b.budget)} · {b.kind}
                   {b.fundingSource ? ` · ${b.fundingSource}` : ""}
                 </p>
               </div>
@@ -368,9 +364,9 @@ function DiffRowItem({ row, cycle, v1, v2, onOpen }: { row: DemoDiffRow; cycle: 
                 <Check className="size-3" /> {REASON_TAG_LABELS[reason.tag]}
               </span>
             ) : null}
-            {clar.length > 0 ? (
+            {row.clarificationsOpen > 0 ? (
               <span className="inline-flex items-center gap-1 rounded-full bg-sky-50 px-2 py-0.5 text-[11px] font-semibold text-sky-700">
-                <MessageSquare className="size-3" /> {clar.length} klarifikasi
+                <MessageSquare className="size-3" /> {row.clarificationsOpen} klarifikasi terbuka
               </span>
             ) : null}
           </div>
@@ -380,10 +376,10 @@ function DiffRowItem({ row, cycle, v1, v2, onOpen }: { row: DemoDiffRow; cycle: 
   );
 }
 
-function RowDrawer({ row, onClose }: { row: DemoDiffRow | null; onClose: () => void }) {
-  const { cycle, role } = useCycleCtx();
+function RowDrawer({ row, rows, onClose }: { row: Row | null; rows: Row[]; onClose: () => void }) {
+  const { id, cycle, can, refresh } = useCycleCtx();
   const { busy, run } = useAction();
-  const { v1, v2 } = useMemo(() => lookups(cycle), [cycle]);
+  const historyQ = useDiffHistory(id, row?.id ?? null);
   const [tag, setTag] = useState<ReasonTag>("KETERBATASAN_PAGU");
   const [note, setNote] = useState("");
   const [link, setLink] = useState("");
@@ -394,7 +390,7 @@ function RowDrawer({ row, onClose }: { row: DemoDiffRow | null; onClose: () => v
 
   if ((row?.id ?? null) !== lastRow) {
     setLastRow(row?.id ?? null);
-    const r = row ? latestReason(row) : null;
+    const r = row?.reason ?? null;
     setTag(r?.tag ?? "KETERBATASAN_PAGU");
     setNote(r?.note ?? "");
     setLink(r?.link ?? "");
@@ -403,16 +399,21 @@ function RowDrawer({ row, onClose }: { row: DemoDiffRow | null; onClose: () => v
   }
   if (!row) return null;
 
-  const a = row.v1Id ? v1.get(row.v1Id) : null;
-  const b = row.v2Id ? v2.get(row.v2Id) : null;
-  const reason = latestReason(row);
-  const clar = cycle.clarifications.filter((c) => c.diffId === row.id);
-  const injected = cycle.diff.filter((r) => r.diffStatus === "INJECTED");
-  const canReview = can(role, "reviewMatch") && cycle.status === "DIFFED";
-  const canReason = can(role, "setReason") && requiresOfficialReason(row.diffStatus) && (cycle.status === "DIFFED" || cycle.status === "PUBLISHED");
+  const a = row.v1;
+  const b = row.v2;
+  const reason = row.reason;
+  const clar = historyQ.data?.clarifications ?? [];
+  const reasonHistory = (historyQ.data?.history ?? []).filter((h) => h.action === "REASON_SET");
+  const injected = rows.filter((r) => r.status === "INJECTED");
+  const canReview = can("diff.review") && cycle.status === "DIFFED";
+  const canReason = can("reason.set") && requiresOfficialReason(row.status) && cycle.status === "DIFFED";
+  const mutate = async (fn: () => Promise<unknown>) => {
+    await fn();
+    await refresh();
+  };
 
   return (
-    <Drawer open onClose={onClose} width="max-w-2xl" title={<span className="flex items-center gap-3"><StatusChip status={row.diffStatus} deltaPct={row.deltaPct} /> <span className="truncate">{a?.title ?? b?.title}</span></span>}>
+    <Drawer open onClose={onClose} width="max-w-2xl" title={<span className="flex items-center gap-3"><StatusChip status={row.status} deltaPct={row.deltaPct} /> <span className="truncate">{a?.title ?? b?.title}</span></span>}>
       <div className="flex flex-col gap-6 p-6">
         <div className="grid gap-3 sm:grid-cols-2">
           <div className="rounded-2xl border border-line bg-white p-4">
@@ -420,12 +421,12 @@ function RowDrawer({ row, onClose }: { row: DemoDiffRow | null; onClose: () => v
             {a ? (
               <>
                 <p className="mt-2 font-semibold">{a.title}</p>
-                <p className="mt-1 text-xs text-muted">{a.description}</p>
+                <p className="mt-1 text-xs text-muted">{a.code} · {CATEGORY_LABELS[a.category]}</p>
                 <dl className="mt-3 grid grid-cols-2 gap-2 text-xs">
-                  <div><dt className="text-muted">Peringkat</dt><dd className="num font-bold">#{a.rankOrder}</dd></div>
-                  <div><dt className="text-muted">Suara QV</dt><dd className="num font-bold">{a.qvTotalVotes} ({a.qvVoterCount} KK)</dd></div>
-                  <div><dt className="text-muted">Lokasi</dt><dd className="font-semibold">{a.locationTag}</dd></div>
-                  <div><dt className="text-muted">Estimasi</dt><dd className="num font-semibold">{formatRupiah(a.estBudget)}</dd></div>
+                  <div><dt className="text-muted">Peringkat</dt><dd className="num font-bold">#{a.rank}</dd></div>
+                  <div><dt className="text-muted">Suara QV</dt><dd className="num font-bold">{a.votes} ({a.voterCount} KK)</dd></div>
+                  <div><dt className="text-muted">Lokasi</dt><dd className="font-semibold">{a.location}</dd></div>
+                  <div><dt className="text-muted">Estimasi</dt><dd className="num font-semibold">{formatRupiah(a.budget)}</dd></div>
                 </dl>
               </>
             ) : (
@@ -441,8 +442,8 @@ function RowDrawer({ row, onClose }: { row: DemoDiffRow | null; onClose: () => v
                 <dl className="mt-3 grid grid-cols-2 gap-2 text-xs">
                   <div><dt className="text-muted">Jenis</dt><dd className="font-semibold">{b.kind}</dd></div>
                   <div><dt className="text-muted">Sumber dana</dt><dd className="font-semibold">{b.fundingSource ?? "—"}</dd></div>
-                  <div><dt className="text-muted">Lokasi</dt><dd className="font-semibold">{b.locationTag}</dd></div>
-                  <div><dt className="text-muted">Pagu final</dt><dd className="num font-semibold">{formatRupiah(b.finalBudget)}</dd></div>
+                  <div><dt className="text-muted">Lokasi</dt><dd className="font-semibold">{b.location}</dd></div>
+                  <div><dt className="text-muted">Pagu final</dt><dd className="num font-semibold">{formatRupiah(b.budget)}</dd></div>
                 </dl>
               </>
             ) : (
@@ -451,27 +452,27 @@ function RowDrawer({ row, onClose }: { row: DemoDiffRow | null; onClose: () => v
           </div>
         </div>
 
-        {row.budgetDelta !== null ? (
-          <div className={cx("flex items-center justify-between rounded-2xl p-4 text-sm", DIFF_STYLE[row.diffStatus].chip)}>
+        {row.delta !== null ? (
+          <div className={cx("flex items-center justify-between rounded-2xl p-4 text-sm", DIFF_STYLE[row.status].chip)}>
             <span className="font-semibold">Selisih pagu</span>
             <span className="num font-bold">
-              {formatSignedRupiah(row.budgetDelta)} ({formatSignedPct(row.deltaPct)})
+              {formatSignedRupiah(row.delta)} ({formatSignedPct(row.deltaPct)})
             </span>
           </div>
         ) : null}
 
         {/* pencocokan */}
-        {row.v1Id && row.v2Id ? (
+        {row.v1 && row.v2 ? (
           <section className="rounded-2xl border border-line bg-white p-4">
             <div className="flex items-center justify-between">
               <p className="font-bold">Pencocokan</p>
               <span className="text-xs text-muted">
-                {row.matchMethod === "CODE" ? "Lapis 1 · kode usulan sama" : row.matchMethod === "MANUAL" ? "Dipasangkan manual oleh auditor" : `Lapis 2 · keyakinan ${Math.round((row.matchConfidence ?? 0) * 100)}%`}
+                {row.matchMethod === "CODE" ? "Lapis 1 · kode usulan sama" : row.matchMethod === "MANUAL" ? "Dipasangkan manual oleh auditor" : `Lapis 2 · keyakinan ${Math.round((row.confidence ?? 0) * 100)}%`}
               </span>
             </div>
-            {row.matchConfidence !== null ? (
+            {row.confidence !== null ? (
               <div className="mt-3 h-2 overflow-hidden rounded-full bg-cloud">
-                <div className={cx("h-full rounded-full", row.matchConfidence >= 0.8 ? "bg-sky" : "bg-warn")} style={{ width: `${row.matchConfidence * 100}%` }} />
+                <div className={cx("h-full rounded-full", row.confidence >= 0.8 ? "bg-sky" : "bg-warn")} style={{ width: `${row.confidence * 100}%` }} />
               </div>
             ) : null}
             {row.reviewState === "PENDING" ? (
@@ -479,10 +480,10 @@ function RowDrawer({ row, onClose }: { row: DemoDiffRow | null; onClose: () => v
                 <Notice tone="warn" title="Perlu konfirmasi auditor.">Skor keyakinan di antara 55% dan 80%. Skor Kepatuhan masih sementara sampai pasangan ini diputuskan.</Notice>
                 {canReview ? (
                   <div className="flex gap-2">
-                    <Button variant="sky" size="sm" disabled={!!busy} onClick={() => run("confirm", () => demo.confirmMatch(cycle.id, row.id), "Pasangan dikonfirmasi.")}>
+                    <Button variant="sky" size="sm" disabled={!!busy} onClick={() => run("confirm", () => mutate(() => apiSend("POST", `/api/diff/${row.id}/review`, { decision: "CONFIRM" })), "Pasangan dikonfirmasi.")}>
                       <Check className="size-4" /> Ya, ini proyek yang sama
                     </Button>
-                    <Button variant="outline" size="sm" disabled={!!busy} onClick={async () => { const ok = await run("reject", () => demo.rejectMatch(cycle.id, row.id), "Pasangan ditolak dan dipecah menjadi Dicoret + Sisipan."); if (ok) onClose(); }}>
+                    <Button variant="outline" size="sm" disabled={!!busy} onClick={async () => { const ok = await run("reject", () => mutate(() => apiSend("POST", `/api/diff/${row.id}/review`, { decision: "REJECT" })).then(() => true), "Pasangan ditolak dan dipecah menjadi Dicoret + Sisipan."); if (ok) onClose(); }}>
                       <X className="size-4" /> Bukan, pisahkan
                     </Button>
                   </div>
@@ -496,7 +497,7 @@ function RowDrawer({ row, onClose }: { row: DemoDiffRow | null; onClose: () => v
           </section>
         ) : null}
 
-        {row.diffStatus === "DROPPED" && canReview && injected.length > 0 ? (
+        {row.status === "DROPPED" && canReview && injected.length > 0 ? (
           <section className="rounded-2xl border border-line bg-white p-4">
             <p className="font-bold">Pasangkan manual</p>
             <p className="mt-1 text-sm text-muted">Jika usulan ini sebenarnya ada di V2 dengan nama yang jauh berbeda, pasangkan dengan baris sisipan.</p>
@@ -505,11 +506,11 @@ function RowDrawer({ row, onClose }: { row: DemoDiffRow | null; onClose: () => v
                 <option value="">Pilih baris sisipan…</option>
                 {injected.map((r) => (
                   <option key={r.id} value={r.id}>
-                    {v2.get(r.v2Id!)?.title} · {formatRupiahShort(r.budgetV2)}
+                    {r.v2?.title} · {formatRupiahShort(r.v2?.budget ?? 0)}
                   </option>
                 ))}
               </select>
-              <Button variant="dark" disabled={!pairWith || !!busy} onClick={async () => { const ok = await run("pair", () => demo.manualMatch(cycle.id, row.id, pairWith), "Dipasangkan manual."); if (ok) onClose(); }}>
+              <Button variant="dark" disabled={!pairWith || !!busy} onClick={async () => { const ok = await run("pair", () => mutate(() => apiSend("POST", `/api/cycles/${id}/diff/manual-match`, { droppedDiffId: row.id, injectedDiffId: pairWith })).then(() => true), "Dipasangkan manual."); if (ok) onClose(); }}>
                 <Link2 className="size-4" /> Pasangkan
               </Button>
             </div>
@@ -517,7 +518,7 @@ function RowDrawer({ row, onClose }: { row: DemoDiffRow | null; onClose: () => v
         ) : null}
 
         {/* alasan resmi */}
-        {requiresOfficialReason(row.diffStatus) ? (
+        {requiresOfficialReason(row.status) ? (
           <section className="rounded-2xl border border-line bg-white p-4">
             <div className="flex items-center justify-between">
               <p className="font-bold">Alasan resmi perangkat desa</p>
@@ -528,25 +529,29 @@ function RowDrawer({ row, onClose }: { row: DemoDiffRow | null; onClose: () => v
                 <p className="font-semibold">{REASON_TAG_LABELS[reason.tag]}</p>
                 <p className="mt-1 leading-relaxed text-ink-soft">{reason.note}</p>
                 <p className="mt-2 text-xs text-muted">
-                  {reason.updatedByName} · {formatDateTime(reason.updatedAt)}
+                  {reason.updatedByName ?? ROLE_LABELS.PERANGKAT} · {formatDateTime(reason.updatedAt)}
                   {reason.link ? (
                     <>
                       {" · "}
-                      <a href={reason.link} target="_blank" rel="noreferrer" className="font-semibold text-sky-700 underline">berita acara</a>
+                      <a href={reason.link} target="_blank" rel="noopener noreferrer" className="font-semibold text-sky-700 underline">berita acara</a>
                     </>
                   ) : null}
                 </p>
               </div>
             ) : null}
-            {row.reasons.length > 1 ? (
+            {reasonHistory.length > 1 ? (
               <details className="mt-3 text-sm">
-                <summary className="cursor-pointer text-xs font-semibold text-muted">Riwayat {row.reasons.length - 1} versi sebelumnya</summary>
+                <summary className="cursor-pointer text-xs font-semibold text-muted">Riwayat {reasonHistory.length - 1} versi sebelumnya</summary>
                 <ol className="mt-2 flex flex-col gap-2">
-                  {row.reasons.slice(0, -1).reverse().map((r) => (
-                    <li key={r.version} className="rounded-lg border border-line p-3 text-xs">
-                      <b>v{r.version} · {REASON_TAG_LABELS[r.tag]}</b> — {r.note}
-                    </li>
-                  ))}
+                  {reasonHistory.slice(1).map((h) => {
+                    const p = h.payload as { version?: number; reasonTag?: ReasonTag; note?: string };
+                    return (
+                      <li key={h.seq} className="rounded-lg border border-line p-3 text-xs">
+                        <b>v{p.version ?? "?"} · {p.reasonTag ? REASON_TAG_LABELS[p.reasonTag] : "—"}</b> — {p.note}
+                        <span className="block text-muted">{formatDateTime(h.createdAt)}</span>
+                      </li>
+                    );
+                  })}
                 </ol>
               </details>
             ) : null}
@@ -555,7 +560,7 @@ function RowDrawer({ row, onClose }: { row: DemoDiffRow | null; onClose: () => v
                 className="mt-4 flex flex-col gap-3"
                 onSubmit={(e) => {
                   e.preventDefault();
-                  void run("reason", () => demo.setReason(cycle.id, row.id, { tag, note, link }), "Alasan resmi tersimpan dan tercatat di jejak audit.");
+                  void run("reason", () => mutate(() => apiSend("PATCH", `/api/diff/${row.id}/reason`, { reasonTag: tag, note: note.trim(), link: link.trim() || null })), "Alasan resmi tersimpan dan tercatat di jejak audit.");
                 }}
               >
                 <Field label="Kategori alasan">
@@ -568,10 +573,10 @@ function RowDrawer({ row, onClose }: { row: DemoDiffRow | null; onClose: () => v
                 <Field label="Catatan untuk warga" hint={`${note.trim().length}/${MAX_REASON_NOTE_LENGTH} karakter · minimal ${MIN_REASON_NOTE_LENGTH}`} error={note.trim().length > 0 && note.trim().length < MIN_REASON_NOTE_LENGTH ? `Catatan masih ${note.trim().length} karakter. Minimal ${MIN_REASON_NOTE_LENGTH}.` : null}>
                   <textarea rows={4} value={note} maxLength={MAX_REASON_NOTE_LENGTH} onChange={(e) => setNote(e.target.value)} placeholder="Contoh: Pagu Dana Desa 2026 turun 12%, sehingga paving dibagi dua tahap. Tahap II dianggarkan 2027." className={inputClass} />
                 </Field>
-                <Field label="Tautan berita acara (opsional)">
+                <Field label="Tautan berita acara (opsional)" hint="Hanya tautan https:// yang diterima." error={link.trim() && !link.trim().startsWith("https://") ? "Tautan harus diawali https://." : null}>
                   <input type="url" value={link} onChange={(e) => setLink(e.target.value)} placeholder="https://…/berita-acara-musdes.pdf" className={inputClass} />
                 </Field>
-                <Button type="submit" variant="primary" disabled={!!busy || note.trim().length < MIN_REASON_NOTE_LENGTH} className="self-start">
+                <Button type="submit" variant="primary" disabled={!!busy || note.trim().length < MIN_REASON_NOTE_LENGTH || (link.trim() !== "" && !link.trim().startsWith("https://"))} className="self-start">
                   {reason ? "Simpan sebagai versi baru" : "Simpan alasan resmi"}
                 </Button>
               </form>
@@ -592,10 +597,10 @@ function RowDrawer({ row, onClose }: { row: DemoDiffRow | null; onClose: () => v
                 <p className="mt-0.5 text-xs text-muted">{formatDateTime(c.createdAt)}</p>
                 {c.answer ? (
                   <p className="mt-2 border-l-2 border-sky pl-3"><b>Perangkat Desa:</b> {c.answer}</p>
-                ) : can(role, "answerClarification") ? (
-                  <form className="mt-2 flex gap-2" onSubmit={(e) => { e.preventDefault(); void run("answer", () => demo.answerClarification(cycle.id, c.id, answers[c.id] ?? ""), "Jawaban terkirim."); }}>
+                ) : can("clarify.answer") ? (
+                  <form className="mt-2 flex gap-2" onSubmit={(e) => { e.preventDefault(); void run("answer", () => mutate(() => apiSend("PATCH", `/api/clarifications/${c.id}`, { answer: (answers[c.id] ?? "").trim(), status: "ANSWERED" })), "Jawaban terkirim."); }}>
                     <input value={answers[c.id] ?? ""} onChange={(e) => setAnswers({ ...answers, [c.id]: e.target.value })} placeholder="Tulis jawaban…" className={inputClass} />
-                    <Button type="submit" variant="dark" size="sm" disabled={!!busy}>Jawab</Button>
+                    <Button type="submit" variant="dark" size="sm" disabled={!!busy || (answers[c.id] ?? "").trim().length < 10}>Jawab</Button>
                   </form>
                 ) : (
                   <p className="mt-2 text-xs font-semibold text-warn">Menunggu jawaban perangkat desa</p>
@@ -603,8 +608,8 @@ function RowDrawer({ row, onClose }: { row: DemoDiffRow | null; onClose: () => v
               </li>
             ))}
           </ol>
-          {can(role, "askClarification") ? (
-            <form className="mt-3 flex flex-col gap-2" onSubmit={(e) => { e.preventDefault(); void run("ask", async () => { await demo.askClarification(cycle.id, row.id, question); setQuestion(""); }, "Pertanyaan terkirim ke perangkat desa."); }}>
+          {can("clarify.ask") && (cycle.status === "DIFFED" || cycle.status === "PUBLISHED") ? (
+            <form className="mt-3 flex flex-col gap-2" onSubmit={(e) => { e.preventDefault(); void run("ask", async () => { await mutate(() => apiSend("POST", `/api/diff/${row.id}/clarifications`, { question: question.trim() })); setQuestion(""); }, "Pertanyaan terkirim ke perangkat desa."); }}>
               <textarea rows={2} value={question} onChange={(e) => setQuestion(e.target.value)} placeholder="Kenapa usulan ini dicoret? Apakah akan dianggarkan tahun depan?" className={inputClass} />
               <Button type="submit" variant="sky" size="sm" disabled={!!busy || question.trim().length < 10} className="self-start">Ajukan klarifikasi</Button>
             </form>
@@ -615,7 +620,7 @@ function RowDrawer({ row, onClose }: { row: DemoDiffRow | null; onClose: () => v
           <span className="flex items-center gap-2"><Unlink className="size-3.5" /> Entri audit terakhir baris ini</span>
           <HashBadge hash={row.auditHash} />
         </div>
-        <Link href={`/c/${cycle.id}/audit`} className="text-sm font-semibold text-sky-700 hover:underline">Buka jejak audit lengkap →</Link>
+        <Link href={`/c/${id}/audit`} className="text-sm font-semibold text-sky-700 hover:underline">Buka jejak audit lengkap →</Link>
       </div>
     </Drawer>
   );

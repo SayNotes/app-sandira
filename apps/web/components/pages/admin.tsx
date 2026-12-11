@@ -5,11 +5,12 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useEffect, useState } from "react";
 import QRCode from "qrcode";
-import { ArrowRight, Lock, Play, Plus, Printer, ShieldCheck, Trash2, UserCog } from "lucide-react";
+import { ArrowRight, Download, Lock, Play, Plus, Printer, ShieldCheck, UserCog } from "lucide-react";
 import { CYCLE_STATUSES, type RegionType } from "@sandira/shared/enums";
-import { CASE_STUDIES, DEMO_VOTER_TOKENS } from "@sandira/seed-data/cases";
-import { demo, useDemo } from "@/lib/demo/store";
-import type { DemoCycle, DemoRegion } from "@/lib/demo/types";
+import type { BudgetCycleDto, RegionDto } from "@sandira/shared";
+import { apiSend } from "@/lib/api/client";
+import { useRefreshCycle, useRegions, useSession } from "@/lib/api/hooks";
+import type { PublicCycleItem } from "@/lib/api/types";
 import { CASE_PHOTOS, PHOTOS } from "@/lib/media";
 import { formatDateTime, formatRupiah, formatRupiahShort } from "@/lib/format";
 import { Button, ButtonLink, Card, CycleBadge, Field, inputClass, cx } from "@/components/ui";
@@ -18,17 +19,20 @@ import { EmptyState, useAction } from "@/components/app/kit";
 
 export function AdminView() {
   const router = useRouter();
-  const { cycles, session, hydrated } = useDemo();
+  const { role, loading } = useSession();
+  const regionsQ = useRegions();
+  const refresh = useRefreshCycle();
   const { busy, run } = useAction();
-  const list = Object.values(cycles).sort((a, b) => b.updatedAt.localeCompare(a.updatedAt));
-  const missingCases = CASE_STUDIES.filter((c) => !cycles[c.slug]);
-  const [tokenCycle, setTokenCycle] = useState<string>("sukamaju-2026");
+  const list = [...(regionsQ.data?.cycles ?? [])].sort((a, b) => b.createdAt.localeCompare(a.createdAt));
+  const regions = regionsQ.data?.regions ?? [];
+  const [tokenCycle, setTokenCycle] = useState<string>("");
   const [redirecting, setRedirecting] = useState(false);
+  const selectedTokenCycle = tokenCycle || list[0]?.id || "";
 
-  if (!hydrated) return <div className="gutter py-24 text-center text-muted">Memuat panel…</div>;
+  if (loading || regionsQ.isPending) return <div className="gutter py-24 text-center text-muted">Memuat panel…</div>;
   if (redirecting) return <div className="gutter py-24 text-center text-muted">Membuka siklus baru…</div>;
 
-  if (session.role !== "ADMIN") {
+  if (role !== "ADMIN") {
     return (
       <section className="relative isolate overflow-hidden">
         <Image src={PHOTOS.kemenko} alt="" fill sizes="100vw" className="-z-10 object-cover opacity-20" />
@@ -37,12 +41,13 @@ export function AdminView() {
             <UserCog className="size-7" />
           </span>
           <h1 className="mt-6 text-4xl font-extrabold tracking-[-0.035em]">Panel ini khusus Admin desa</h1>
+          <p className="mt-3 max-w-md text-muted">Masuk dengan akun staf berperan Admin untuk mengelola wilayah, siklus, dan token pemilih.</p>
           <div className="mt-8 flex flex-wrap justify-center gap-3">
-            <Button variant="primary" size="lg" onClick={() => demo.setRole("ADMIN")}>
-              Ganti ke Admin
-            </Button>
-            <ButtonLink href="/masuk" variant="outline" size="lg">
+            <ButtonLink href="/masuk?next=/admin" variant="primary" size="lg">
               Masuk dengan email staf
+            </ButtonLink>
+            <ButtonLink href="/sandbox" variant="outline" size="lg">
+              Coba sandbox
             </ButtonLink>
           </div>
         </div>
@@ -81,34 +86,33 @@ export function AdminView() {
         <section className="flex flex-col gap-4 xl:col-span-8 print:hidden">
           <h2 className="text-lg font-bold">Semua siklus</h2>
           {list.length === 0 ? (
-            <EmptyState icon={ShieldCheck} title="Belum ada siklus di browser ini">
-              Muat studi kasus atau buat siklus baru di panel kanan.
+            <EmptyState icon={ShieldCheck} title="Belum ada siklus">
+              Buat siklus baru di panel kanan.
             </EmptyState>
           ) : (
-            list.map((c) => <CycleRow key={c.id} cycle={c} busy={!!busy} run={run} />)
+            list.map((c) => <CycleRow key={c.id} cycle={c} busy={!!busy} run={run} refresh={refresh} />)
           )}
-          {missingCases.length > 0 ? (
-            <Card className="flex flex-col gap-3 p-5 sm:flex-row sm:items-center sm:justify-between">
-              <p className="text-sm text-muted">Studi kasus yang belum dimuat: {missingCases.map((c) => c.region.name).join(", ")}</p>
-              <div className="flex flex-wrap gap-2">
-                {missingCases.map((c) => (
-                  <Button key={c.slug} variant="outline" size="sm" disabled={!!busy} onClick={() => run(`load-${c.slug}`, () => demo.startSandbox(c.slug, "DRAFT", "ADMIN"), `${c.region.name} dimuat dari tahap DRAFT.`)}>
-                    <Plus className="size-3.5" /> {c.region.name.replace(/^(Desa|Kelurahan) /, "")}
-                  </Button>
-                ))}
-              </div>
-            </Card>
-          ) : null}
         </section>
 
         <aside className="xl:col-span-4 print:hidden">
           <CreateCycleForm
+            regions={regions}
             busy={busy === "create"}
-            onCreate={async (region, year) => {
-              const c = await run("create", () => demo.createCycle(region, year), "Siklus dibuat. Lanjutkan dengan mengisi usulan Musrenbang.");
+            onCreate={async (input) => {
+              const c = await run(
+                "create",
+                async () => {
+                  const regionId =
+                    input.regionId ??
+                    (await apiSend<RegionDto>("POST", "/api/regions", input.newRegion!)).id;
+                  const cycle = await apiSend<BudgetCycleDto>("POST", "/api/cycles", { regionId, year: input.year });
+                  await refresh();
+                  return cycle;
+                },
+                "Siklus dibuat. Lanjutkan dengan mengisi usulan Musrenbang.",
+              );
               if (c) {
                 setRedirecting(true);
-                demo.setRole("PERANGKAT");
                 router.push(`/c/${c.id}/usulan`);
               }
             }}
@@ -119,22 +123,17 @@ export function AdminView() {
           <div className="flex flex-col justify-between gap-3 sm:flex-row sm:items-end print:hidden">
             <div>
               <h2 className="text-lg font-bold">Kartu token KK</h2>
+              <p className="text-sm text-muted">Server membuat token acak dan hanya menyimpan HMAC-nya. Token asli hanya tampil sekali di sini dan di PDF.</p>
             </div>
-            <div className="flex gap-2">
-              <select value={tokenCycle} onChange={(e) => setTokenCycle(e.target.value)} className={cx(inputClass, "sm:w-64")} aria-label="Pilih siklus untuk kartu token">
-                {CASE_STUDIES.map((c) => (
-                  <option key={c.slug} value={c.slug}>
-                    {c.region.name} {c.year}
-                  </option>
-                ))}
-              </select>
-              <Button variant="dark" onClick={() => window.print()}>
-                <Printer className="size-4" /> Cetak
-              </Button>
-            </div>
+            <select value={selectedTokenCycle} onChange={(e) => setTokenCycle(e.target.value)} className={cx(inputClass, "sm:w-64")} aria-label="Pilih siklus untuk kartu token">
+              {list.map((c) => (
+                <option key={c.id} value={c.id}>
+                  {c.regionName} {c.year}
+                </option>
+              ))}
+            </select>
           </div>
-          <TokenCards slug={tokenCycle as keyof typeof DEMO_VOTER_TOKENS} />
-          <p className="mt-3 text-xs text-muted print:hidden">Token untuk siklus buatan sendiri diterbitkan server setelah backend Fase 3 aktif. Di sandbox, gunakan token studi kasus.</p>
+          {selectedTokenCycle ? <TokenGenerator key={selectedTokenCycle} cycle={list.find((c) => c.id === selectedTokenCycle)!} /> : null}
         </section>
       </div>
     </>
@@ -145,7 +144,7 @@ type NextAction =
   | { label: string; icon: typeof Play; kind: "open" | "lock"; href?: never }
   | { label: string; href: string };
 
-function nextAction(c: DemoCycle): NextAction {
+function nextAction(c: PublicCycleItem): NextAction {
   switch (c.status) {
     case "DRAFT":
       return { label: "Buka voting", icon: Play, kind: "open" };
@@ -160,10 +159,16 @@ function nextAction(c: DemoCycle): NextAction {
   }
 }
 
-function CycleRow({ cycle, busy, run }: { cycle: DemoCycle; busy: boolean; run: ReturnType<typeof useAction>["run"] }) {
+const PHOTO_BY_REGION: Array<[RegExp, string]> = [
+  [/Sukamaju/i, CASE_PHOTOS["sukamaju-2026"]!],
+  [/Tembalang/i, CASE_PHOTOS["tembalang-2026"]!],
+  [/Wanasari/i, CASE_PHOTOS["wanasari-2026"]!],
+];
+
+function CycleRow({ cycle, busy, run, refresh }: { cycle: PublicCycleItem; busy: boolean; run: ReturnType<typeof useAction>["run"]; refresh: () => Promise<void> }) {
   const idx = CYCLE_STATUSES.indexOf(cycle.status);
   const action = nextAction(cycle);
-  const photo = (cycle.caseSlug && CASE_PHOTOS[cycle.caseSlug]) || PHOTOS.trem;
+  const photo = PHOTO_BY_REGION.find(([re]) => re.test(cycle.regionName))?.[1] ?? PHOTOS.trem;
   return (
     <Card className="grid gap-4 overflow-hidden p-0 md:grid-cols-[180px_1fr]">
       <div className="relative hidden md:block">
@@ -173,10 +178,10 @@ function CycleRow({ cycle, busy, run }: { cycle: DemoCycle; busy: boolean; run: 
         <div className="flex flex-wrap items-start justify-between gap-3">
           <div>
             <Link href={`/c/${cycle.id}`} className="text-lg font-bold hover:underline">
-              {cycle.region.name} · {cycle.year}
+              {cycle.regionName} · {cycle.year}
             </Link>
             <p className="text-xs text-muted">
-              {cycle.region.district}, {cycle.region.regency} · pagu {formatRupiahShort(cycle.region.ceilingBudget)} · diperbarui {formatDateTime(cycle.updatedAt)}
+              {[cycle.district, cycle.regency].filter(Boolean).join(", ")} · pagu {formatRupiahShort(cycle.ceilingBudget)} · dibuat {formatDateTime(cycle.createdAt)}
             </p>
           </div>
           <CycleBadge status={cycle.status} />
@@ -197,8 +202,16 @@ function CycleRow({ cycle, busy, run }: { cycle: DemoCycle; busy: boolean; run: 
               size="sm"
               disabled={busy}
               onClick={() => {
-                if (action.kind === "open") void run("open", () => demo.openVoting(cycle.id), `Voting ${cycle.region.name} dibuka.`);
-                else if (window.confirm("Kunci hasil voting menjadi Commit V1? Tindakan ini tidak bisa dibatalkan.")) void run("lock", () => demo.lockV1(cycle.id), "Commit V1 dikunci.");
+                if (action.kind === "open")
+                  void run("open", async () => {
+                    await apiSend("POST", `/api/cycles/${cycle.id}/open-voting`);
+                    await refresh();
+                  }, `Voting ${cycle.regionName} dibuka.`);
+                else if (window.confirm("Kunci hasil voting menjadi Commit V1? Tindakan ini tidak bisa dibatalkan."))
+                  void run("lock", async () => {
+                    await apiSend("POST", `/api/cycles/${cycle.id}/lock-v1`);
+                    await refresh();
+                  }, "Commit V1 dikunci.");
               }}
             >
               <action.icon className="size-3.5" /> {action.label}
@@ -207,26 +220,24 @@ function CycleRow({ cycle, busy, run }: { cycle: DemoCycle; busy: boolean; run: 
           <ButtonLink href={`/c/${cycle.id}`} variant="ghost" size="sm">
             Buka siklus
           </ButtonLink>
-          <button
-            type="button"
-            onClick={() => {
-              if (window.confirm(`Hapus siklus ${cycle.region.name} ${cycle.year} dari browser ini?`)) demo.deleteCycle(cycle.id);
-            }}
-            className="ml-auto flex size-9 items-center justify-center rounded-full text-muted ring-1 ring-line hover:bg-scarlet-50 hover:text-scarlet-700"
-            aria-label={`Hapus ${cycle.region.name}`}
-          >
-            <Trash2 className="size-4" />
-          </button>
         </div>
       </div>
     </Card>
   );
 }
 
-function CreateCycleForm({ onCreate, busy }: { onCreate: (region: DemoRegion, year: number) => void; busy: boolean }) {
+interface CreateInput {
+  regionId: string | null;
+  newRegion: { name: string; type: RegionType; district: string; regency: string; ceilingBudget: number } | null;
+  year: number;
+}
+
+function CreateCycleForm({ regions, onCreate, busy }: { regions: RegionDto[]; onCreate: (input: CreateInput) => void; busy: boolean }) {
+  const [regionId, setRegionId] = useState<string>("new");
   const [form, setForm] = useState({ name: "", type: "DESA" as RegionType, district: "", regency: "", ceiling: "", year: "2027" });
   const set = (k: keyof typeof form, v: string) => setForm((f) => ({ ...f, [k]: v }));
   const ceiling = Number(form.ceiling.replace(/\D/g, "")) || 0;
+  const isNew = regionId === "new";
   return (
     <Card className="p-6 xl:sticky xl:top-24">
       <h2 className="text-lg font-bold">Buat siklus baru</h2>
@@ -234,41 +245,61 @@ function CreateCycleForm({ onCreate, busy }: { onCreate: (region: DemoRegion, ye
         className="mt-5 flex flex-col gap-4"
         onSubmit={(e) => {
           e.preventDefault();
+          if (!isNew) {
+            onCreate({ regionId, newRegion: null, year: Number(form.year) });
+            return;
+          }
           const prefix = form.type === "DESA" ? "Desa" : "Kelurahan";
           const name = form.name.trim().replace(/^(desa|kelurahan)\s+/i, "");
-          onCreate({ name: `${prefix} ${name}`, type: form.type, district: form.district.trim(), regency: form.regency.trim(), ceilingBudget: ceiling }, Number(form.year));
+          onCreate({
+            regionId: null,
+            newRegion: { name: `${prefix} ${name}`, type: form.type, district: form.district.trim(), regency: form.regency.trim(), ceilingBudget: ceiling },
+            year: Number(form.year),
+          });
         }}
       >
-        <div className="grid grid-cols-[8rem_1fr] gap-3">
-          <Field label="Jenis">
-            <select value={form.type} onChange={(e) => set("type", e.target.value)} className={inputClass}>
-              <option value="DESA">Desa</option>
-              <option value="KELURAHAN">Kelurahan</option>
-            </select>
-          </Field>
-          <Field label="Nama wilayah">
-            <input required minLength={3} value={form.name} onChange={(e) => set("name", e.target.value)} placeholder="Mekarsari" className={inputClass} />
-          </Field>
-        </div>
-        <div className="grid grid-cols-2 gap-3">
-          <Field label="Kecamatan">
-            <input required value={form.district} onChange={(e) => set("district", e.target.value)} placeholder="Kec. Cibeber" className={inputClass} />
-          </Field>
-          <Field label="Kabupaten/Kota">
-            <input required value={form.regency} onChange={(e) => set("regency", e.target.value)} placeholder="Kab. Cianjur" className={inputClass} />
-          </Field>
-        </div>
-        <div className="grid grid-cols-[1fr_7rem] gap-3">
-          <Field label="Pagu indikatif (Rp)" hint={ceiling > 0 ? formatRupiah(ceiling) : "Angka saja."}>
-            <input required inputMode="numeric" value={form.ceiling} onChange={(e) => set("ceiling", e.target.value.replace(/\D/g, ""))} placeholder="1250000000" className={cx(inputClass, "num")} />
-          </Field>
-          <Field label="Tahun">
-            <input required inputMode="numeric" value={form.year} onChange={(e) => set("year", e.target.value.replace(/\D/g, "").slice(0, 4))} className={cx(inputClass, "num")} />
-          </Field>
-        </div>
+        <Field label="Wilayah">
+          <select value={regionId} onChange={(e) => setRegionId(e.target.value)} className={inputClass}>
+            <option value="new">+ Wilayah baru</option>
+            {regions.map((r) => (
+              <option key={r.id} value={r.id}>
+                {r.name}
+              </option>
+            ))}
+          </select>
+        </Field>
+        {isNew ? (
+          <>
+            <div className="grid grid-cols-[8rem_1fr] gap-3">
+              <Field label="Jenis">
+                <select value={form.type} onChange={(e) => set("type", e.target.value)} className={inputClass}>
+                  <option value="DESA">Desa</option>
+                  <option value="KELURAHAN">Kelurahan</option>
+                </select>
+              </Field>
+              <Field label="Nama wilayah">
+                <input required minLength={3} value={form.name} onChange={(e) => set("name", e.target.value)} placeholder="Mekarsari" className={inputClass} />
+              </Field>
+            </div>
+            <div className="grid grid-cols-2 gap-3">
+              <Field label="Kecamatan">
+                <input required value={form.district} onChange={(e) => set("district", e.target.value)} placeholder="Kec. Cibeber" className={inputClass} />
+              </Field>
+              <Field label="Kabupaten/Kota">
+                <input required value={form.regency} onChange={(e) => set("regency", e.target.value)} placeholder="Kab. Cianjur" className={inputClass} />
+              </Field>
+            </div>
+            <Field label="Pagu indikatif (Rp)" hint={ceiling > 0 ? formatRupiah(ceiling) : "Angka saja."}>
+              <input required inputMode="numeric" value={form.ceiling} onChange={(e) => set("ceiling", e.target.value.replace(/\D/g, ""))} placeholder="1250000000" className={cx(inputClass, "num")} />
+            </Field>
+          </>
+        ) : null}
+        <Field label="Tahun anggaran">
+          <input required inputMode="numeric" value={form.year} onChange={(e) => set("year", e.target.value.replace(/\D/g, "").slice(0, 4))} className={cx(inputClass, "num")} />
+        </Field>
         <button
           type="submit"
-          disabled={busy || ceiling <= 0 || Number(form.year) < 2024}
+          disabled={busy || (isNew && ceiling <= 0) || Number(form.year) < 2020}
           className="inline-flex h-12 items-center justify-center gap-2 rounded-full bg-scarlet px-6 text-sm font-semibold text-white transition hover:bg-scarlet-600 disabled:opacity-50"
         >
           <Plus className="size-4" /> Buat siklus
@@ -278,23 +309,69 @@ function CreateCycleForm({ onCreate, busy }: { onCreate: (region: DemoRegion, ye
   );
 }
 
-function TokenCards({ slug }: { slug: keyof typeof DEMO_VOTER_TOKENS }) {
-  const def = CASE_STUDIES.find((c) => c.slug === slug)!;
-  const tokens = DEMO_VOTER_TOKENS[slug];
-  const [qrs, setQrs] = useState<Record<string, string>>({});
+interface GeneratedTokens {
+  count: number;
+  tokens: { label: string; token: string }[];
+  loginUrl: string;
+  cardsPdfDataUrl: string;
+}
+
+function TokenGenerator({ cycle }: { cycle: PublicCycleItem }) {
+  const { busy, run } = useAction();
+  const [count, setCount] = useState("10");
+  const [prefix, setPrefix] = useState("RW01");
+  const [result, setResult] = useState<GeneratedTokens | null>(null);
+  const generate = () =>
+    run(
+      "tokens",
+      async () => {
+        const out = await apiSend<GeneratedTokens>("POST", `/api/cycles/${cycle.id}/tokens`, { count: Number(count), prefix });
+        setResult(out);
+      },
+      "Token dibuat. Simpan atau cetak sekarang: token asli tidak bisa ditampilkan ulang.",
+    );
+  return (
+    <div className="mt-5 flex flex-col gap-4">
+      <Card className="flex flex-col gap-3 p-5 sm:flex-row sm:items-end print:hidden">
+        <Field label="Jumlah token">
+          <input inputMode="numeric" value={count} onChange={(e) => setCount(e.target.value.replace(/\D/g, "").slice(0, 3))} className={cx(inputClass, "num sm:w-32")} />
+        </Field>
+        <Field label="Label (mis. RT/RW)">
+          <input value={prefix} onChange={(e) => setPrefix(e.target.value.replace(/[^A-Za-z0-9_-]/g, "").slice(0, 20))} className={cx(inputClass, "sm:w-40")} />
+        </Field>
+        <Button variant="dark" disabled={!!busy || !(Number(count) >= 1 && Number(count) <= 500)} onClick={() => void generate()}>
+          <Plus className="size-4" /> Buat token
+        </Button>
+        {result ? (
+          <>
+            <a href={result.cardsPdfDataUrl} download={`token-${cycle.regionName.replace(/\s+/g, "-").toLowerCase()}-${cycle.year}.pdf`} className="inline-flex h-11 items-center gap-2 rounded-full border border-line-strong px-5 text-sm font-semibold hover:border-ink/40">
+              <Download className="size-4" /> PDF kartu
+            </a>
+            <Button variant="outline" onClick={() => window.print()}>
+              <Printer className="size-4" /> Cetak
+            </Button>
+          </>
+        ) : null}
+      </Card>
+      {result ? <TokenCards regionName={cycle.regionName} year={cycle.year} cycleId={cycle.id} tokens={result.tokens} /> : null}
+    </div>
+  );
+}
+
+function TokenCards({ regionName, year, cycleId, tokens }: { regionName: string; year: number; cycleId: string; tokens: { label: string; token: string }[] }) {
+  // QR hanya memuat tautan masuk + ID siklus. Token tidak ditaruh di URL agar tidak tercatat di riwayat/log.
+  const [qr, setQr] = useState<string | null>(null);
   useEffect(() => {
     let alive = true;
-    void Promise.all(
-      tokens.map(async (t) => [t, await QRCode.toDataURL(`${window.location.origin}/masuk?token=${encodeURIComponent(t)}`, { margin: 0, width: 200, color: { dark: "#0b1f33", light: "#ffffff" } })] as const),
-    ).then((pairs) => alive && setQrs(Object.fromEntries(pairs)));
+    void QRCode.toDataURL(`${window.location.origin}/masuk?cycleId=${cycleId}`, { margin: 0, width: 200, color: { dark: "#0b1f33", light: "#ffffff" } }).then((u) => alive && setQr(u));
     return () => {
       alive = false;
     };
-  }, [tokens]);
+  }, [cycleId]);
 
   return (
     <div className="print-sheet mt-5 grid gap-4 sm:grid-cols-2 xl:grid-cols-3 print:grid-cols-2 print:gap-[6mm] print:p-[12mm]">
-      {tokens.map((t) => (
+      {tokens.map(({ token: t, label }) => (
         <div key={t} className="relative flex break-inside-avoid overflow-hidden rounded-2xl border border-line bg-white">
           <div className="w-2 shrink-0 bg-sky" />
           <div className="flex flex-1 items-center gap-4 p-5">
@@ -303,13 +380,13 @@ function TokenCards({ slug }: { slug: keyof typeof DEMO_VOTER_TOKENS }) {
                 <IndonesiaFlag /> Kartu token KK
               </p>
               <p className="mt-2 text-sm font-semibold">
-                {def.region.name} · Musrenbang {def.year}
+                {regionName} · Musrenbang {year} · {label}
               </p>
               <p className="mt-3 font-mono text-xl font-bold tracking-[0.12em]">{t}</p>
-              <p className="mt-2 text-[11px] leading-snug text-muted">Masuk di /masuk, pilih Token Warga. Berlaku satu kali untuk satu KK. Jangan dibagikan.</p>
+              <p className="mt-2 text-[11px] leading-snug text-muted">Pindai QR atau buka /masuk, lalu ketik token ini. Satu token untuk satu KK. Jangan dibagikan.</p>
             </div>
             <div className="size-24 shrink-0 rounded-lg border border-line p-1.5">
-              {qrs[t] ? <img src={qrs[t]} alt={`QR masuk untuk token ${t}`} className="size-full" /> : null}
+              {qr ? <img src={qr} alt={`QR halaman masuk ${regionName}`} className="size-full" /> : null}
             </div>
           </div>
         </div>

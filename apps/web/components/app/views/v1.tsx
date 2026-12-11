@@ -3,47 +3,49 @@
 import { useState } from "react";
 import { CheckCircle2, Download, FileJson, Lock, ShieldAlert, ShieldCheck, XCircle } from "lucide-react";
 import { CATEGORY_LABELS } from "@sandira/shared/enums";
-import { demo } from "@/lib/demo/store";
-import { can, rankedProposals, recomputeV1Hash, v1CanonicalJson } from "@/lib/demo/logic";
+import { apiDownload, apiSend } from "@/lib/api/client";
+import { useBallot, useLeaderboard, useV1 } from "@/lib/api/hooks";
+import { sha256Hex } from "@/lib/crypto";
 import { formatDateTime, formatNumber, formatRupiah } from "@/lib/format";
 import { Button, Card, inputClass, cx } from "@/components/ui";
 import { useCycleCtx } from "../cycle-shell";
 import { HashBadge, Notice, PageHeader, RoleGate, useAction } from "../kit";
 
-function download(name: string, content: string, type: string) {
-  const url = URL.createObjectURL(new Blob([content], { type }));
-  const a = document.createElement("a");
-  a.href = url;
-  a.download = name;
-  a.click();
-  URL.revokeObjectURL(url);
-}
-
 export function V1View() {
-  const { cycle, role } = useCycleCtx();
+  const { id, cycle, role, can, isSandbox, refresh } = useCycleCtx();
   const { busy, run } = useAction();
   const [agree, setAgree] = useState(false);
   const [check, setCheck] = useState<null | "ok" | "fail">(null);
   const [receipt, setReceipt] = useState("");
   const [receiptResult, setReceiptResult] = useState<null | boolean>(null);
-  const ranked = rankedProposals(cycle);
-  const ballots = cycle.v1?.ballotCount ?? cycle.simulatedBallots + (cycle.ballot.receipt ? 1 : 0);
+  const locked = Boolean(cycle.v1Hash);
+  const v1Q = useV1(id, locked);
+  const v1 = v1Q.data ?? null;
+  const board = useLeaderboard(id);
+  const ballot = useBallot(id, role === "WARGA");
+  const myReceipt = ballot.data?.receiptHash ?? null;
+  const ranked = v1
+    ? v1.snapshot.proposals.map((p) => ({ key: p.code, rank: p.rank, code: p.code, title: p.title, category: p.category, location: p.location, estBudget: p.estBudget, votes: p.totalVotes, voters: p.voterCount }))
+    : (board.data?.items ?? []).map((p) => ({ key: p.id, rank: p.rank, code: p.code, title: p.title, category: p.category, location: p.locationTag, estBudget: p.estBudget, votes: p.totalVotes, voters: p.voterCount }));
+  const ballots = v1?.ballotCount ?? cycle.stats.ballotCount;
 
-  const csv = () =>
-    [
-      "peringkat,kode,judul,kategori,lokasi,estimasi_biaya,total_suara,jumlah_pemilih",
-      ...ranked.map((p) => [p.rankOrder, p.code, `"${p.title.replace(/"/g, '""')}"`, p.category, p.locationTag, p.estBudget, p.qvTotalVotes, p.qvVoterCount].join(",")),
-    ].join("\n");
+  /** Verifikasi mandiri: unduh JSON kanonis dari server lalu hitung SHA-256 di browser. */
+  const recompute = async () => {
+    const res = await fetch(`/api/cycles/${id}/v1/export?format=json`, { cache: "no-store" });
+    if (!res.ok) throw new Error("JSON kanonis Commit V1 belum bisa diunduh. Coba lagi.");
+    const hash = await sha256Hex(await res.text());
+    setCheck(hash === cycle.v1Hash ? "ok" : "fail");
+  };
 
   return (
     <>
       <PageHeader
         kicker={<><span>Commit V1</span><span className="rounded bg-cloud px-1.5 font-mono text-[10px] text-muted">F-09</span></>}
-        title={cycle.v1 ? "Hasil voting sudah dikunci" : "Kunci hasil voting menjadi Commit V1"}
+        title={locked ? "Hasil voting sudah dikunci" : "Kunci hasil voting menjadi Commit V1"}
       />
 
       <div className="gutter flex flex-col gap-6 py-6">
-        {cycle.v1 ? (
+        {locked && v1 ? (
           <div className="grid grid-cols-1 gap-6 xl:grid-cols-12">
             <Card className="relative overflow-clip border-0 bg-ink p-6 text-white md:p-8 xl:col-span-8">
               <div className="pointer-events-none absolute -right-10 -bottom-24 size-72 rounded-full bg-sky/20 blur-2xl" />
@@ -53,11 +55,11 @@ export function V1View() {
                 </span>
                 <div>
                   <p className="font-bold">Commit V1 · {cycle.region.name} {cycle.year}</p>
-                  <p className="text-sm text-white/60">Dikunci {formatDateTime(cycle.v1.lockedAt)}</p>
+                  <p className="text-sm text-white/60">Dikunci {formatDateTime(v1.lockedAt)}</p>
                 </div>
               </div>
               <p className="mt-6 text-xs font-semibold tracking-[0.16em] text-white/55 uppercase">Hash SHA-256</p>
-              <p className="mt-2 font-mono text-lg leading-relaxed break-all text-sky-200 md:text-xl">{cycle.v1.hash}</p>
+              <p className="mt-2 font-mono text-lg leading-relaxed break-all text-sky-200 md:text-xl">{v1.v1Hash}</p>
               <dl className="mt-6 grid grid-cols-3 gap-4 border-t border-white/10 pt-5 text-sm">
                 <div>
                   <dt className="text-white/55">Usulan</dt>
@@ -65,7 +67,7 @@ export function V1View() {
                 </div>
                 <div>
                   <dt className="text-white/55">Surat suara</dt>
-                  <dd className="num text-xl font-bold">{formatNumber(cycle.v1.ballotCount)}</dd>
+                  <dd className="num text-xl font-bold">{formatNumber(v1.ballotCount)}</dd>
                 </div>
                 <div>
                   <dt className="text-white/55">Kuota / KK</dt>
@@ -73,27 +75,20 @@ export function V1View() {
                 </div>
               </dl>
               <div className="mt-6 flex flex-wrap gap-2">
-                <Button
-                  variant="sky"
-                  size="sm"
-                  onClick={async () => {
-                    const h = await recomputeV1Hash(cycle);
-                    setCheck(h === cycle.v1!.hash ? "ok" : "fail");
-                  }}
-                >
+                <Button variant="sky" size="sm" disabled={!!busy} onClick={() => run("rehash", recompute)}>
                   <ShieldCheck className="size-4" /> Hitung ulang hash
                 </Button>
-                <Button variant="light" size="sm" onClick={() => download(`commit-v1-${cycle.id}.json`, v1CanonicalJson(cycle) ?? "", "application/json")}>
+                <Button variant="light" size="sm" onClick={() => run("json", () => apiDownload(`/api/cycles/${id}/v1/export?format=json`, `sandira-commit-v1-${id.slice(0, 8)}.canonical.json`))}>
                   <FileJson className="size-4" /> JSON kanonis
                 </Button>
-                <Button variant="light" size="sm" onClick={() => download(`commit-v1-${cycle.id}.csv`, csv(), "text/csv")}>
+                <Button variant="light" size="sm" onClick={() => run("csv", () => apiDownload(`/api/cycles/${id}/v1/export?format=csv`, `sandira-commit-v1-${id.slice(0, 8)}.csv`))}>
                   <Download className="size-4" /> CSV
                 </Button>
               </div>
               {check ? (
                 <p className={cx("mt-4 flex items-center gap-2 text-sm font-semibold", check === "ok" ? "text-sky-200" : "text-scarlet")}>
                   {check === "ok" ? <CheckCircle2 className="size-4" /> : <ShieldAlert className="size-4" />}
-                  {check === "ok" ? "Hash dihitung ulang dari data dan cocok. Commit V1 utuh." : "Hash tidak cocok. Data V1 telah berubah!"}
+                  {check === "ok" ? "Browser Anda menghitung ulang SHA-256 dari JSON kanonis dan hasilnya cocok. Commit V1 utuh." : "Hash tidak cocok. Data V1 telah berubah!"}
                 </p>
               ) : null}
             </Card>
@@ -105,16 +100,19 @@ export function V1View() {
                 className="mt-4 flex flex-col gap-3"
                 onSubmit={(e) => {
                   e.preventDefault();
-                  setReceiptResult(cycle.v1!.receipts.includes(receipt.trim().toLowerCase()));
+                  void run("receipt", async () => {
+                    const out = await apiSend<{ included: boolean }>("POST", `/api/cycles/${id}/v1/receipt-check`, { receiptHash: receipt.trim().toLowerCase() });
+                    setReceiptResult(out.included);
+                  });
                 }}
               >
                 <input value={receipt} onChange={(e) => setReceipt(e.target.value)} placeholder="64 karakter heksadesimal" className={cx(inputClass, "font-mono text-xs")} />
                 <div className="flex gap-2">
-                  <Button variant="dark" size="sm" type="submit" disabled={receipt.trim().length < 8}>
+                  <Button variant="dark" size="sm" type="submit" disabled={receipt.trim().length !== 64 || busy === "receipt"}>
                     Periksa
                   </Button>
-                  {cycle.ballot.receipt ? (
-                    <Button variant="outline" size="sm" onClick={() => setReceipt(cycle.ballot.receipt!)}>
+                  {myReceipt ? (
+                    <Button variant="outline" size="sm" onClick={() => setReceipt(myReceipt)}>
                       Pakai bukti saya
                     </Button>
                   ) : null}
@@ -126,13 +124,15 @@ export function V1View() {
                   {receiptResult ? "Ditemukan. Surat suara ini tercatat di Commit V1." : "Tidak ditemukan di Commit V1."}
                 </p>
               ) : null}
-              <p className="mt-5 text-xs text-muted">{cycle.v1.receipts.length} bukti tercatat (surat suara simulasi digabung menjadi satu bukti).</p>
+              <p className="mt-5 text-xs text-muted">{formatNumber(v1.snapshot.receipts.length)} bukti suara tercatat di Commit V1.</p>
             </Card>
           </div>
+        ) : locked ? (
+          <div className="h-64 animate-pulse rounded-2xl bg-line/40" />
         ) : cycle.status === "VOTING" ? (
           <>
-            <RoleGate role={role} capability="lockV1" what="Mengunci Commit V1" />
-            {can(role, "lockV1") ? (
+            {!can("v1.lock") ? <RoleGate role={role} capability="v1.lock" what="Mengunci Commit V1" isSandbox={isSandbox} cycleId={id} /> : null}
+            {can("v1.lock") ? (
               <Card className="grid gap-6 p-6 md:grid-cols-[1fr_auto] md:items-center md:p-8">
                 <div>
                   <p className="text-lg font-bold">Siap mengunci {ranked.length} usulan dari {formatNumber(ballots)} surat suara?</p>
@@ -142,7 +142,16 @@ export function V1View() {
                     Saya paham hasil voting tidak bisa diubah setelah dikunci.
                   </label>
                 </div>
-                <Button variant="primary" size="lg" disabled={!agree || !!busy} onClick={() => run("lock", () => demo.lockV1(cycle.id), "Commit V1 dikunci. Hash SHA-256 diterbitkan.")}>
+                <Button variant="primary" size="lg" disabled={!agree || !!busy} onClick={() =>
+                    run(
+                      "lock",
+                      async () => {
+                        await apiSend("POST", `/api/cycles/${id}/lock-v1`);
+                        await refresh();
+                      },
+                      "Commit V1 dikunci. Hash SHA-256 diterbitkan.",
+                    )
+                  }>
                   <Lock className="size-4" /> Kunci Commit V1
                 </Button>
               </Card>
@@ -154,8 +163,8 @@ export function V1View() {
 
         <Card className="overflow-hidden">
           <div className="flex items-center justify-between border-b border-line px-5 py-4">
-            <p className="font-bold">{cycle.v1 ? "Isi Commit V1 (urutan final)" : "Pratinjau urutan yang akan dikunci"}</p>
-            {cycle.v1 ? <HashBadge hash={cycle.v1.hash} label="V1" /> : null}
+            <p className="font-bold">{locked ? "Isi Commit V1 (urutan final)" : "Pratinjau urutan yang akan dikunci"}</p>
+            {cycle.v1Hash ? <HashBadge hash={cycle.v1Hash} label="V1" /> : null}
           </div>
           <div className="overflow-x-auto">
             <table className="w-full min-w-[820px] text-left text-sm">
@@ -173,15 +182,15 @@ export function V1View() {
               </thead>
               <tbody className="divide-y divide-line">
                 {ranked.map((p) => (
-                  <tr key={p.id} className={cx(p.rankOrder <= 10 && "bg-sky-50/40")}>
-                    <td className="num px-5 py-3.5 font-bold">#{p.rankOrder}</td>
+                  <tr key={p.key} className={cx(p.rank <= 10 && "bg-sky-50/40")}>
+                    <td className="num px-5 py-3.5 font-bold">#{p.rank}</td>
                     <td className="px-5 py-3.5 font-mono text-xs text-muted">{p.code}</td>
                     <td className="px-5 py-3.5 font-semibold">{p.title}</td>
                     <td className="px-5 py-3.5">{CATEGORY_LABELS[p.category]}</td>
-                    <td className="px-5 py-3.5">{p.locationTag}</td>
+                    <td className="px-5 py-3.5">{p.location}</td>
                     <td className="num px-5 py-3.5 text-right">{formatRupiah(p.estBudget)}</td>
-                    <td className="num px-5 py-3.5 text-right font-bold">{p.qvTotalVotes}</td>
-                    <td className="num px-5 py-3.5 text-right">{p.qvVoterCount}</td>
+                    <td className="num px-5 py-3.5 text-right font-bold">{p.votes}</td>
+                    <td className="num px-5 py-3.5 text-right">{p.voters}</td>
                   </tr>
                 ))}
               </tbody>

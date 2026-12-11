@@ -1,13 +1,12 @@
 import type { Metadata } from "next";
 import { ToastProvider } from "@/components/app/kit";
-import { SandboxView } from "@/components/pages/sandbox";
+import { SandboxView, type CaseSlug } from "@/components/pages/sandbox";
 import { SiteFooter } from "@/components/site-footer";
 import { SiteHeader } from "@/components/site-header";
-import type { CaseSlug } from "@/lib/demo/types";
 
 export const metadata: Metadata = {
   title: "Sandbox 1-Klik",
-  description: "Coba seluruh alur Sandira sebagai warga, perangkat desa, auditor, atau admin tanpa membuat akun.",
+  description: "Coba seluruh alur Sandira sebagai warga, perangkat desa, atau auditor tanpa membuat akun.",
 };
 
 const SLUGS: readonly CaseSlug[] = ["sukamaju-2026", "tembalang-2026", "wanasari-2026"];

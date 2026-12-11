@@ -5,37 +5,66 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useState } from "react";
 import { ArrowRight, Check, Loader2, MousePointerClick } from "lucide-react";
-import { ROLE_LABELS, type AppRole } from "@sandira/shared/enums";
+import { ROLE_LABELS, type SandboxRole } from "@sandira/shared/enums";
 import { CASE_STUDIES } from "@sandira/seed-data/cases";
-import { demo, useDemo } from "@/lib/demo/store";
-import type { CaseSlug, StartStage } from "@/lib/demo/types";
+import { useQueryClient } from "@tanstack/react-query";
+import { apiSend } from "@/lib/api/client";
+import { launchSandbox, SANDBOX_ROLES, useSession } from "@/lib/api/hooks";
 import { CASE_PHOTOS, PHOTOS } from "@/lib/media";
 import { formatNumber, formatRupiahShort } from "@/lib/format";
-import { Button, CycleBadge, cx } from "@/components/ui";
+import { Button, cx } from "@/components/ui";
 import { ROLE_HINTS } from "@/components/app/cycle-shell";
 import { useAction } from "@/components/app/kit";
 
-const STAGES: Array<{ key: StartStage; title: string; desc: string; role: AppRole }> = [
-  { key: "DRAFT", title: "Usulan disusun", desc: "Kelola daftar usulan Musrenbang, lalu buka voting sebagai Admin.", role: "PERANGKAT" },
+export type CaseSlug = (typeof CASE_STUDIES)[number]["slug"];
+type StartStage = "VOTING" | "LOCKED" | "DIFFED";
+
+const STAGES: Array<{ key: StartStage; title: string; desc: string; role: SandboxRole }> = [
   { key: "VOTING", title: "Voting berjalan", desc: "Bagikan 100 kredit dan rasakan biaya kuadratik. Lalu kunci Commit V1.", role: "WARGA" },
+  { key: "LOCKED", title: "Commit V1 terkunci", desc: "Hasil voting sudah di-hash. Unggah APBDes final (CSV/Excel) sebagai Perangkat Desa.", role: "PERANGKAT" },
   { key: "DIFFED", title: "V1 vs V2 dibandingkan", desc: "APBDes final sudah diunggah. Telaah perubahan, isi alasan, terbitkan Berita Acara.", role: "AUDITOR" },
 ];
 
-const ROLES: AppRole[] = ["WARGA", "PERANGKAT", "AUDITOR", "ADMIN", "PUBLIK"];
 
 export function SandboxView({ initialCase }: { initialCase: CaseSlug | null }) {
   const router = useRouter();
-  const { cycles, hydrated } = useDemo();
+  const qc = useQueryClient();
+  const { session, sandboxEnabled } = useSession();
   const { busy, run } = useAction();
   const [slug, setSlug] = useState<CaseSlug>(initialCase ?? "sukamaju-2026");
   const [stage, setStage] = useState<StartStage>("DIFFED");
-  const [role, setRole] = useState<AppRole>("AUDITOR");
-  const existing = hydrated ? cycles[slug] : undefined;
+  const [role, setRole] = useState<SandboxRole>("AUDITOR");
+  const [progress, setProgress] = useState<string | null>(null);
+  const existing = session.sandboxSessionId && session.caseSlug === slug && session.cycleId ? session.cycleId : null;
   const def = CASE_STUDIES.find((c) => c.slug === slug)!;
 
+  /**
+   * Server selalu menyalin studi kasus pada tahap VOTING. Tahap lanjut dicapai lewat
+   * Route Handler yang sama dengan alur normal (kunci V1, commit draf sampel V2),
+   * sehingga setiap langkah tetap tercatat di jejak audit.
+   */
   const start = async () => {
-    const cycle = await run("start", () => demo.startSandbox(slug, stage, role));
-    if (cycle) router.push(`/c/${cycle.id}`);
+    const cycleId = await run("start", async () => {
+      setProgress("Menyalin studi kasus…");
+      const launched = await launchSandbox(slug);
+      const cid = launched.cycleId;
+      if (stage !== "VOTING") {
+        setProgress("Mengunci Commit V1…");
+        await apiSend("POST", `/api/cycles/${cid}/lock-v1`);
+      }
+      if (stage === "DIFFED") {
+        setProgress("Mengunggah APBDes final & menghitung diff…");
+        await apiSend("POST", `/api/cycles/${cid}/upload-v2`, { sample: true });
+      }
+      if (role !== "WARGA") {
+        setProgress("Menyiapkan peran…");
+        await apiSend("POST", "/api/sandbox/role", { role, cycleId: cid });
+      }
+      await qc.invalidateQueries();
+      return cid;
+    });
+    setProgress(null);
+    if (cycleId) router.push(`/c/${cycleId}`);
   };
 
   return (
@@ -62,7 +91,7 @@ export function SandboxView({ initialCase }: { initialCase: CaseSlug | null }) {
         <div className="mt-5 grid gap-4 lg:grid-cols-3">
           {CASE_STUDIES.map((c) => {
             const active = c.slug === slug;
-            const saved = hydrated ? cycles[c.slug] : undefined;
+            const saved = session.sandboxSessionId && session.caseSlug === c.slug;
             return (
               <button
                 key={c.slug}
@@ -105,11 +134,7 @@ export function SandboxView({ initialCase }: { initialCase: CaseSlug | null }) {
                       <dd className="num font-bold">{formatNumber(c.simulatedBallotCount)}</dd>
                     </div>
                   </dl>
-                  {saved ? (
-                    <p className="flex items-center gap-2 text-xs text-muted">
-                      Tersimpan di browser: <CycleBadge status={saved.status} />
-                    </p>
-                  ) : null}
+                  {saved ? <p className="text-xs font-semibold text-sky-700">Sandbox aktif untuk studi kasus ini</p> : null}
                 </div>
               </button>
             );
@@ -151,7 +176,7 @@ export function SandboxView({ initialCase }: { initialCase: CaseSlug | null }) {
         <div>
           <StepTitle n={3} title="Masuk sebagai" />
           <div className="mt-5 grid gap-3 sm:grid-cols-2">
-            {ROLES.map((r) => (
+            {SANDBOX_ROLES.map((r) => (
               <button
                 key={r}
                 type="button"
@@ -160,7 +185,7 @@ export function SandboxView({ initialCase }: { initialCase: CaseSlug | null }) {
                 className={cx(
                   "flex flex-col gap-1 rounded-2xl border bg-white p-4 text-left transition",
                   role === r ? "border-sky ring-4 ring-sky/15" : "border-line hover:border-ink/25",
-                  r === "PUBLIK" && "sm:col-span-2",
+                  r === "PERANGKAT" && "sm:col-span-2",
                 )}
               >
                 <span className="flex items-center justify-between font-bold">
@@ -176,17 +201,19 @@ export function SandboxView({ initialCase }: { initialCase: CaseSlug | null }) {
 
       <div className="fixed inset-x-0 bottom-0 z-30 border-t border-line bg-white/95 backdrop-blur-xl">
         <div className="gutter flex flex-col items-start justify-between gap-3 py-4 sm:flex-row sm:items-center">
-          <p className="text-sm">
+          <p className="text-sm" aria-live="polite">
+            {progress ? <b className="text-sky-700">{progress}</b> : <>
             <b>{def.region.name}</b> <span className="text-muted">· mulai</span> <b>{STAGES.find((s) => s.key === stage)?.title}</b>{" "}
             <span className="text-muted">· sebagai</span> <b>{ROLE_LABELS[role]}</b>
+            </>}
           </p>
           <div className="flex items-center gap-2">
             {existing ? (
-              <Link href={`/c/${slug}`} className="rounded-full px-4 py-2.5 text-sm font-semibold text-sky-700 hover:bg-sky-50">
+              <Link href={`/c/${existing}`} className="rounded-full px-4 py-2.5 text-sm font-semibold text-sky-700 hover:bg-sky-50">
                 Lanjutkan yang tersimpan
               </Link>
             ) : null}
-            <Button variant="primary" size="lg" onClick={start} disabled={!!busy}>
+            <Button variant="primary" size="lg" onClick={() => void start()} disabled={!!busy || !sandboxEnabled}>
               {busy ? <Loader2 className="size-4 animate-spin" /> : null}
               {existing ? "Mulai ulang sandbox" : "Mulai sandbox"} <ArrowRight className="size-4" />
             </Button>

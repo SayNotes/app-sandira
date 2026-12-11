@@ -5,10 +5,13 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useEffect, useState } from "react";
 import { ArrowRight, FileSearch, ScanLine, SearchX } from "lucide-react";
-import type { ReportVerificationOutcome } from "@sandira/shared";
-import { useDemo } from "@/lib/demo/store";
-import { reportPayload, verifyChain, verifyReport, type ChainVerification } from "@/lib/demo/logic";
-import type { DemoCycle } from "@/lib/demo/types";
+import { useQuery } from "@tanstack/react-query";
+import type { AuditChainEntryInput, ReportVerificationOutcome } from "@sandira/shared";
+import { reportHashInput } from "@sandira/engine/canonical";
+import { apiGet } from "@/lib/api/client";
+import { useRegions } from "@/lib/api/hooks";
+import type { AuditPage, ReportVerify } from "@/lib/api/types";
+import { verifyChain, type ChainVerification } from "@/lib/chain";
 import { sha256Hex } from "@/lib/crypto";
 import { PHOTOS } from "@/lib/media";
 import { formatDateTime, formatPct, formatRupiahShort } from "@/lib/format";
@@ -16,18 +19,23 @@ import { ButtonLink, Card, inputLargeClass, cx } from "@/components/ui";
 import { HashBadge } from "@/components/app/kit";
 import { OUTCOME_COPY } from "@/components/app/views/report";
 
-function findReport(cycles: Record<string, DemoCycle>, query: string) {
-  const q = query.trim().toLowerCase();
-  if (!q) return null;
-  return Object.values(cycles).find((c) => c.report && (c.report.id.toLowerCase() === q || c.report.hash === q)) ?? null;
+const UUID_RE = /[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}/i;
+
+/** Terima ID laporan, atau tautan QR lengkap (…/verifikasi/laporan/<id>?h=…). */
+function parseQuery(query: string): { id: string; h: string | null } | null {
+  const q = query.trim();
+  const id = q.match(UUID_RE)?.[0];
+  if (!id) return null;
+  const h = q.match(/[?&]h=([0-9a-f]{4,64})/i)?.[1] ?? null;
+  return { id: id.toLowerCase(), h };
 }
 
 export function VerifyIndexView() {
   const router = useRouter();
-  const { cycles, hydrated } = useDemo();
+  const regions = useRegions();
   const [query, setQuery] = useState("");
   const [notFound, setNotFound] = useState(false);
-  const published = Object.values(cycles).filter((c) => c.report);
+  const published = (regions.data?.cycles ?? []).filter((c) => c.status === "PUBLISHED");
 
   return (
     <>
@@ -49,14 +57,13 @@ export function VerifyIndexView() {
             className="flex flex-col gap-3 rounded-[var(--radius-card)] bg-white p-5 text-ink shadow-lift lg:col-span-5"
             onSubmit={(e) => {
               e.preventDefault();
-              const hit = findReport(cycles, query);
-              if (hit?.report) router.push(`/verifikasi/laporan/${hit.report.id}`);
-              else if (/^BA-/i.test(query.trim())) router.push(`/verifikasi/laporan/${encodeURIComponent(query.trim().toUpperCase())}`);
+              const hit = parseQuery(query);
+              if (hit) router.push(`/verifikasi/laporan/${hit.id}${hit.h ? `?h=${hit.h}` : ""}`);
               else setNotFound(true);
             }}
           >
             <label htmlFor="ba-query" className="text-sm font-bold">
-              Nomor Berita Acara atau hash laporan
+              ID laporan atau tautan dari QR
             </label>
             <input
               id="ba-query"
@@ -65,10 +72,10 @@ export function VerifyIndexView() {
                 setQuery(e.target.value);
                 setNotFound(false);
               }}
-              placeholder="BA-SUKA-2026-XXXX"
+              placeholder="https://…/verifikasi/laporan/…"
               className={cx(inputLargeClass, "font-mono tracking-wide")}
             />
-            {notFound ? <p className="text-sm font-medium text-scarlet-700">Tidak ada laporan dengan nomor atau hash itu di sandbox browser ini.</p> : null}
+            {notFound ? <p className="text-sm font-medium text-scarlet-700">Format tidak dikenali. Tempel tautan dari QR Berita Acara atau ID laporan (UUID).</p> : null}
             <button type="submit" disabled={!query.trim()} className="inline-flex h-12 items-center justify-center gap-2 rounded-full bg-scarlet px-6 text-sm font-semibold text-white transition hover:bg-scarlet-600 disabled:opacity-50">
               Periksa keaslian <ArrowRight className="size-4" />
             </button>
@@ -92,27 +99,26 @@ export function VerifyIndexView() {
       </section>
 
       <section className="gutter pb-16">
-        <h2 className="text-lg font-bold">Berita Acara di browser ini</h2>
-        {!hydrated ? (
+        <h2 className="text-lg font-bold">Siklus yang sudah terbit</h2>
+        {regions.isPending ? (
           <div className="mt-4 h-24 animate-pulse rounded-2xl bg-line/50" />
         ) : published.length === 0 ? (
           <Card className="mt-4 flex flex-col items-start gap-3 p-6 sm:flex-row sm:items-center sm:justify-between">
-            <p className="text-sm text-muted">Belum ada Berita Acara yang terbit. Terbitkan satu dari studi kasus untuk mencoba alur verifikasi.</p>
-            <ButtonLink href="/c/sukamaju-2026/laporan" variant="dark" size="sm">
-              Buka Berita Acara Sukamaju
+            <p className="text-sm text-muted">Belum ada siklus publik yang menerbitkan Berita Acara. Coba alurnya lewat sandbox, lalu pindai QR di PDF-nya.</p>
+            <ButtonLink href="/sandbox" variant="dark" size="sm">
+              Buka sandbox
             </ButtonLink>
           </Card>
         ) : (
           <div className="mt-4 grid gap-4 md:grid-cols-2 xl:grid-cols-3">
             {published.map((c) => (
-              <Link key={c.id} href={`/verifikasi/laporan/${c.report!.id}`} className="group flex flex-col gap-2 rounded-[var(--radius-card)] border border-line bg-white p-5 transition hover:border-ink/30">
-                <p className="font-mono text-sm font-bold">{c.report!.id}</p>
+              <Link key={c.id} href={`/c/${c.id}/laporan`} className="group flex flex-col gap-2 rounded-[var(--radius-card)] border border-line bg-white p-5 transition hover:border-ink/30">
                 <p className="font-semibold">
-                  {c.region.name} · {c.year}
+                  {c.regionName} · {c.year}
                 </p>
-                <p className="text-xs text-muted">Terbit {formatDateTime(c.report!.generatedAt)}</p>
+                <p className="text-xs text-muted">Skor kepatuhan {c.alignmentScore !== null ? formatPct(c.alignmentScore) : "—"}</p>
                 <span className="mt-2 flex items-center gap-1 text-sm font-semibold text-sky-700">
-                  Verifikasi <ArrowRight className="size-4 transition group-hover:translate-x-1" />
+                  Lihat Berita Acara <ArrowRight className="size-4 transition group-hover:translate-x-1" />
                 </span>
               </Link>
             ))}
@@ -123,43 +129,74 @@ export function VerifyIndexView() {
   );
 }
 
-export function VerifyReportView({ rid }: { rid: string }) {
-  const { cycles, hydrated } = useDemo();
-  const cycle = findReport(cycles, rid);
-  const [outcome, setOutcome] = useState<ReportVerificationOutcome | null>(null);
+export function VerifyReportView({ rid, h }: { rid: string; h: string | null }) {
+  const validId = UUID_RE.test(rid);
+  const verifyQ = useQuery({
+    queryKey: ["report-verify", rid, h],
+    queryFn: () => apiGet<ReportVerify>(`/api/reports/${rid}/verify${h ? `?h=${encodeURIComponent(h)}` : ""}`),
+    enabled: validId,
+  });
+  const data = verifyQ.data ?? null;
+  const reportData = data?.report ?? null;
+  const outcome: ReportVerificationOutcome | null = data?.outcome ?? null;
   const [recomputed, setRecomputed] = useState<string | null>(null);
   const [chain, setChain] = useState<ChainVerification | null>(null);
 
+  // Verifikasi mandiri di browser: hitung ulang hash laporan & seluruh rantai audit.
   useEffect(() => {
     let alive = true;
-    if (!cycle?.report) return;
-    const { hash: _stored, ...rest } = cycle.report;
-    void Promise.all([verifyReport(cycle), sha256Hex(reportPayload(cycle, rest)), verifyChain(cycle.audit)]).then(([o, h, c]) => {
+    if (!reportData) return;
+    const p = reportData.payload;
+    const audit = async () => {
+      const all: AuditChainEntryInput[] = [];
+      let after = 0;
+      for (let guard = 0; guard < 50; guard++) {
+        const page = await apiGet<AuditPage>(`/api/cycles/${reportData.cycleId}/audit${after ? `?after=${after}` : ""}`);
+        all.push(...page.items);
+        if (page.items.length < 100 || page.nextCursor === null) break;
+        after = page.nextCursor;
+      }
+      return all;
+    };
+    void Promise.all([
+      sha256Hex(
+        reportHashInput({
+          reportId: reportData.id,
+          cycleId: reportData.cycleId,
+          v1Hash: p.v1Hash,
+          v2Hash: p.v2Hash,
+          revision: p.v2Revision,
+          summary: p.diffSummary,
+          chainHeadHash: reportData.chainHeadHash,
+          generatedAt: reportData.generatedAt,
+        }),
+      ),
+      audit().then(verifyChain),
+    ]).then(([hash, c]) => {
       if (!alive) return;
-      setOutcome(o);
-      setRecomputed(h);
+      setRecomputed(hash);
       setChain(c);
     });
     return () => {
       alive = false;
     };
-  }, [cycle]);
+  }, [reportData]);
 
-  if (!hydrated) return <div className="gutter py-24 text-center text-muted">Memeriksa…</div>;
+  if (validId && verifyQ.isPending) return <div className="gutter py-24 text-center text-muted">Memeriksa…</div>;
 
-  if (!cycle?.report) {
+  if (!reportData) {
     return (
       <div className="gutter flex min-h-[60svh] flex-col items-center justify-center py-20 text-center">
         <span className="flex size-14 items-center justify-center rounded-2xl bg-scarlet-50 text-scarlet-700">
           <SearchX className="size-7" />
         </span>
-        <h1 className="mt-6 text-3xl font-extrabold tracking-tight">Laporan {rid} tidak ditemukan</h1>
+        <h1 className="mt-6 text-3xl font-extrabold tracking-tight">{validId ? "Laporan tidak terdaftar" : "Tautan verifikasi tidak valid"}</h1>
         <p className="mt-3 max-w-lg text-muted">
-          Di sandbox, Berita Acara hanya tersimpan di browser tempat ia diterbitkan. Buka tautan ini dari browser yang sama, atau terbitkan ulang dari studi kasus.
+          {data?.reason ?? "Pastikan tautan disalin utuh dari QR Berita Acara. ID laporan berbentuk UUID."}
         </p>
         <div className="mt-8 flex flex-wrap justify-center gap-3">
           <ButtonLink href="/verifikasi/laporan" variant="outline">
-            Cari nomor lain
+            Cari laporan lain
           </ButtonLink>
           <ButtonLink href="/sandbox" variant="primary">
             Buka sandbox
@@ -169,7 +206,18 @@ export function VerifyReportView({ rid }: { rid: string }) {
     );
   }
 
-  const report = cycle.report;
+  const report = {
+    id: reportData.id,
+    number: reportData.reportNumber,
+    hash: reportData.reportHash,
+    v1Hash: reportData.payload.v1Hash,
+    v2Hash: reportData.payload.v2Hash,
+    revision: reportData.payload.v2Revision,
+    chainHeadHash: reportData.chainHeadHash,
+    generatedAt: reportData.generatedAt,
+    summary: reportData.payload.diffSummary,
+  };
+  const cycle = { id: reportData.cycleId, region: { name: reportData.payload.regionName }, year: reportData.payload.year };
   const o = outcome ? OUTCOME_COPY[outcome] : null;
   const Icon = o?.icon ?? FileSearch;
 
@@ -181,9 +229,9 @@ export function VerifyReportView({ rid }: { rid: string }) {
             <Icon className="size-10" />
           </span>
           <div>
-            <p className="text-xs font-semibold tracking-[0.16em] uppercase opacity-70">Hasil verifikasi · {report.id}</p>
+            <p className="text-xs font-semibold tracking-[0.16em] uppercase opacity-70">Hasil verifikasi · {report.number}</p>
             <h1 className="mt-2 text-[clamp(2.25rem,5vw,4rem)] leading-[1] font-extrabold tracking-[-0.04em]">{o ? o.title : "Menghitung ulang…"}</h1>
-            <p className="mt-3 max-w-2xl text-[15px] leading-relaxed opacity-85">{o?.desc ?? "Hash laporan dan seluruh rantai audit sedang dihitung ulang di browser Anda."}</p>
+            <p className="mt-3 max-w-2xl text-[15px] leading-relaxed opacity-85">{data?.reason ?? o?.desc}</p>
           </div>
         </div>
       </section>
@@ -197,13 +245,13 @@ export function VerifyReportView({ rid }: { rid: string }) {
               <dd className="font-mono text-xs break-all">{report.hash}</dd>
             </div>
             <div className="grid gap-1 md:grid-cols-[12rem_1fr]">
-              <dt className="text-muted">Hash dihitung ulang</dt>
+              <dt className="text-muted">Hash dihitung ulang di browser</dt>
               <dd className={cx("font-mono text-xs break-all", recomputed && (recomputed === report.hash ? "text-ok" : "text-scarlet-700"))}>{recomputed ?? "…"}</dd>
             </div>
             <div className="grid gap-1 md:grid-cols-[12rem_1fr]">
               <dt className="text-muted">Rantai jejak audit</dt>
               <dd className={cx("font-semibold", chain && (chain.valid ? "text-ok" : "text-scarlet-700"))}>
-                {!chain ? "…" : chain.valid ? `Utuh · ${chain.entryCount} entri dihitung ulang` : `Putus di entri #${chain.brokenAtSeq}. ${chain.reason}`}
+                {!chain ? "…" : chain.valid ? `Utuh · ${chain.entryCount} entri dihitung ulang di browser` : `Putus di entri #${chain.brokenAtSeq}. ${chain.reason}`}
               </dd>
             </div>
             <div className="grid gap-1 md:grid-cols-[12rem_1fr]">

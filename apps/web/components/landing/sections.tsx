@@ -18,8 +18,7 @@ import {
 } from "lucide-react";
 import { DIFF_STATUS_LABELS } from "@sandira/shared/enums";
 import { CASE_PHOTOS, PHOTOS } from "@/lib/media";
-import { caseSnapshot } from "@/lib/demo/seed";
-import type { CaseSlug } from "@/lib/demo/types";
+import { caseSnapshot, type CaseSlug } from "@/lib/case-snapshot";
 import { formatPct, formatRupiah, formatRupiahShort, formatSignedPct } from "@/lib/format";
 import { ButtonLink, Card, DIFF_STYLE, Eyebrow, SectionTitle, StatusChip, cx } from "@/components/ui";
 import { QvPlayground } from "./qv-playground";

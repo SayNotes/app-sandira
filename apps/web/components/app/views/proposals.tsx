@@ -3,43 +3,48 @@
 import { useMemo, useState } from "react";
 import { ClipboardList, Lock, Pencil, Plus, Search, Trash2 } from "lucide-react";
 import { CATEGORIES, CATEGORY_LABELS, type Category } from "@sandira/shared/enums";
-import { demo } from "@/lib/demo/store";
-import { can, rankedProposals } from "@/lib/demo/logic";
-import type { DemoProposal } from "@/lib/demo/types";
+import { apiSend } from "@/lib/api/client";
+import { useProposals } from "@/lib/api/hooks";
 import { formatNumber, formatRupiah, formatRupiahShort } from "@/lib/format";
 import { Button, Card, Field, inputClass, cx } from "@/components/ui";
 import { useCycleCtx } from "../cycle-shell";
 import { Drawer, EmptyState, Notice, PageHeader, RoleGate, useAction } from "../kit";
 
-type Draft = Omit<DemoProposal, "baseVotes" | "baseVoters" | "qvTotalVotes" | "qvVoterCount">;
+interface Draft {
+  id: string | null;
+  code: string;
+  title: string;
+  description: string;
+  category: Category;
+  locationTag: string;
+  estBudget: number;
+  proposer: string;
+}
 
 export function ProposalsView() {
-  const { cycle, role } = useCycleCtx();
+  const { id, cycle, role, can, isSandbox, refresh } = useCycleCtx();
+  const proposalsQ = useProposals(id);
+  const proposals = useMemo(() => proposalsQ.data ?? [], [proposalsQ.data]);
   const { busy, run } = useAction();
   const [query, setQuery] = useState("");
   const [category, setCategory] = useState<Category | "ALL">("ALL");
   const [editing, setEditing] = useState<Draft | null>(null);
 
-  const editable = cycle.status === "DRAFT" && can(role, "editProposals");
+  const editable = cycle.status === "DRAFT" && can("proposal.edit");
   const showVotes = cycle.status !== "DRAFT";
-  const rankMap = useMemo(() => new Map(rankedProposals(cycle).map((p) => [p.id, p.rankOrder])), [cycle]);
 
   const list = useMemo(() => {
     const q = query.trim().toLowerCase();
-    return cycle.proposals
+    return proposals
       .filter((p) => category === "ALL" || p.category === category)
       .filter((p) => !q || `${p.code} ${p.title} ${p.locationTag} ${p.proposer}`.toLowerCase().includes(q))
-      .sort((a, b) => (showVotes ? (rankMap.get(a.id) ?? 0) - (rankMap.get(b.id) ?? 0) : a.code.localeCompare(b.code)));
-  }, [cycle.proposals, category, query, showVotes, rankMap]);
+      .sort((a, b) => (showVotes ? (a.rankOrder ?? 0) - (b.rankOrder ?? 0) : a.code.localeCompare(b.code)));
+  }, [proposals, category, query, showVotes]);
 
-  const total = cycle.proposals.reduce((s, p) => s + p.estBudget, 0);
+  const total = proposals.reduce((s, p) => s + p.estBudget, 0);
   const ratio = Math.min(100, (total / cycle.region.ceilingBudget) * 100);
 
-  const newDraft = (): Draft => {
-    const max = cycle.proposals.reduce((m, p) => Math.max(m, Number(p.code.split("-").pop()) || 0), 0);
-    const code = `USL-${cycle.year}-${String(max + 1).padStart(3, "0")}`;
-    return { id: code.toLowerCase(), code, title: "", description: "", category: "INFRASTRUKTUR", locationTag: "", estBudget: 0, proposer: "" };
-  };
+  const newDraft = (): Draft => ({ id: null, code: "otomatis", title: "", description: "", category: "INFRASTRUKTUR", locationTag: "", estBudget: 0, proposer: "" });
 
   return (
     <>
@@ -90,12 +95,14 @@ export function ProposalsView() {
             Voting dibuka sehingga daftar usulan tidak bisa diubah lagi. Ini menjaga agar warga memilih dari daftar yang sama.
           </Notice>
         ) : (
-          <RoleGate role={role} capability="editProposals" what="Menambah atau mengubah usulan" />
+          <RoleGate role={role} capability="proposal.edit" what="Menambah atau mengubah usulan" isSandbox={isSandbox} cycleId={id} />
         )}
 
-        {list.length === 0 ? (
-          <EmptyState icon={ClipboardList} title={cycle.proposals.length === 0 ? "Belum ada usulan" : "Tidak ada yang cocok"}>
-            {cycle.proposals.length === 0 ? "Tambahkan usulan hasil Musrenbang. Minimal 2 usulan sebelum voting dibuka." : "Ubah kata kunci atau saringan kategori."}
+        {proposalsQ.isPending ? (
+          <div className="h-72 animate-pulse rounded-2xl bg-line/40" />
+        ) : list.length === 0 ? (
+          <EmptyState icon={ClipboardList} title={proposals.length === 0 ? "Belum ada usulan" : "Tidak ada yang cocok"}>
+            {proposals.length === 0 ? "Tambahkan usulan hasil Musrenbang. Minimal 2 usulan sebelum voting dibuka." : "Ubah kata kunci atau saringan kategori."}
           </EmptyState>
         ) : (
           <Card className="overflow-hidden">
@@ -116,7 +123,7 @@ export function ProposalsView() {
                 <tbody className="divide-y divide-line">
                   {list.map((p) => (
                     <tr key={p.id} className="align-top transition hover:bg-cloud/70">
-                      {showVotes ? <td className="num px-5 py-4 font-bold text-muted">#{rankMap.get(p.id)}</td> : null}
+                      {showVotes ? <td className="num px-5 py-4 font-bold text-muted">#{p.rankOrder ?? "—"}</td> : null}
                       <td className="px-5 py-4 font-mono text-xs whitespace-nowrap text-muted">{p.code}</td>
                       <td className="max-w-[440px] px-5 py-4">
                         <p className="font-semibold">{p.title}</p>
@@ -135,7 +142,7 @@ export function ProposalsView() {
                       {editable ? (
                         <td className="px-5 py-4">
                           <div className="flex justify-end gap-1.5">
-                            <button type="button" aria-label={`Ubah ${p.title}`} onClick={() => setEditing({ ...p })} className="flex size-9 items-center justify-center rounded-full ring-1 ring-line hover:bg-white">
+                            <button type="button" aria-label={`Ubah ${p.title}`} onClick={() => setEditing({ id: p.id, code: p.code, title: p.title, description: p.description ?? "", category: p.category, locationTag: p.locationTag, estBudget: p.estBudget, proposer: p.proposer ?? "" })} className="flex size-9 items-center justify-center rounded-full ring-1 ring-line hover:bg-white">
                               <Pencil className="size-4" />
                             </button>
                             <button
@@ -143,7 +150,10 @@ export function ProposalsView() {
                               aria-label={`Hapus ${p.title}`}
                               disabled={!!busy}
                               onClick={() => {
-                                if (window.confirm(`Hapus usulan “${p.title}”?`)) void run("del", () => demo.deleteProposal(cycle.id, p.id), "Usulan dihapus.");
+                                if (window.confirm(`Hapus usulan “${p.title}”?`)) void run("del", async () => {
+                                    await apiSend("DELETE", `/api/proposals/${p.id}`);
+                                    await refresh();
+                                  }, "Usulan dihapus.");
                               }}
                               className="flex size-9 items-center justify-center rounded-full text-scarlet-700 ring-1 ring-line hover:bg-scarlet-50"
                             >
@@ -159,12 +169,22 @@ export function ProposalsView() {
             </div>
           </Card>
         )}
-        {cycle.status === "DRAFT" && role === "ADMIN" ? (
+        {cycle.status === "DRAFT" && can("voting.open") ? (
           <Notice
             tone="info"
-            title={`${cycle.proposals.length} usulan siap. Buka voting?`}
+            title={`${proposals.length} usulan siap. Buka voting?`}
             action={
-              <Button variant="sky" size="sm" disabled={!!busy || cycle.proposals.length < 2} onClick={() => run("open", () => demo.openVoting(cycle.id), "Voting QV dibuka.")}>
+              <Button
+                variant="sky"
+                size="sm"
+                disabled={!!busy || proposals.length < 2}
+                onClick={() =>
+                  run("open", async () => {
+                    await apiSend("POST", `/api/cycles/${id}/open-voting`);
+                    await refresh();
+                  }, "Voting QV dibuka.")
+                }
+              >
                 Buka voting
               </Button>
             }
@@ -176,10 +196,27 @@ export function ProposalsView() {
 
       <ProposalDrawer
         draft={editing}
-        isNew={!!editing && !cycle.proposals.some((p) => p.id === editing.id)}
+        isNew={!!editing && editing.id === null}
         onClose={() => setEditing(null)}
         onSave={async (d) => {
-          const ok = await run("save", () => demo.saveProposal(cycle.id, d), "Usulan disimpan.");
+          const body = {
+            title: d.title.trim(),
+            description: d.description.trim() || null,
+            category: d.category,
+            locationTag: d.locationTag,
+            estBudget: d.estBudget,
+            proposer: d.proposer.trim() || null,
+          };
+          const ok = await run(
+            "save",
+            async () => {
+              if (d.id) await apiSend("PATCH", `/api/proposals/${d.id}`, body);
+              else await apiSend("POST", `/api/cycles/${id}/proposals`, body);
+              await refresh();
+              return true;
+            },
+            "Usulan disimpan.",
+          );
           if (ok) setEditing(null);
         }}
         busy={busy === "save"}
@@ -209,7 +246,7 @@ function ProposalDrawer({ draft, isNew, onClose, onSave, busy }: { draft: Draft 
       >
         <div className="grid gap-4 sm:grid-cols-[10rem_1fr]">
           <Field label="Kode">
-            <input value={form.code} readOnly className={cx(inputClass, "font-mono")} />
+            <input value={form.code} readOnly aria-describedby="kode-hint" className={cx(inputClass, "font-mono text-muted")} />
           </Field>
           <Field label="Judul usulan">
             <input required minLength={5} value={form.title} onChange={(e) => set("title", e.target.value)} placeholder="Perbaikan Drainase RW 03" className={inputClass} />

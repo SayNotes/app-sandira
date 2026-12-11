@@ -3,12 +3,13 @@
 import Link from "next/link";
 import { useEffect, useState } from "react";
 import QRCode from "qrcode";
-import { ArrowUpRight, CheckCircle2, CircleAlert, FileCheck2, Printer, ShieldAlert, ShieldCheck, Stamp } from "lucide-react";
-import { DIFF_STATUS_LABELS, REASON_TAG_LABELS, ROLE_LABELS, type DiffStatus } from "@sandira/shared/enums";
-import type { ReportVerificationOutcome } from "@sandira/shared";
-import { demo } from "@/lib/demo/store";
-import { can, diffSummary, latestReason, publishBlockers, verifyReport } from "@/lib/demo/logic";
-import type { DemoCycle } from "@/lib/demo/types";
+import { ArrowUpRight, CheckCircle2, CircleAlert, Download, FileCheck2, Printer, ShieldAlert, ShieldCheck, Stamp } from "lucide-react";
+import { DIFF_STATUS_LABELS, REASON_TAG_LABELS, ROLE_LABELS, type DiffStatus, type RegionType } from "@sandira/shared/enums";
+import type { DiffRowViewDto, DiffSummaryDto, ReportVerificationOutcome } from "@sandira/shared";
+import { apiDownload, apiGet, apiSend } from "@/lib/api/client";
+import { useDiff } from "@/lib/api/hooks";
+import type { ReportCreated, ReportVerify } from "@/lib/api/types";
+import { useQuery } from "@tanstack/react-query";
 import { formatDate, formatDateTime, formatPct, formatRupiah, formatRupiahShort, formatSignedPct } from "@/lib/format";
 import { Button, ButtonLink, Card, cx } from "@/components/ui";
 import { IndonesiaFlag } from "@/components/site-menu";
@@ -36,34 +37,29 @@ export const OUTCOME_COPY: Record<ReportVerificationOutcome, { title: string; de
   },
 };
 
-const BLOCKER_LINK: Array<[RegExp, string]> = [
-  [/Auditor/, "?status=PENDING"],
-  [/alasan resmi/, "?status=NEEDS_REASON"],
-];
-
 export function ReportView() {
-  const { cycle, role } = useCycleCtx();
+  const { id, cycle, role, can, isSandbox, refresh } = useCycleCtx();
   const { busy, run } = useAction();
-  const [outcome, setOutcome] = useState<ReportVerificationOutcome | null>(null);
-  const blockers = publishBlockers(cycle);
-  const report = cycle.report;
+  const hasDiff = cycle.status === "DIFFED" || cycle.status === "PUBLISHED";
+  const diffQ = useDiff(id, hasDiff);
+  const latest = cycle.reports[0] ?? null;
+  const verifyQ = useQuery({
+    queryKey: ["cycle", id, "report-verify", latest?.id ?? "-"],
+    queryFn: () => apiGet<ReportVerify>(`/api/reports/${latest!.id}/verify`),
+    enabled: Boolean(latest),
+  });
+  const published = cycle.status === "PUBLISHED";
+  const report = published && latest ? latest : null;
+  const outcome = report ? (verifyQ.data?.outcome ?? null) : null;
 
-  useEffect(() => {
-    let alive = true;
-    if (cycle.report) void verifyReport(cycle).then((o) => alive && setOutcome(o));
-    return () => {
-      alive = false;
-    };
-  }, [cycle]);
-
-  if (!cycle.v1 || !cycle.v2 || cycle.diff.length === 0) {
+  if (!hasDiff || !cycle.v1Hash || !cycle.v2Hash) {
     return (
       <>
         <PageHeader kicker="Berita Acara" title="Berita Acara belum bisa disusun" />
         <div className="gutter py-8">
           <Notice tone="info" title="Tahap ini belum tercapai.">
             Ikuti alur: voting, kunci Commit V1, unggah APBDes final, lalu lengkapi alasan.{" "}
-            <Link href={`/c/${cycle.id}`} className="font-semibold underline">
+            <Link href={`/c/${id}`} className="font-semibold underline">
               Kembali ke ringkasan
             </Link>
           </Notice>
@@ -72,19 +68,60 @@ export function ReportView() {
     );
   }
 
+  const data = diffQ.data;
+  const summary = data?.summary ?? null;
+  const pending = summary?.pendingReview ?? 0;
+  const missing = summary?.missingReason ?? 0;
   const OutcomeIcon = outcome ? OUTCOME_COPY[outcome].icon : ShieldCheck;
+
+  const publish = () =>
+    run(
+      "publish",
+      async () => {
+        // Server mewajibkan minimal satu Berita Acara sebelum siklus dipublikasikan,
+        // lalu laporan final dibuat ulang agar mencakup entri CYCLE_PUBLISHED.
+        await apiSend<ReportCreated>("POST", `/api/cycles/${id}/reports`);
+        await apiSend("POST", `/api/cycles/${id}/publish`);
+        await apiSend<ReportCreated>("POST", `/api/cycles/${id}/reports`);
+        await refresh();
+      },
+      "Berita Acara terbit. QR verifikasi aktif.",
+    );
+
+  const sheet: SheetData | null = data && summary
+    ? {
+        regionName: cycle.region.name,
+        regionType: cycle.region.type,
+        district: cycle.region.district,
+        regency: cycle.region.regency,
+        year: cycle.year,
+        v1Hash: cycle.v1Hash,
+        v2Hash: cycle.v2Hash,
+        v2Revision: cycle.v2Revision,
+        v1LockedAt: cycle.v1LockedAt,
+        ballotCount: cycle.stats.ballotCount,
+        summary,
+        rows: data.rows,
+        chainHeadHash: report?.chainHeadHash ?? null,
+        report: report ? { id: report.id, number: report.reportNumber, hash: report.reportHash, generatedAt: report.generatedAt } : null,
+        sandbox: cycle.region.isSandbox,
+      }
+    : null;
 
   return (
     <>
       <div className="print:hidden">
         <PageHeader
           kicker={<><span>Berita Acara</span><span className="rounded bg-cloud px-1.5 font-mono text-[10px] text-muted">F-18</span></>}
-          title={report ? `Berita Acara ${report.id}` : "Terbitkan Berita Acara"}
+          title={report ? `Berita Acara ${report.reportNumber}` : "Terbitkan Berita Acara"}
           actions={
             report ? (
               <>
-                <Button variant="dark" onClick={() => window.print()}>
-                  <Printer className="size-4" /> Cetak / simpan PDF
+                <Button variant="dark" onClick={() => void run("pdf", () => apiDownload(`/api/reports/${report.id}/pdf`, `${report.reportNumber}.pdf`))}>
+                  <Download className="size-4" /> Unduh PDF ber-QR
+                </Button>
+                <Button variant="outline" onClick={() => window.print()}>
+                  <Printer className="size-4" /> Cetak
                 </Button>
                 <ButtonLink href={`/verifikasi/laporan/${report.id}`} variant="outline">
                   Halaman verifikasi <ArrowUpRight className="size-4" />
@@ -104,15 +141,15 @@ export function ReportView() {
                   <FileCheck2 className="size-4 text-sky" /> Terbit {formatDateTime(report.generatedAt)}
                 </p>
                 <dl className="mt-4 flex flex-col gap-3 text-sm">
-                  <Row label="Nomor">{report.id}</Row>
+                  <Row label="Nomor">{report.reportNumber}</Row>
                   <Row label="Hash laporan">
-                    <HashBadge hash={report.hash} />
+                    <HashBadge hash={report.reportHash} />
                   </Row>
                   <Row label="Commit V1">
-                    <HashBadge hash={report.v1Hash} />
+                    <HashBadge hash={cycle.v1Hash} />
                   </Row>
-                  <Row label={`Commit V2 rev ${report.revision}`}>
-                    <HashBadge hash={report.v2Hash} />
+                  <Row label={`Commit V2 rev ${report.v2Revision}`}>
+                    <HashBadge hash={cycle.v2Hash} />
                   </Row>
                 </dl>
               </Card>
@@ -132,42 +169,38 @@ export function ReportView() {
                 <p className="font-bold">Syarat terbit</p>
                 <ul className="mt-4 flex flex-col gap-3 text-sm">
                   {[
-                    { ok: cycle.status === "DIFFED", text: "V1 dan V2 sudah dibandingkan" },
-                    { ok: !blockers.some((b) => /Auditor/.test(b)), text: "Semua pasangan ragu sudah dikonfirmasi Auditor" },
-                    { ok: !blockers.some((b) => /alasan resmi/.test(b)), text: "Semua baris Dicoret, Berubah Pagu, dan Sisipan punya alasan resmi" },
+                    { ok: cycle.status === "DIFFED", text: "V1 dan V2 sudah dibandingkan", warn: false },
+                    { ok: pending === 0, text: "Semua pasangan ragu sudah dikonfirmasi Auditor", warn: false },
+                    { ok: missing === 0, text: "Baris Dicoret, Berubah Pagu, dan Sisipan punya alasan resmi", warn: true },
                   ].map((c) => (
                     <li key={c.text} className="flex items-start gap-2.5">
-                      {c.ok ? <CheckCircle2 className="mt-0.5 size-4 shrink-0 text-ok" /> : <CircleAlert className="mt-0.5 size-4 shrink-0 text-scarlet" />}
-                      <span className={cx(!c.ok && "font-semibold")}>{c.text}</span>
+                      {c.ok ? <CheckCircle2 className="mt-0.5 size-4 shrink-0 text-ok" /> : <CircleAlert className={cx("mt-0.5 size-4 shrink-0", c.warn ? "text-warn" : "text-scarlet")} />}
+                      <span className={cx(!c.ok && "font-semibold")}>
+                        {c.text}
+                        {!c.ok && c.warn ? <span className="block text-xs font-normal text-muted">Boleh terbit, tetapi baris tanpa alasan dicetak “Belum ada alasan” di Berita Acara.</span> : null}
+                      </span>
                     </li>
                   ))}
                 </ul>
-                {blockers.length > 0 ? (
+                {pending + missing > 0 ? (
                   <div className="mt-5 flex flex-col gap-2 border-t border-line pt-4 text-sm">
-                    {blockers.map((b) => {
-                      const link = BLOCKER_LINK.find(([re]) => re.test(b))?.[1];
-                      return link ? (
-                        <Link key={b} href={`/c/${cycle.id}/diff${link}`} className="font-semibold text-sky-700 hover:underline">
-                          {b} →
-                        </Link>
-                      ) : (
-                        <p key={b} className="text-muted">
-                          {b}
-                        </p>
-                      );
-                    })}
+                    {pending > 0 ? (
+                      <Link href={`/c/${id}/diff?status=PENDING`} className="font-semibold text-sky-700 hover:underline">
+                        {pending} pasangan menunggu keputusan Auditor →
+                      </Link>
+                    ) : null}
+                    {missing > 0 ? (
+                      <Link href={`/c/${id}/diff?status=NEEDS_REASON`} className="font-semibold text-sky-700 hover:underline">
+                        {missing} baris belum punya alasan resmi →
+                      </Link>
+                    ) : null}
                   </div>
                 ) : null}
               </Card>
-              <RoleGate role={role} capability="publish" what="Menerbitkan Berita Acara" />
-              {can(role, "publish") ? (
-                <Button
-                  variant="primary"
-                  size="lg"
-                  disabled={blockers.length > 0 || !!busy}
-                  onClick={() => run("publish", () => demo.publishReport(cycle.id), "Berita Acara terbit. QR verifikasi aktif.")}
-                >
-                  <Stamp className="size-4" /> Terbitkan Berita Acara
+              {!can("report.publish") ? <RoleGate role={role} capability="report.publish" what="Menerbitkan Berita Acara" isSandbox={isSandbox} cycleId={id} /> : null}
+              {can("report.publish") ? (
+                <Button variant="primary" size="lg" disabled={pending > 0 || cycle.status !== "DIFFED" || !!busy} onClick={() => void publish()}>
+                  <Stamp className="size-4" /> {busy === "publish" ? "Menerbitkan…" : "Terbitkan Berita Acara"}
                 </Button>
               ) : null}
             </>
@@ -176,7 +209,7 @@ export function ReportView() {
 
         <div className="xl:col-span-8 print:block">
           <div className="overflow-x-auto rounded-[var(--radius-card)] bg-[#e9eef4] p-4 md:p-8 print:overflow-visible print:rounded-none print:bg-transparent print:p-0">
-            <ReportSheet cycle={cycle} />
+            {sheet ? <ReportSheet data={sheet} /> : <div className="mx-auto h-[297mm] w-[210mm] animate-pulse bg-white/60" />}
           </div>
         </div>
       </div>
@@ -195,9 +228,49 @@ function Row({ label, children }: { label: string; children: React.ReactNode }) 
 
 const STATUS_ORDER: DiffStatus[] = ["DROPPED", "MODIFIED", "INJECTED", "MATCHED", "OUT_OF_SCOPE"];
 
-export function ReportSheet({ cycle }: { cycle: DemoCycle }) {
-  const report = cycle.report;
-  const summary = report?.summary ?? diffSummary(cycle)!;
+export interface SheetData {
+  regionName: string;
+  regionType: RegionType;
+  district: string | null;
+  regency: string | null;
+  year: number;
+  v1Hash: string;
+  v2Hash: string;
+  v2Revision: number;
+  v1LockedAt: string | null;
+  ballotCount: number;
+  summary: DiffSummaryDto;
+  rows: DiffRowViewDto[];
+  chainHeadHash: string | null;
+  report: { id: string; number: string; hash: string; generatedAt: string } | null;
+  sandbox: boolean;
+}
+
+/** Ubah payload Berita Acara dari server menjadi data lembar cetak. */
+export function sheetFromReport(v: ReportVerify): SheetData | null {
+  const r = v.report;
+  if (!r) return null;
+  return {
+    regionName: r.payload.regionName,
+    regionType: r.payload.regionType,
+    district: r.payload.district,
+    regency: r.payload.regency,
+    year: r.payload.year,
+    v1Hash: r.payload.v1Hash,
+    v2Hash: r.payload.v2Hash,
+    v2Revision: r.payload.v2Revision,
+    v1LockedAt: r.payload.v1LockedAt,
+    ballotCount: r.payload.ballotCount,
+    summary: r.payload.diffSummary,
+    rows: r.payload.rows as DiffRowViewDto[],
+    chainHeadHash: r.chainHeadHash,
+    report: { id: r.id, number: r.reportNumber, hash: r.reportHash, generatedAt: r.generatedAt },
+    sandbox: false,
+  };
+}
+
+export function ReportSheet({ data }: { data: SheetData }) {
+  const { report, summary } = data;
   const [qr, setQr] = useState<string | null>(null);
   const [url, setUrl] = useState("");
 
@@ -208,13 +281,11 @@ export function ReportSheet({ cycle }: { cycle: DemoCycle }) {
     void QRCode.toDataURL(link, { margin: 0, width: 240, errorCorrectionLevel: "M", color: { dark: "#0b1f33", light: "#ffffff" } }).then(setQr);
   }, [report]);
 
-  const v1 = new Map(cycle.proposals.map((p) => [p.id, p]));
-  const v2 = new Map((cycle.v2?.items ?? []).map((i) => [i.id, i]));
-  const rows = [...cycle.diff]
-    .filter((r) => r.diffStatus !== "OUT_OF_SCOPE")
-    .sort((a, b) => STATUS_ORDER.indexOf(a.diffStatus) - STATUS_ORDER.indexOf(b.diffStatus) || (v1.get(a.v1Id ?? "")?.rankOrder ?? 99) - (v1.get(b.v1Id ?? "")?.rankOrder ?? 99));
-  const outOfScope = cycle.diff.filter((r) => r.diffStatus === "OUT_OF_SCOPE");
-  const outTotal = outOfScope.reduce((s, r) => s + (r.budgetV2 ?? 0), 0);
+  const rows = data.rows
+    .filter((r) => r.status !== "OUT_OF_SCOPE")
+    .sort((a, b) => STATUS_ORDER.indexOf(a.status) - STATUS_ORDER.indexOf(b.status) || (a.v1?.rank ?? 99) - (b.v1?.rank ?? 99));
+  const outOfScope = data.rows.filter((r) => r.status === "OUT_OF_SCOPE");
+  const outTotal = outOfScope.reduce((s, r) => s + (r.v2?.budget ?? 0), 0);
 
   return (
     <article className="print-sheet relative mx-auto w-[210mm] min-w-[210mm] bg-white px-[16mm] py-[14mm] text-[10.5px] leading-[1.5] text-ink shadow-lift">
@@ -230,22 +301,22 @@ export function ReportSheet({ cycle }: { cycle: DemoCycle }) {
             <IndonesiaFlag /> Sandira · Sanding &amp; Suara
           </p>
           <p className="mt-1 text-[10px] text-muted">
-            {cycle.region.name}, {cycle.region.district}, {cycle.region.regency}
+            {[data.regionName, data.district, data.regency].filter(Boolean).join(", ")}
           </p>
         </div>
         <div className="text-right">
-          <p className="rounded bg-sky-50 px-2 py-0.5 text-[9px] font-bold tracking-wider text-sky-800 uppercase">Sandbox · data simulasi</p>
-          <p className="mt-1 font-mono text-[10px] text-muted">{report?.id ?? "BELUM DITERBITKAN"}</p>
+          {data.sandbox ? <p className="rounded bg-sky-50 px-2 py-0.5 text-[9px] font-bold tracking-wider text-sky-800 uppercase">Sandbox · data simulasi</p> : null}
+          <p className="mt-1 font-mono text-[10px] text-muted">{report?.number ?? "BELUM DITERBITKAN"}</p>
         </div>
       </header>
 
       <h2 className="mt-5 text-center text-[15px] font-extrabold tracking-[0.04em] uppercase">Berita Acara Kesesuaian APBDes dengan Aspirasi Warga</h2>
-      <p className="text-center text-[11px] text-muted">Tahun Anggaran {cycle.year}</p>
+      <p className="text-center text-[11px] text-muted">Tahun Anggaran {data.year}</p>
 
       <p className="mt-4 text-justify">
         Pada {formatDate(report?.generatedAt ?? new Date().toISOString())}, sistem Sandira membandingkan <b>Commit V1</b> (hasil voting kuadratik{" "}
-        {cycle.v1?.ballotCount ?? 0} kepala keluarga yang dikunci pada {formatDate(cycle.v1!.lockedAt)}) dengan <b>APBDes final</b> (Commit V2 revisi{" "}
-        {cycle.v2!.revision}, berkas {cycle.v2!.fileName}). Hasilnya sebagai berikut.
+        {data.ballotCount} kepala keluarga yang dikunci pada {formatDate(data.v1LockedAt)}) dengan <b>{data.regionType === "DESA" ? "APBDes" : "APBD Kelurahan"} final</b> (Commit V2 revisi{" "}
+        {data.v2Revision}). Hasilnya sebagai berikut.
       </p>
 
       <section className="mt-4 grid grid-cols-4 gap-2">
@@ -282,19 +353,19 @@ export function ReportSheet({ cycle }: { cycle: DemoCycle }) {
         </thead>
         <tbody>
           {rows.map((r, i) => {
-            const a = r.v1Id ? v1.get(r.v1Id) : null;
-            const b = r.v2Id ? v2.get(r.v2Id) : null;
-            const reason = latestReason(r);
+            const a = r.v1;
+            const b = r.v2;
+            const reason = r.reason;
             return (
               <tr key={r.id} className="border-b border-line align-top">
                 <td className="num py-1.5 pr-2 text-muted">{i + 1}</td>
-                <td className="py-1.5 pr-2">{a ? <>#{a.rankOrder} {a.title} <span className="num text-muted">({formatRupiahShort(a.estBudget)})</span></> : <span className="text-muted">—</span>}</td>
-                <td className="py-1.5 pr-2">{b ? <>{b.title} <span className="num text-muted">({formatRupiahShort(b.finalBudget)})</span></> : <span className="text-muted">—</span>}</td>
-                <td className={cx("py-1.5 pr-2 font-semibold whitespace-nowrap", r.diffStatus === "DROPPED" && "text-scarlet-700", r.diffStatus === "INJECTED" && "text-inject", r.diffStatus === "MODIFIED" && "text-warn")}>
-                  {DIFF_STATUS_LABELS[r.diffStatus]}
+                <td className="py-1.5 pr-2">{a ? <>#{a.rank} {a.title} <span className="num text-muted">({formatRupiahShort(a.budget)})</span></> : <span className="text-muted">—</span>}</td>
+                <td className="py-1.5 pr-2">{b ? <>{b.title} <span className="num text-muted">({formatRupiahShort(b.budget)})</span></> : <span className="text-muted">—</span>}</td>
+                <td className={cx("py-1.5 pr-2 font-semibold whitespace-nowrap", r.status === "DROPPED" && "text-scarlet-700", r.status === "INJECTED" && "text-inject", r.status === "MODIFIED" && "text-warn")}>
+                  {DIFF_STATUS_LABELS[r.status]}
                 </td>
                 <td className="num py-1.5 pr-2 text-right whitespace-nowrap">{r.deltaPct !== null && r.deltaPct !== 0 ? formatSignedPct(r.deltaPct) : "—"}</td>
-                <td className="py-1.5">{reason ? <><b>{REASON_TAG_LABELS[reason.tag]}.</b> {reason.note.length > 110 ? `${reason.note.slice(0, 110)}…` : reason.note}</> : r.diffStatus === "MATCHED" ? <span className="text-muted">—</span> : <span className="font-semibold text-scarlet-700">Belum ada alasan</span>}</td>
+                <td className="py-1.5">{reason ? <><b>{REASON_TAG_LABELS[reason.tag]}.</b> {reason.note.length > 110 ? `${reason.note.slice(0, 110)}…` : reason.note}</> : r.status === "MATCHED" ? <span className="text-muted">—</span> : <span className="font-semibold text-scarlet-700">Belum ada alasan</span>}</td>
               </tr>
             );
           })}
@@ -311,11 +382,11 @@ export function ReportSheet({ cycle }: { cycle: DemoCycle }) {
           <p className="text-[9px] font-bold tracking-wider uppercase">Sidik jari digital (SHA-256)</p>
           <dl className="mt-1.5 grid grid-cols-[6.5rem_1fr] gap-x-2 gap-y-0.5 font-mono text-[8.5px] break-all">
             <dt className="font-sans text-muted">Commit V1</dt>
-            <dd>{cycle.v1!.hash}</dd>
-            <dt className="font-sans text-muted">Commit V2 rev {cycle.v2!.revision}</dt>
-            <dd>{cycle.v2!.hash}</dd>
+            <dd>{data.v1Hash}</dd>
+            <dt className="font-sans text-muted">Commit V2 rev {data.v2Revision}</dt>
+            <dd>{data.v2Hash}</dd>
             <dt className="font-sans text-muted">Kepala jejak audit</dt>
-            <dd>{report?.chainHeadHash ?? cycle.audit[cycle.audit.length - 1]?.hash}</dd>
+            <dd>{data.chainHeadHash ?? "dicatat saat diterbitkan"}</dd>
             <dt className="font-sans text-muted">Berita Acara</dt>
             <dd className="font-bold">{report?.hash ?? "dihitung saat diterbitkan"}</dd>
           </dl>
@@ -324,7 +395,7 @@ export function ReportSheet({ cycle }: { cycle: DemoCycle }) {
           </p>
         </div>
         <div className="flex size-[30mm] items-center justify-center rounded-md border border-line bg-white p-1.5">
-          {qr ? <img src={qr} alt={`QR verifikasi ${report?.id}`} className="size-full" /> : <span className="text-center text-[8px] text-muted">QR muncul setelah terbit</span>}
+          {qr ? <img src={qr} alt={`QR verifikasi ${report?.number}`} className="size-full" /> : <span className="text-center text-[8px] text-muted">QR muncul setelah terbit</span>}
         </div>
       </section>
 
@@ -341,7 +412,7 @@ export function ReportSheet({ cycle }: { cycle: DemoCycle }) {
 
       <footer className="mt-6 flex justify-between border-t border-line pt-2 text-[8.5px] text-muted">
         <span>Dihasilkan otomatis oleh Sandira{report ? ` · ${formatDateTime(report.generatedAt)}` : ""}</span>
-        <span>Usulan warga bersumber dari Musrenbang {cycle.year}</span>
+        <span>Usulan warga bersumber dari Musrenbang {data.year}</span>
       </footer>
     </article>
   );

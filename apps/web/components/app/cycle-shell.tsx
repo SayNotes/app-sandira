@@ -2,6 +2,7 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
+import { useRouter } from "next/navigation";
 import { createContext, useContext, useEffect, useRef, useState, type ReactNode } from "react";
 import {
   ChevronDown,
@@ -12,18 +13,33 @@ import {
   History,
   LayoutDashboard,
   Lock,
+  LogOut,
   UserRound,
   Vote,
 } from "lucide-react";
-import type { AppRole } from "@sandira/shared/enums";
+import type { AppRole, SandboxRole } from "@sandira/shared/enums";
 import { CYCLE_STATUSES, ROLE_LABELS } from "@sandira/shared/enums";
-import { demo, useCycle, useDemo } from "@/lib/demo/store";
-import type { DemoCycle } from "@/lib/demo/types";
+import { errorMessage } from "@/lib/api/client";
+import { logout, SANDBOX_ROLES, useCycleSummary, useRefreshCycle, useRegions, useSession, useSwitchRole } from "@/lib/api/hooks";
+import type { CycleSummary } from "@/lib/api/types";
+import { can as canFor, type Capability } from "@/lib/api/access";
 import { IndonesiaFlag, MenuButton } from "@/components/site-menu";
 import { ButtonLink, CycleBadge, cx } from "@/components/ui";
-import { ToastProvider } from "./kit";
+import { ToastProvider, useToast } from "./kit";
 
-const CycleCtx = createContext<{ cycle: DemoCycle; role: AppRole; name: string } | null>(null);
+export interface CycleCtxValue {
+  id: string;
+  cycle: CycleSummary;
+  role: AppRole;
+  name: string;
+  isSandbox: boolean;
+  /** Apakah sesi aktif boleh melakukan aksi ini (cermin requireRole di server). */
+  can: (capability: Capability) => boolean;
+  /** Muat ulang semua data siklus setelah mutasi. */
+  refresh: () => Promise<void>;
+}
+
+const CycleCtx = createContext<CycleCtxValue | null>(null);
 
 export function useCycleCtx() {
   const ctx = useContext(CycleCtx);
@@ -50,11 +66,14 @@ export const ROLE_HINTS: Record<AppRole, string> = {
   ADMIN: "Membuka voting, mengunci Commit V1, dan menerbitkan Berita Acara.",
 };
 
-const ROLE_ORDER: AppRole[] = ["WARGA", "PERANGKAT", "AUDITOR", "ADMIN", "PUBLIK"];
 
-export function RoleSwitcher({ role }: { role: AppRole }) {
+export function RoleSwitcher({ role, cycleId, isSandbox }: { role: AppRole; cycleId?: string; isSandbox: boolean }) {
   const [open, setOpen] = useState(false);
+  const [busy, setBusy] = useState(false);
   const ref = useRef<HTMLDivElement>(null);
+  const switchRole = useSwitchRole();
+  const toast = useToast();
+  const router = useRouter();
   useEffect(() => {
     if (!open) return;
     const onDown = (e: MouseEvent) => !ref.current?.contains(e.target as Node) && setOpen(false);
@@ -67,13 +86,39 @@ export function RoleSwitcher({ role }: { role: AppRole }) {
     };
   }, [open]);
 
+  async function pick(r: SandboxRole) {
+    setBusy(true);
+    try {
+      await switchRole(r, cycleId);
+      setOpen(false);
+    } catch (err) {
+      toast("error", errorMessage(err));
+    } finally {
+      setBusy(false);
+    }
+  }
+
+  async function signOut() {
+    setBusy(true);
+    try {
+      await logout();
+      setOpen(false);
+      router.push("/masuk");
+      router.refresh();
+    } catch (err) {
+      toast("error", errorMessage(err));
+    } finally {
+      setBusy(false);
+    }
+  }
+
   return (
     <div ref={ref} className="relative">
       <button
         type="button"
         aria-haspopup="menu"
         aria-expanded={open}
-        aria-label={`Peran: ${ROLE_LABELS[role]}. Ganti peran`}
+        aria-label={`Peran: ${ROLE_LABELS[role]}. ${isSandbox ? "Ganti peran" : "Menu akun"}`}
         onClick={() => setOpen((o) => !o)}
         className="flex h-10 items-center gap-2.5 rounded-full border border-line-strong bg-white pr-3 pl-1.5 text-sm font-semibold transition hover:border-ink/40"
       >
@@ -84,34 +129,45 @@ export function RoleSwitcher({ role }: { role: AppRole }) {
         <ChevronDown className="size-4 text-muted" />
       </button>
       {open ? (
-        <div role="menu" aria-label="Ganti peran" className="absolute right-0 z-50 mt-2 w-[min(340px,calc(100vw-2rem))] animate-rise rounded-2xl border border-line bg-white p-2 shadow-lift">
-          <p className="px-3 pt-2 pb-1 text-[11px] font-semibold tracking-[0.14em] text-muted uppercase">Ganti peran (sandbox)</p>
-          {ROLE_ORDER.map((r) => (
-            <button
-              key={r}
-              role="menuitemradio"
-              aria-checked={r === role}
-              type="button"
-              onClick={() => {
-                demo.setRole(r);
-                setOpen(false);
-              }}
-              className={cx("flex w-full items-start gap-3 rounded-xl px-3 py-2.5 text-left transition", r === role ? "bg-sky-50" : "hover:bg-cloud")}
-            >
-              <span className={cx("mt-1 size-2.5 shrink-0 rounded-full ring-2", r === role ? "bg-sky ring-sky/30" : "bg-white ring-line-strong")} />
-              <span>
-                <span className="block text-sm font-semibold">{ROLE_LABELS[r]}</span>
-                <span className="block text-xs leading-snug text-muted">{ROLE_HINTS[r]}</span>
-              </span>
+        <div role="menu" aria-label={isSandbox ? "Ganti peran" : "Menu akun"} className="absolute right-0 z-50 mt-2 w-[min(340px,calc(100vw-2rem))] animate-rise rounded-2xl border border-line bg-white p-2 shadow-lift">
+          {isSandbox ? (
+            <>
+              <p className="px-3 pt-2 pb-1 text-[11px] font-semibold tracking-[0.14em] text-muted uppercase">Ganti peran (sandbox)</p>
+              {SANDBOX_ROLES.map((r) => (
+                <button
+                  key={r}
+                  role="menuitemradio"
+                  aria-checked={r === role}
+                  type="button"
+                  disabled={busy}
+                  onClick={() => void pick(r)}
+                  className={cx("flex w-full items-start gap-3 rounded-xl px-3 py-2.5 text-left transition disabled:opacity-60", r === role ? "bg-sky-50" : "hover:bg-cloud")}
+                >
+                  <span className={cx("mt-1 size-2.5 shrink-0 rounded-full ring-2", r === role ? "bg-sky ring-sky/30" : "bg-white ring-line-strong")} />
+                  <span>
+                    <span className="block text-sm font-semibold">{ROLE_LABELS[r]}</span>
+                    <span className="block text-xs leading-snug text-muted">{ROLE_HINTS[r]}</span>
+                  </span>
+                </button>
+              ))}
+              <p className="px-3 pt-2 pb-1 text-xs leading-snug text-muted">Kunci Commit V1 dan terbitkan Berita Acara tetap bisa dijalankan di sandbox dari peran apa pun.</p>
+            </>
+          ) : role === "PUBLIK" ? (
+            <Link href="/masuk" role="menuitem" className="flex w-full items-center gap-3 rounded-xl px-3 py-2.5 text-sm font-semibold hover:bg-cloud">
+              <UserRound className="size-4 text-sky" /> Masuk sebagai warga atau staf
+            </Link>
+          ) : (
+            <button type="button" role="menuitem" disabled={busy} onClick={() => void signOut()} className="flex w-full items-center gap-3 rounded-xl px-3 py-2.5 text-left text-sm font-semibold hover:bg-cloud disabled:opacity-60">
+              <LogOut className="size-4 text-scarlet" /> Keluar
             </button>
-          ))}
+          )}
         </div>
       ) : null}
     </div>
   );
 }
 
-function StatusRail({ cycle }: { cycle: DemoCycle }) {
+function StatusRail({ cycle }: { cycle: CycleSummary }) {
   const current = CYCLE_STATUSES.indexOf(cycle.status);
   return (
     <ol className="hidden items-center gap-1.5 xl:flex" aria-label="Status siklus">
@@ -134,110 +190,172 @@ function StatusRail({ cycle }: { cycle: DemoCycle }) {
   );
 }
 
-export function CycleShell({ id, children }: { id: string; children: ReactNode }) {
-  const { cycle, hydrated, role } = useCycle(id);
-  const { session } = useDemo();
-  const pathname = usePathname();
-  const base = `/c/${id}`;
+const UUID_RE = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 
+/** Slug studi kasus yang ramah dibagikan (mis. /c/sukamaju-2026/diff) → siklus publik hasil seed. */
+const CASE_REGION: Record<string, string> = {
+  "sukamaju-2026": "Sukamaju",
+  "tembalang-2026": "Tembalang",
+  "wanasari-2026": "Wanasari",
+};
+
+export function CycleShell({ id, children }: { id: string; children: ReactNode }) {
   return (
     <ToastProvider>
-      <div className="flex min-h-svh flex-col">
-        <div className="sticky top-0 z-40 border-b border-line bg-white/90 backdrop-blur-xl print:hidden">
-          <div className="gutter flex h-16 items-center justify-between gap-4">
-            <div className="flex min-w-0 items-center gap-4">
-              <Link href="/" className="flex shrink-0 items-center gap-2.5 font-bold tracking-tight">
-                <IndonesiaFlag /> <span className="hidden sm:inline">Sandira</span>
-              </Link>
-              <span className="h-6 w-px bg-line" />
-              {cycle ? (
-                <div className="flex min-w-0 items-center gap-3">
-                  <div className="min-w-0">
-                    <p className="truncate text-sm leading-tight font-bold">
-                      {cycle.region.name} <span className="font-medium text-muted">· {cycle.year}</span>
-                    </p>
-                    <p className="truncate text-xs text-muted">
-                      {cycle.region.district}, {cycle.region.regency}
-                    </p>
-                  </div>
-                  <span className="hidden md:block">
-                    <CycleBadge status={cycle.status} />
-                  </span>
-                </div>
-              ) : (
-                <span className="h-4 w-40 animate-pulse rounded bg-line" />
-              )}
-            </div>
-            <div className="flex items-center gap-3">
-              {cycle ? <StatusRail cycle={cycle} /> : null}
-              <RoleSwitcher role={role} />
-              <MenuButton tone="dark" />
-            </div>
-          </div>
-          <nav className="gutter flex gap-1 overflow-x-auto" aria-label="Menu siklus">
-            {TABS.map(({ seg, label, icon: Icon }) => {
-              const href = `${base}${seg}`;
-              const active = seg === "" ? pathname === base : pathname.startsWith(href);
-              return (
-                <Link
-                  key={seg}
-                  href={href}
-                  aria-current={active ? "page" : undefined}
-                  className={cx(
-                    "relative flex shrink-0 items-center gap-2 px-3 py-3 text-[13px] font-semibold transition",
-                    active ? "text-ink" : "text-muted hover:text-ink",
-                  )}
-                >
-                  <Icon className={cx("size-4", active ? "text-sky" : "")} />
-                  {label}
-                  {active ? <span className="absolute inset-x-2 bottom-0 h-[2.5px] rounded-full bg-sky" /> : null}
-                </Link>
-              );
-            })}
-          </nav>
-        </div>
+      {UUID_RE.test(id) ? <ShellInner id={id}>{children}</ShellInner> : <SlugResolver slug={id} />}
+    </ToastProvider>
+  );
+}
 
+function SlugResolver({ slug }: { slug: string }) {
+  const regions = useRegions();
+  const router = useRouter();
+  const pathname = usePathname();
+  const region = CASE_REGION[slug];
+  const match = region ? regions.data?.cycles.find((c) => c.regionName.includes(region)) : undefined;
+  useEffect(() => {
+    if (match) router.replace(pathname.replace(`/c/${slug}`, `/c/${match.id}`));
+  }, [match, pathname, router, slug]);
+  if (regions.isPending || match) return <ShellLoading />;
+  return (
+    <div className="gutter py-24 text-center">
+      <p className="text-2xl font-bold">Siklus tidak ditemukan</p>
+      <p className="mt-2 text-muted">Alamat siklus ini tidak dikenal. Mulai dari halaman sandbox atau pilih studi kasus di beranda.</p>
+      <ButtonLink href="/sandbox" className="mt-6">
+        Buka sandbox
+      </ButtonLink>
+    </div>
+  );
+}
+
+function ShellInner({ id, children }: { id: string; children: ReactNode }) {
+  const cycleQ = useCycleSummary(id);
+  const { session, role: sessionRole, isSandbox, loading } = useSession();
+  const refresh = useRefreshCycle(id);
+  const pathname = usePathname();
+  const base = `/c/${id}`;
+  const cycle = cycleQ.data ?? null;
+  const name = session.userName ?? ROLE_LABELS[sessionRole];
+  const ownSandbox = isSandbox && session.cycleId === id;
+  // Sesi sandbox & token warga terikat ke satu siklus; di siklus lain mereka hanya publik.
+  const boundElsewhere = (isSandbox || sessionRole === "WARGA") && session.cycleId !== id;
+  const role: AppRole = boundElsewhere ? "PUBLIK" : sessionRole;
+
+  return (
+    <div className="flex min-h-svh flex-col">
+      <div className="sticky top-0 z-40 border-b border-line bg-white/90 backdrop-blur-xl print:hidden">
+        <div className="gutter flex h-16 items-center justify-between gap-4">
+          <div className="flex min-w-0 items-center gap-4">
+            <Link href="/" className="flex shrink-0 items-center gap-2.5 font-bold tracking-tight">
+              <IndonesiaFlag /> <span className="hidden sm:inline">Sandira</span>
+            </Link>
+            <span className="h-6 w-px bg-line" />
+            {cycle ? (
+              <div className="flex min-w-0 items-center gap-3">
+                <div className="min-w-0">
+                  <p className="truncate text-sm leading-tight font-bold">
+                    {cycle.region.name} <span className="font-medium text-muted">· {cycle.year}</span>
+                  </p>
+                  <p className="truncate text-xs text-muted">
+                    {[cycle.region.district, cycle.region.regency].filter(Boolean).join(", ")}
+                  </p>
+                </div>
+                <span className="hidden md:block">
+                  <CycleBadge status={cycle.status} />
+                </span>
+              </div>
+            ) : (
+              <span className="h-4 w-40 animate-pulse rounded bg-line" />
+            )}
+          </div>
+          <div className="flex items-center gap-3">
+            {cycle ? <StatusRail cycle={cycle} /> : null}
+            {!loading ? <RoleSwitcher role={sessionRole} cycleId={id} isSandbox={ownSandbox} /> : null}
+            <MenuButton tone="dark" />
+          </div>
+        </div>
+        <nav className="gutter flex gap-1 overflow-x-auto" aria-label="Menu siklus">
+          {TABS.map(({ seg, label, icon: Icon }) => {
+            const href = `${base}${seg}`;
+            const active = seg === "" ? pathname === base : pathname.startsWith(href);
+            return (
+              <Link
+                key={seg}
+                href={href}
+                aria-current={active ? "page" : undefined}
+                className={cx(
+                  "relative flex shrink-0 items-center gap-2 px-3 py-3 text-[13px] font-semibold transition",
+                  active ? "text-ink" : "text-muted hover:text-ink",
+                )}
+              >
+                <Icon className={cx("size-4", active ? "text-sky" : "")} />
+                {label}
+                {active ? <span className="absolute inset-x-2 bottom-0 h-[2.5px] rounded-full bg-sky" /> : null}
+              </Link>
+            );
+          })}
+        </nav>
+      </div>
+
+      {boundElsewhere ? (
+        <div className="gutter flex items-center gap-3 border-b border-line bg-cloud py-2.5 text-[13px] text-muted print:hidden">
+          <p className="min-w-0 flex-1 truncate">
+            Anda melihat siklus ini sebagai publik. Sesi {isSandbox ? "sandbox" : "token"} Anda berlaku untuk siklus lain.
+          </p>
+          {session.cycleId ? (
+            <Link href={`/c/${session.cycleId}`} className="shrink-0 font-semibold text-sky-700 hover:underline">
+              Kembali ke siklus saya
+            </Link>
+          ) : null}
+        </div>
+      ) : null}
+
+      {ownSandbox ? (
         <div className="gutter flex items-center gap-3 border-b border-sky/15 bg-sky-50 py-2.5 text-[13px] text-sky-900 print:hidden">
           <span className="rounded-full bg-sky px-2 py-0.5 text-[11px] font-bold tracking-wider text-white uppercase">Sandbox</span>
           <p className="min-w-0 flex-1 truncate">
-            <b>{session.name}</b> sebagai {ROLE_LABELS[role]}: {ROLE_HINTS[role]}
+            <b>{name}</b>: {ROLE_HINTS[role]}
           </p>
           <Link href="/sandbox" className="hidden shrink-0 font-semibold text-sky-700 hover:underline sm:block">
             Atur ulang sandbox
           </Link>
         </div>
+      ) : null}
 
-        <div className="flex-1">
-          {!hydrated || !cycle ? (
-            <ShellLoading id={id} hydrated={hydrated} />
-          ) : (
-            <CycleCtx.Provider value={{ cycle, role, name: session.name }}>{children}</CycleCtx.Provider>
-          )}
-        </div>
+      <div className="flex-1">
+        {cycleQ.isError ? (
+          <div className="gutter py-24 text-center">
+            <p className="text-2xl font-bold">Siklus tidak ditemukan</p>
+            <p className="mt-2 text-muted">{errorMessage(cycleQ.error)} Mulai lagi dari halaman sandbox atau pilih siklus di beranda.</p>
+            <ButtonLink href="/sandbox" className="mt-6">
+              Buka sandbox
+            </ButtonLink>
+          </div>
+        ) : !cycle || loading ? (
+          <ShellLoading />
+        ) : (
+          <CycleCtx.Provider
+            value={{
+              id,
+              cycle,
+              role,
+              name,
+              isSandbox: ownSandbox,
+              can: (c) => canFor(role, c, ownSandbox),
+              refresh,
+            }}
+          >
+            {children}
+          </CycleCtx.Provider>
+        )}
       </div>
-    </ToastProvider>
+    </div>
   );
 }
 
-function ShellLoading({ id, hydrated }: { id: string; hydrated: boolean }) {
-  const [slow, setSlow] = useState(false);
-  useEffect(() => {
-    const t = window.setTimeout(() => setSlow(true), 1500);
-    return () => window.clearTimeout(t);
-  }, []);
-  if (hydrated && slow && !["sukamaju-2026", "tembalang-2026", "wanasari-2026"].includes(id)) {
-    return (
-      <div className="gutter py-24 text-center">
-        <p className="text-2xl font-bold">Siklus tidak ditemukan</p>
-        <p className="mt-2 text-muted">Siklus ini tidak ada di sandbox browser Anda. Mulai lagi dari halaman sandbox.</p>
-        <ButtonLink href="/sandbox" className="mt-6">
-          Buka sandbox
-        </ButtonLink>
-      </div>
-    );
-  }
+function ShellLoading() {
   return (
-    <div className="gutter grid gap-4 py-10">
+    <div className="gutter grid gap-4 py-10" aria-busy="true">
       <div className="h-10 w-1/3 animate-pulse rounded-xl bg-line/70" />
       <div className="h-5 w-1/2 animate-pulse rounded-lg bg-line/60" />
       <div className="mt-4 grid gap-4 md:grid-cols-4">

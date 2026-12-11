@@ -4,8 +4,10 @@ import { createContext, useCallback, useContext, useEffect, useRef, useState, ty
 import { AlertTriangle, Check, CheckCircle2, Copy, Info, Lock, X } from "lucide-react";
 import type { AppRole } from "@sandira/shared/enums";
 import { ROLE_LABELS } from "@sandira/shared/enums";
-import { demo, errorMessage } from "@/lib/demo/store";
-import { rolesFor, type Capability } from "@/lib/demo/logic";
+import type { SandboxRole } from "@sandira/shared/enums";
+import { errorMessage } from "@/lib/api/client";
+import { rolesFor, type Capability } from "@/lib/api/access";
+import { useSwitchRole } from "@/lib/api/hooks";
 import { shortHash } from "@/lib/format";
 import { Button, cx } from "@/components/ui";
 
@@ -143,22 +145,26 @@ export function Notice({ tone = "info", title, children, action, className }: { 
   );
 }
 
-/** Tampil bila peran aktif tidak berwenang, dengan tombol pindah peran (sandbox). */
-export function RoleGate({ role, capability, what }: { role: AppRole; capability: Capability; what: string }) {
+/** Tampil bila peran aktif tidak berwenang, dengan tombol pindah peran (khusus sandbox). */
+export function RoleGate({ role, capability, what, isSandbox = false, cycleId }: { role: AppRole; capability: Capability; what: string; isSandbox?: boolean; cycleId?: string }) {
+  const switchRole = useSwitchRole();
+  const toast = useToast();
   const allowed = rolesFor(capability);
   if (allowed.includes(role)) return null;
-  const target = allowed[0]!;
+  const target = allowed.find((r): r is SandboxRole => r === "WARGA" || r === "AUDITOR" || r === "PERANGKAT");
   return (
     <Notice
       tone="lock"
       title={`${what} hanya bisa dilakukan oleh ${allowed.map((r) => ROLE_LABELS[r]).join(" / ")}.`}
       action={
-        <Button variant="dark" size="sm" onClick={() => demo.setRole(target)}>
-          Ganti ke {ROLE_LABELS[target]}
-        </Button>
+        isSandbox && target ? (
+          <Button variant="dark" size="sm" onClick={() => void switchRole(target, cycleId).catch((e: unknown) => toast("error", errorMessage(e)))}>
+            Ganti ke {ROLE_LABELS[target]}
+          </Button>
+        ) : null
       }
     >
-      Anda sedang berperan sebagai {ROLE_LABELS[role]}. Di sandbox, peran bisa diganti tanpa login.
+      Anda sedang berperan sebagai {ROLE_LABELS[role]}. {isSandbox ? "Di sandbox, peran bisa diganti tanpa login." : "Masuk dengan akun yang berwenang untuk melanjutkan."}
     </Notice>
   );
 }

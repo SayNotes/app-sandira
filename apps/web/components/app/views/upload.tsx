@@ -3,42 +3,17 @@
 import { useRouter } from "next/navigation";
 import { useRef, useState } from "react";
 import { AlertTriangle, ArrowRight, CheckCircle2, Download, FileSpreadsheet, FileWarning, Loader2, UploadCloud, Wand2 } from "lucide-react";
-import type { BudgetItemV2Input, ColumnMapping, ImportRowError, ImportRowWarning, ItemKind, Category } from "@sandira/shared";
+import type { ColumnMapping, Category } from "@sandira/shared";
 import { CATEGORY_LABELS } from "@sandira/shared/enums";
-import { demo } from "@/lib/demo/store";
-import { can } from "@/lib/demo/logic";
-import { seedV2Csv } from "@/lib/demo/seed";
+import { apiForm, apiSend, errorMessage } from "@/lib/api/client";
+import { useSession } from "@/lib/api/hooks";
+import type { V2CommitResult, V2Preview } from "@/lib/api/types";
 import { formatRupiah } from "@/lib/format";
 import { Button, Card, Field, inputClass, cx } from "@/components/ui";
 import { useCycleCtx } from "../cycle-shell";
 import { HashBadge, Notice, PageHeader, RoleGate, useAction } from "../kit";
 
-interface ParsedRow {
-  sourceRow: number;
-  refCode: string | null;
-  title: string;
-  category: Category;
-  categoryInferred: boolean;
-  locationTag: string;
-  finalBudget: number;
-  kind: ItemKind;
-  fundingSource: string | null;
-}
-
-interface PreviewResponse {
-  fileName: string;
-  fileSha256: string;
-  headers: string[];
-  detectedMapping: Partial<ColumnMapping>;
-  effectiveMapping: Partial<ColumnMapping>;
-  totalRows: number;
-  items: ParsedRow[];
-  previewLimit: number;
-  skippedRows: Array<{ row: number; reason: string }>;
-  errors: ImportRowError[];
-  warnings: ImportRowWarning[];
-  sampleRows: Array<{ sourceRow: number; cells: Record<string, string> }>;
-}
+type PreviewResponse = V2Preview;
 
 const FIELDS: Array<{ key: keyof ColumnMapping; label: string; required?: boolean }> = [
   { key: "title", label: "Nama kegiatan", required: true },
@@ -51,7 +26,9 @@ const FIELDS: Array<{ key: keyof ColumnMapping; label: string; required?: boolea
 ];
 
 export function UploadView() {
-  const { cycle, role } = useCycleCtx();
+  const { id, cycle, role, can, isSandbox, refresh } = useCycleCtx();
+  const { session } = useSession();
+  const caseSlug = isSandbox ? (session.caseSlug ?? null) : null;
   const router = useRouter();
   const { busy, run } = useAction();
   const inputRef = useRef<HTMLInputElement>(null);
@@ -63,7 +40,7 @@ export function UploadView() {
   const [drag, setDrag] = useState(false);
 
   const statusOk = cycle.status === "LOCKED" || cycle.status === "DIFFED";
-  const allowed = can(role, "importV2") && statusOk;
+  const allowed = can("v2.upload") && statusOk;
 
   async function send(f: File, map?: Record<string, string | null | undefined>) {
     setLoading(true);
@@ -72,23 +49,26 @@ export function UploadView() {
       const body = new FormData();
       body.append("file", f);
       if (map) body.append("mapping", JSON.stringify(map));
-      const res = await fetch("/api/v2/preview", { method: "POST", body });
-      const json = (await res.json()) as PreviewResponse & { error?: string };
-      if (!res.ok) throw new Error(json.error ?? "Berkas gagal dibaca.");
+      const json = await apiForm<PreviewResponse>(`/api/cycles/${id}/upload-v2/preview`, body);
       setFile(f);
       setPreview(json);
       setMapping(json.effectiveMapping);
     } catch (e) {
       setPreview(null);
-      setError(e instanceof Error ? e.message : "Berkas gagal dibaca.");
+      setError(errorMessage(e));
     } finally {
       setLoading(false);
     }
   }
 
-  function loadSample(broken: boolean) {
-    if (!cycle.caseSlug) return;
-    let csv = seedV2Csv(cycle.caseSlug);
+  async function loadSample(broken: boolean) {
+    if (!caseSlug) return;
+    const res = await fetch(`/templates/${caseSlug}-v2.csv`);
+    if (!res.ok) {
+      setError("Berkas sampel tidak ditemukan. Gunakan template CSV di samping.");
+      return;
+    }
+    let csv = await res.text();
     if (broken) {
       const lines = csv.split("\n");
       // Dua galat yang umum: pagu ditulis huruf, dan jenis kegiatan tidak dikenal.
@@ -96,28 +76,34 @@ export function UploadView() {
       lines[4] = lines[4]!.replace(/,(USULAN|RUTIN|WAJIB),/, ",HIBAH,");
       csv = lines.join("\n");
     }
-    void send(new File([csv], `${cycle.caseSlug}-v2${broken ? "-bermasalah" : ""}.csv`, { type: "text/csv" }));
+    void send(new File([csv], `${caseSlug}-v2${broken ? "-bermasalah" : ""}.csv`, { type: "text/csv" }));
   }
 
   const errorCells = new Set((preview?.errors ?? []).map((e) => `${e.row}::${e.column}`));
   const errorRows = new Set((preview?.errors ?? []).map((e) => e.row));
   const mappedHeaders = FIELDS.map((f) => ({ field: f, header: mapping[f.key] ?? null })).filter((m) => m.header);
 
+  const afterCommit = async () => {
+    await refresh();
+    router.push(`/c/${id}/diff`);
+  };
+
   const confirm = async () => {
     if (!preview) return;
-    const items: BudgetItemV2Input[] = preview.items.map((r) => ({
-      id: `v2-r${r.sourceRow}`,
-      sourceRow: r.sourceRow,
-      refCode: r.refCode,
-      title: r.title,
-      category: r.category,
-      locationTag: r.locationTag,
-      finalBudget: r.finalBudget,
-      kind: r.kind,
-      fundingSource: r.fundingSource,
-    }));
-    const done = await run("import", () => demo.importV2(cycle.id, { items, fileName: preview.fileName, fileSha256: preview.fileSha256 }), "Commit V2 tersimpan dan perbandingan selesai dihitung.");
-    if (done) router.push(`/c/${cycle.id}/diff`);
+    const done = await run(
+      "import",
+      async () => {
+        const result = await apiSend<V2CommitResult>("POST", `/api/cycles/${id}/upload-v2`, { uploadKey: preview.uploadKey, mapping });
+        return result;
+      },
+      "Commit V2 tersimpan dan perbandingan selesai dihitung.",
+    );
+    if (done) await afterCommit();
+  };
+
+  const commitSample = async () => {
+    const done = await run("sample", () => apiSend<V2CommitResult>("POST", `/api/cycles/${id}/upload-v2`, { sample: true }), "Draf sampel di-commit sebagai V2 dan perbandingan dihitung.");
+    if (done) await afterCommit();
   };
 
   const step = !preview ? 1 : preview.errors.length > 0 ? 2 : 3;
@@ -144,10 +130,10 @@ export function UploadView() {
             {cycle.status === "PUBLISHED" ? "Siklus sudah diterbitkan sehingga V2 tidak bisa diganti lagi." : "APBDes final baru bisa diunggah setelah hasil voting dikunci."}
           </Notice>
         ) : (
-          <RoleGate role={role} capability="importV2" what="Mengunggah APBDes final" />
+          <RoleGate role={role} capability="v2.upload" what="Mengunggah APBDes final" isSandbox={isSandbox} cycleId={id} />
         )}
-        {cycle.v2 && statusOk ? (
-          <Notice tone="info" title={`Revisi V2 aktif: #${cycle.v2.revision} (${cycle.v2.fileName}).`} action={<HashBadge hash={cycle.v2.hash} label="V2" />}>
+        {cycle.v2Hash && statusOk ? (
+          <Notice tone="info" title={`Revisi V2 aktif: #${cycle.v2Revision}.`} action={<HashBadge hash={cycle.v2Hash} label="V2" />}>
             Mengunggah lagi akan membuat revisi baru, menghitung ulang perbandingan, dan mengosongkan alasan pada revisi lama.
           </Notice>
         ) : null}
@@ -183,12 +169,12 @@ export function UploadView() {
                 <Button variant="dark" disabled={!allowed || loading} onClick={() => inputRef.current?.click()}>
                   <FileSpreadsheet className="size-4" /> Pilih berkas
                 </Button>
-                {cycle.caseSlug ? (
+                {caseSlug ? (
                   <>
-                    <Button variant="outline" disabled={!allowed || loading} onClick={() => loadSample(false)}>
+                    <Button variant="outline" disabled={!allowed || loading} onClick={() => void loadSample(false)}>
                       <Wand2 className="size-4" /> Muat draf sampel
                     </Button>
-                    <Button variant="ghost" disabled={!allowed || loading} onClick={() => loadSample(true)}>
+                    <Button variant="ghost" disabled={!allowed || loading} onClick={() => void loadSample(true)}>
                       <FileWarning className="size-4" /> Sampel bergalat
                     </Button>
                   </>
@@ -206,6 +192,11 @@ export function UploadView() {
                 }}
               />
               {error ? <p className="rounded-xl bg-scarlet-50 px-4 py-2 text-sm font-medium text-scarlet-700">{error}</p> : null}
+              {caseSlug && statusOk ? (
+                <button type="button" disabled={!!busy} onClick={() => void commitSample()} className="text-sm font-semibold text-sky-700 hover:underline disabled:opacity-50">
+                  {busy === "sample" ? "Memproses…" : "Lewati: commit draf sampel langsung"}
+                </button>
+              ) : null}
             </div>
           </div>
           <Card className="flex flex-col gap-4 p-6 xl:col-span-4">
@@ -264,10 +255,10 @@ export function UploadView() {
               <div className="flex flex-col justify-between gap-3 border-b border-line px-5 py-4 md:flex-row md:items-center">
                 <div>
                   <p className="font-bold">
-                    {preview.totalRows > preview.sampleRows.length ? `Pratinjau ${preview.sampleRows.length} baris pertama` : `Pratinjau ${preview.sampleRows.length} baris`}
+                    {preview.rowCount > preview.previewRows.length ? `Pratinjau ${preview.previewRows.length} baris pertama` : `Pratinjau ${preview.previewRows.length} baris`}
                   </p>
                   <p className="text-sm text-muted">
-                    {preview.totalRows} baris terbaca · {preview.items.length} siap diimpor · {preview.errors.length} galat · {preview.warnings.length} catatan
+                    {preview.rowCount} baris terbaca · {preview.errors.length} galat · {preview.warnings.length} catatan
                     {preview.skippedRows.length > 0 ? ` · ${preview.skippedRows.length} baris ringkasan (TOTAL) dilewati` : ""}
                   </p>
                 </div>
@@ -295,12 +286,12 @@ export function UploadView() {
                     </tr>
                   </thead>
                   <tbody className="divide-y divide-line">
-                    {preview.sampleRows.map((r) => (
+                    {preview.previewRows.map((r) => (
                       <tr key={r.sourceRow} className={cx(errorRows.has(r.sourceRow) && "bg-scarlet-50/60")}>
                         <td className="num px-4 py-3 font-mono text-xs text-muted">{r.sourceRow}</td>
                         {mappedHeaders.map(({ field, header }) => {
                           const bad = errorCells.has(`${r.sourceRow}::${header}`);
-                          const val = r.cells[header!] ?? "";
+                          const val = r.raw[header!] ?? "";
                           return (
                             <td key={field.key} className={cx("px-4 py-3", bad && "font-semibold text-scarlet-700 ring-2 ring-scarlet/40 ring-inset", field.key === "budget" && "num")}>
                               {val === "" ? <span className="text-muted/50">kosong</span> : field.key === "budget" && /^\d+$/.test(val) ? formatRupiah(Number(val)) : val}
@@ -342,12 +333,12 @@ export function UploadView() {
               ) : null}
             </Card>
 
-            {preview.items.length > 0 ? (
+            {preview.previewRows.length > 0 ? (
               <Card className="p-5">
-                <p className="text-sm font-bold">Kategori hasil normalisasi</p>
+                <p className="text-sm font-bold">Kategori hasil normalisasi{preview.rowCount > preview.previewRows.length ? " (pratinjau)" : ""}</p>
                 <div className="mt-3 flex flex-wrap gap-2">
                   {Object.entries(
-                    preview.items.reduce<Record<string, number>>((acc, it) => {
+                    preview.previewRows.reduce<Record<string, number>>((acc, it) => {
                       acc[it.category] = (acc[it.category] ?? 0) + it.finalBudget;
                       return acc;
                     }, {}),
@@ -364,11 +355,11 @@ export function UploadView() {
               <div>
                 <p className="text-lg font-bold">Konfirmasi Commit V2</p>
                 <p className="text-sm text-white/65">
-                  Berkas di-hash (SHA-256), disimpan sebagai revisi {(cycle.v2?.revision ?? 0) + 1}, lalu dibandingkan dengan Commit V1.
+                  Server meng-hash isi V2 (SHA-256), menyimpannya sebagai revisi {cycle.v2Revision + 1}, lalu membandingkannya dengan Commit V1.
                 </p>
-                <p className="mt-2 font-mono text-xs break-all text-sky-200">file sha256 {preview.fileSha256}</p>
+                <p className="mt-2 font-mono text-xs break-all text-sky-200">{preview.fileName}</p>
               </div>
-              <Button variant="primary" size="lg" disabled={!allowed || preview.errors.length > 0 || preview.items.length === 0 || !!busy} onClick={confirm}>
+              <Button variant="primary" size="lg" disabled={!allowed || preview.errors.length > 0 || preview.rowCount === 0 || !mapping.title || !mapping.budget || !!busy} onClick={() => void confirm()}>
                 {busy === "import" ? <Loader2 className="size-4 animate-spin" /> : null} Konfirmasi & bandingkan <ArrowRight className="size-4" />
               </Button>
             </div>

@@ -8,10 +8,3 @@ export async function sha256Hex(input: string | ArrayBuffer | Uint8Array): Promi
   const digest = await globalThis.crypto.subtle.digest("SHA-256", data);
   return Array.from(new Uint8Array(digest), (b) => b.toString(16).padStart(2, "0")).join("");
 }
-
-/** ID acak pendek untuk entitas demo (bukan untuk keamanan). */
-export function randomId(prefix: string): string {
-  const bytes = new Uint8Array(6);
-  globalThis.crypto.getRandomValues(bytes);
-  return `${prefix}-${Array.from(bytes, (b) => b.toString(36).padStart(2, "0")).join("").slice(0, 10)}`;
-}

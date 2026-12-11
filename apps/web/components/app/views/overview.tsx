@@ -2,11 +2,11 @@
 
 import Image from "next/image";
 import Link from "next/link";
+import { useRouter } from "next/navigation";
 import { ArrowRight, ArrowUpRight, Check, Play, RotateCcw } from "lucide-react";
-import { CYCLE_STATUSES, ROLE_LABELS, type CycleStatus } from "@sandira/shared/enums";
-import { demo } from "@/lib/demo/store";
-import { diffSummary, rankedProposals } from "@/lib/demo/logic";
-import type { StartStage } from "@/lib/demo/types";
+import { CYCLE_STATUSES, ROLE_LABELS, type CycleStatus, type SandboxRole } from "@sandira/shared/enums";
+import { apiSend } from "@/lib/api/client";
+import { launchSandbox, useAudit, useBallot, useDiff, useLeaderboard, useSession, useSwitchRole } from "@/lib/api/hooks";
 import { AUDIT_LABELS, STAGE_COPY } from "@/lib/labels";
 import { CASE_PHOTOS, PHOTOS } from "@/lib/media";
 import { formatDateTime, formatNumber, formatPct, formatRupiahShort } from "@/lib/format";
@@ -23,17 +23,27 @@ const STAGE_EVENT: Record<CycleStatus, string> = {
 };
 
 export function OverviewView() {
-  const { cycle, role } = useCycleCtx();
+  const { id, cycle, role, can, isSandbox, refresh } = useCycleCtx();
+  const { session } = useSession();
   const { busy, run } = useAction();
-  const base = `/c/${cycle.id}`;
-  const summary = diffSummary(cycle);
-  const ranked = rankedProposals(cycle);
-  const ballots = cycle.v1?.ballotCount ?? (cycle.status === "DRAFT" ? 0 : cycle.simulatedBallots + (cycle.ballot.receipt ? 1 : 0));
+  const switchRole = useSwitchRole();
+  const router = useRouter();
+  const base = `/c/${id}`;
+  const hasDiff = cycle.status === "DIFFED" || cycle.status === "PUBLISHED";
+  const diffQ = useDiff(id, hasDiff);
+  const summary = hasDiff ? (diffQ.data?.summary ?? null) : null;
+  const diffRows = diffQ.data?.rows.length ?? 0;
+  const board = useLeaderboard(id, cycle.status === "VOTING");
+  const ranked = board.data?.items ?? [];
+  const audit = useAudit(id).data ?? [];
+  const ballot = useBallot(id, role === "WARGA" && cycle.status === "VOTING");
   const currentIdx = CYCLE_STATUSES.indexOf(cycle.status);
-  const maxVotes = Math.max(1, ...ranked.map((p) => p.qvTotalVotes));
-  const photo = (cycle.caseSlug && CASE_PHOTOS[cycle.caseSlug]) || PHOTOS.kawasanInti;
+  const maxVotes = Math.max(1, ...ranked.map((p) => p.totalVotes));
+  const caseSlug = isSandbox ? session.caseSlug : undefined;
+  const photo = (caseSlug && CASE_PHOTOS[caseSlug as keyof typeof CASE_PHOTOS]) || PHOTOS.kawasanInti;
+  const latestReport = cycle.reports[0] ?? null;
 
-  const next = nextStep(cycle.status, role, base, !!cycle.ballot.receipt, summary?.missingReason ?? 0, summary?.pendingReview ?? 0);
+  const next = nextStep(cycle.status, role, base, Boolean(ballot.data?.receiptHash), summary?.missingReason ?? 0, summary?.pendingReview ?? 0);
 
   return (
     <div className="pb-16">
@@ -46,14 +56,14 @@ export function OverviewView() {
             <p className="text-xs font-semibold tracking-[0.16em] text-white/70 uppercase">Siklus anggaran {cycle.year}</p>
             <h1 className="mt-3 text-[clamp(2rem,4vw,3.5rem)] leading-[1.02] font-bold tracking-[-0.035em]">{cycle.region.name}</h1>
             <p className="mt-2 text-white/75">
-              {cycle.region.district}, {cycle.region.regency} · {cycle.region.type === "DESA" ? "APBDes" : "APBD Kelurahan"}
+              {[cycle.region.district, cycle.region.regency].filter(Boolean).join(", ")} · {cycle.region.type === "DESA" ? "APBDes" : "APBD Kelurahan"}
             </p>
           </div>
           <dl className="grid grid-cols-2 gap-px overflow-hidden rounded-2xl bg-white/15 ring-1 ring-white/20 backdrop-blur-md sm:grid-cols-4 lg:col-span-6">
             {[
               { k: "Pagu indikatif", v: formatRupiahShort(cycle.region.ceilingBudget) },
-              { k: "Usulan V1", v: formatNumber(cycle.proposals.length) },
-              { k: "Surat suara", v: formatNumber(ballots) },
+              { k: "Usulan V1", v: formatNumber(cycle.stats.proposalCount) },
+              { k: "Surat suara", v: formatNumber(cycle.stats.ballotCount) },
               { k: "Skor kepatuhan", v: summary ? formatPct(summary.alignmentScore) : "—" },
             ].map((s) => (
               <div key={s.k} className="bg-ink/30 p-4">
@@ -71,7 +81,7 @@ export function OverviewView() {
           {CYCLE_STATUSES.map((s, i) => {
             const done = i < currentIdx || (i === currentIdx && s === "PUBLISHED");
             const active = i === currentIdx && s !== "PUBLISHED";
-            const event = cycle.audit.find((e) => e.action === STAGE_EVENT[s]);
+            const event = audit.find((e) => e.action === STAGE_EVENT[s]);
             return (
               <li
                 key={s}
@@ -95,9 +105,9 @@ export function OverviewView() {
                   {STAGE_COPY[s].actor}
                   {event && (done || active) ? ` · ${formatDateTime(event.createdAt)}` : ""}
                 </p>
-                {s === "LOCKED" && cycle.v1 ? <HashBadge hash={cycle.v1.hash} label="V1" /> : null}
-                {s === "DIFFED" && cycle.v2 ? <HashBadge hash={cycle.v2.hash} label="V2" /> : null}
-                {s === "PUBLISHED" && cycle.report ? <HashBadge hash={cycle.report.hash} label="BA" /> : null}
+                {s === "LOCKED" && cycle.v1Hash ? <HashBadge hash={cycle.v1Hash} label="V1" /> : null}
+                {s === "DIFFED" && cycle.v2Hash ? <HashBadge hash={cycle.v2Hash} label="V2" /> : null}
+                {s === "PUBLISHED" && cycle.status === "PUBLISHED" && latestReport ? <HashBadge hash={latestReport.reportHash} label="BA" /> : null}
               </li>
             );
           })}
@@ -118,8 +128,8 @@ export function OverviewView() {
                   {next.cta} <ArrowRight className="size-4" />
                 </ButtonLink>
               ) : null}
-              {next.switchTo ? (
-                <Button variant="light" onClick={() => demo.setRole(next.switchTo!)}>
+              {next.switchTo && isSandbox && next.switchTo !== "ADMIN" ? (
+                <Button variant="light" disabled={!!busy} onClick={() => run("role", () => switchRole(next.switchTo as SandboxRole, id))}>
                   Ganti ke {ROLE_LABELS[next.switchTo]}
                 </Button>
               ) : null}
@@ -129,8 +139,8 @@ export function OverviewView() {
           {/* peringkat */}
           <Card className="p-6">
             <div className="flex items-center justify-between">
-              <h2 className="text-lg font-bold">{cycle.v1 ? "Peringkat Commit V1" : "Peringkat sementara"}</h2>
-              <Link href={`${base}/${cycle.v1 ? "v1" : "voting"}`} className="text-sm font-semibold text-sky-700 hover:underline">
+              <h2 className="text-lg font-bold">{cycle.v1Hash ? "Peringkat Commit V1" : "Peringkat sementara"}</h2>
+              <Link href={`${base}/${cycle.v1Hash ? "v1" : "voting"}`} className="text-sm font-semibold text-sky-700 hover:underline">
                 Lihat semua
               </Link>
             </div>
@@ -140,14 +150,14 @@ export function OverviewView() {
               <ol className="mt-5 flex flex-col gap-3">
                 {ranked.slice(0, 6).map((p) => (
                   <li key={p.id} className="grid grid-cols-[2rem_1fr_auto] items-center gap-3">
-                    <span className="num text-sm font-bold text-muted">#{p.rankOrder}</span>
+                    <span className="num text-sm font-bold text-muted">#{p.rank}</span>
                     <div className="min-w-0">
                       <p className="truncate text-sm font-semibold">{p.title}</p>
                       <div className="mt-1.5 h-1.5 overflow-hidden rounded-full bg-cloud">
-                        <div className="h-full rounded-full bg-sky" style={{ width: `${(p.qvTotalVotes / maxVotes) * 100}%` }} />
+                        <div className="h-full rounded-full bg-sky" style={{ width: `${(p.totalVotes / maxVotes) * 100}%` }} />
                       </div>
                     </div>
-                    <span className="num text-sm font-semibold">{p.qvTotalVotes}</span>
+                    <span className="num text-sm font-semibold">{p.totalVotes}</span>
                   </li>
                 ))}
               </ol>
@@ -179,7 +189,7 @@ export function OverviewView() {
               <div className="mt-5 flex h-2.5 overflow-hidden rounded-full bg-cloud">
                 {(Object.keys(summary.counts) as Array<keyof typeof summary.counts>).map((k) =>
                   summary.counts[k] > 0 ? (
-                    <div key={k} className={DIFF_STYLE[k].bar} style={{ width: `${(summary.counts[k] / cycle.diff.length) * 100}%` }} title={k} />
+                    <div key={k} className={DIFF_STYLE[k].bar} style={{ width: `${(summary.counts[k] / Math.max(1, diffRows)) * 100}%` }} title={k} />
                   ) : null,
                 )}
               </div>
@@ -216,7 +226,7 @@ export function OverviewView() {
               </Link>
             </div>
             <ol className="mt-4 flex flex-col">
-              {[...cycle.audit].reverse().slice(0, 6).map((e) => (
+              {[...audit].reverse().slice(0, 6).map((e) => (
                 <li key={e.seq} className="flex gap-3 border-b border-line py-3 last:border-0">
                   <span className="num mt-0.5 font-mono text-xs text-muted">#{e.seq}</span>
                   <div className="min-w-0 flex-1">
@@ -231,28 +241,40 @@ export function OverviewView() {
             </ol>
           </Card>
 
-          {role === "ADMIN" || cycle.caseSlug ? (
+          {(can("voting.open") && cycle.status === "DRAFT") || caseSlug ? (
             <Card className="p-6">
-              <h2 className="text-lg font-bold">Kendali sandbox</h2>
+              <h2 className="text-lg font-bold">{caseSlug ? "Kendali sandbox" : "Kendali admin"}</h2>
               <div className="mt-4 flex flex-wrap gap-2">
-                {cycle.status === "DRAFT" && role === "ADMIN" ? (
-                  <Button variant="sky" size="sm" disabled={!!busy} onClick={() => run("open", () => demo.openVoting(cycle.id), "Voting QV dibuka. Warga bisa mulai memberi suara.")}>
+                {cycle.status === "DRAFT" && can("voting.open") ? (
+                  <Button
+                    variant="sky"
+                    size="sm"
+                    disabled={!!busy}
+                    onClick={() =>
+                      run("open", async () => {
+                        await apiSend("POST", `/api/cycles/${id}/open-voting`);
+                        await refresh();
+                      }, "Voting QV dibuka. Warga bisa mulai memberi suara.")
+                    }
+                  >
                     <Play className="size-4" /> Buka voting
                   </Button>
                 ) : null}
-                {cycle.caseSlug
-                  ? (["DRAFT", "VOTING", "DIFFED"] as StartStage[]).map((s) => (
-                      <Button
-                        key={s}
-                        variant="outline"
-                        size="sm"
-                        disabled={!!busy}
-                        onClick={() => run(`reset-${s}`, () => demo.resetCycle(cycle.id, s), `Sandbox diulang dari tahap ${s}.`)}
-                      >
-                        <RotateCcw className="size-3.5" /> Ulang dari {s}
-                      </Button>
-                    ))
-                  : null}
+                {caseSlug ? (
+                  <Button
+                    variant="outline"
+                    size="sm"
+                    disabled={!!busy}
+                    onClick={() =>
+                      run("reset", async () => {
+                        const launched = await launchSandbox(caseSlug);
+                        router.push(`/c/${launched.cycleId}`);
+                      }, "Sandbox baru dibuat dari tahap VOTING.")
+                    }
+                  >
+                    <RotateCcw className="size-3.5" /> Ulang sandbox dari awal
+                  </Button>
+                ) : null}
               </div>
             </Card>
           ) : null}

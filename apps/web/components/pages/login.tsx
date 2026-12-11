@@ -3,52 +3,73 @@
 import Image from "next/image";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { useState } from "react";
+import { useEffect, useState } from "react";
+import { useQueryClient } from "@tanstack/react-query";
 import { ArrowLeft, ArrowRight, KeyRound, Loader2, Mail, Ticket } from "lucide-react";
-import type { AppRole } from "@sandira/shared/enums";
+import type { SessionIdentity } from "@sandira/shared";
 import { ROLE_LABELS } from "@sandira/shared/enums";
 import { DEMO_STAFF_ACCOUNTS, DEMO_VOTER_TOKENS } from "@sandira/seed-data/cases";
-import { demo, getDemoState, hydrate } from "@/lib/demo/store";
-import type { CaseSlug } from "@/lib/demo/types";
+import { apiSend, errorMessage } from "@/lib/api/client";
+import { useRegions } from "@/lib/api/hooks";
 import { PHOTOS } from "@/lib/media";
 import { Field, inputClass, inputLargeClass, cx } from "@/components/ui";
 import { IndonesiaFlag } from "@/components/site-menu";
 
 type Mode = "token" | "staff";
 
-export function LoginView({ initialToken }: { initialToken: string | null }) {
+/** Prefiks token demo → nama wilayah, agar siklus terpilih otomatis saat token diklik. */
+const TOKEN_PREFIX_REGION: Record<string, string> = { SKMJ: "Sukamaju", TMBG: "Tembalang", WNSR: "Wanasari" };
+
+export function LoginView({ initialToken, initialCycle = null, next, needsAdmin = false }: { initialToken: string | null; initialCycle?: string | null; next?: string | null; needsAdmin?: boolean }) {
   const router = useRouter();
-  const [mode, setMode] = useState<Mode>("token");
+  const qc = useQueryClient();
+  const regions = useRegions();
+  const cycles = (regions.data?.cycles ?? []).filter((c) => c.status !== "DRAFT");
+  const [mode, setMode] = useState<Mode>(needsAdmin ? "staff" : "token");
   const [token, setToken] = useState(initialToken ?? "");
+  const [cycleId, setCycleId] = useState(initialCycle ?? "");
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [error, setError] = useState<string | null>(null);
   const [loading, setLoading] = useState(false);
+
+  // Pilih siklus otomatis dari prefiks token demo (mis. SKMJ → Desa Sukamaju).
+  const cycleForToken = (t: string) => {
+    const region = TOKEN_PREFIX_REGION[t.slice(0, 4)];
+    return region ? cycles.find((c) => c.regionName.includes(region))?.id : undefined;
+  };
+  const applyToken = (t: string) => {
+    setToken(t);
+    const match = cycleForToken(t);
+    if (match) setCycleId(match);
+  };
+  const firstCycle = cycles[0]?.id;
+  useEffect(() => {
+    if (cycleId || !firstCycle) return;
+    const region = TOKEN_PREFIX_REGION[token.slice(0, 4)];
+    const match = region ? (regions.data?.cycles ?? []).find((c) => c.regionName.includes(region))?.id : undefined;
+    setCycleId(match ?? firstCycle);
+  }, [cycleId, firstCycle, token, regions.data]);
 
   async function submit(e: React.FormEvent) {
     e.preventDefault();
     setLoading(true);
     setError(null);
     try {
-      const res = await fetch("/api/auth/masuk", {
-        method: "POST",
-        headers: { "content-type": "application/json" },
-        body: JSON.stringify(mode === "token" ? { mode, token } : { mode, email, password }),
-      });
-      const json = (await res.json()) as { error?: string; role?: AppRole; name?: string; cycleId?: CaseSlug };
-      if (!res.ok || !json.role || !json.name) throw new Error(json.error ?? "Gagal masuk.");
-      hydrate();
-      if (json.role === "WARGA" && json.cycleId) {
-        const existing = getDemoState().cycles[json.cycleId];
-        if (!existing) await demo.startSandbox(json.cycleId, "VOTING", "WARGA");
-        demo.login("WARGA", json.name);
-        router.push(`/c/${json.cycleId}/voting`);
-        return;
-      }
-      demo.login(json.role, json.name);
-      router.push(json.role === "ADMIN" ? "/admin" : "/c/sukamaju-2026");
+      const out =
+        mode === "token"
+          ? await apiSend<{ session: SessionIdentity }>("POST", "/api/auth/token", { cycleId, token: token.trim() })
+          : await apiSend<{ session: SessionIdentity }>("POST", "/api/auth/login", { email: email.trim(), password });
+      await qc.invalidateQueries();
+      const s = out.session;
+      const safeNext = next && next.startsWith("/") && !next.startsWith("//") ? next : null;
+      if (safeNext) router.push(safeNext);
+      else if (s.role === "WARGA" && s.cycleId) router.push(`/c/${s.cycleId}`);
+      else if (s.role === "ADMIN") router.push("/admin");
+      else router.push(cycles[0] ? `/c/${cycles[0].id}` : "/");
+      router.refresh();
     } catch (err) {
-      setError(err instanceof Error ? err.message : "Gagal masuk.");
+      setError(errorMessage(err));
       setLoading(false);
     }
   }
@@ -80,6 +101,10 @@ export function LoginView({ initialToken }: { initialToken: string | null }) {
         <p className="text-xs font-semibold tracking-[0.16em] text-sky-700 uppercase">Masuk · F-01</p>
         <h1 className="mt-2 text-4xl font-extrabold tracking-[-0.035em]">Selamat datang kembali</h1>
 
+        {needsAdmin ? (
+          <p className="mt-4 rounded-xl bg-sky-50 px-4 py-3 text-sm font-medium text-sky-900 ring-1 ring-sky/20">Panel Admin memerlukan akun staf berperan Admin. Masuk dengan email Admin untuk melanjutkan.</p>
+        ) : null}
+
         <div role="tablist" aria-label="Cara masuk" className="mt-8 grid grid-cols-2 rounded-full bg-cloud p-1 ring-1 ring-line">
           {(
             [
@@ -105,16 +130,28 @@ export function LoginView({ initialToken }: { initialToken: string | null }) {
 
         <form onSubmit={submit} className="mt-6 flex flex-col gap-4">
           {mode === "token" ? (
-            <Field label="Token KK" hint="Tercetak di kartu token dari Admin desa. Huruf besar/kecil tidak berpengaruh.">
+            <>
+            <Field label="Siklus anggaran" hint="Token hanya berlaku untuk siklus tempat token itu dicetak.">
+              <select required value={cycleId} onChange={(e) => setCycleId(e.target.value)} className={inputClass}>
+                {cycles.length === 0 ? <option value="">Memuat siklus…</option> : null}
+                {cycles.map((c) => (
+                  <option key={c.id} value={c.id}>
+                    {c.regionName} · {c.year}
+                  </option>
+                ))}
+              </select>
+            </Field>
+            <Field label="Token KK" hint="Tercetak di kartu token dari Admin desa. Format XXXX-XXXX-XXXX, huruf besar/kecil tidak berpengaruh.">
               <input
                 required
                 autoComplete="one-time-code"
                 value={token}
-                onChange={(e) => setToken(e.target.value.toUpperCase())}
-                placeholder="SKMJ-2026-XXXX"
+                onChange={(e) => applyToken(e.target.value.toUpperCase())}
+                placeholder="XXXX-XXXX-XXXX"
                 className={cx(inputLargeClass, "font-mono tracking-[0.12em]")}
               />
             </Field>
+            </>
           ) : (
             <>
               <Field label="Email">
@@ -128,7 +165,7 @@ export function LoginView({ initialToken }: { initialToken: string | null }) {
           {error ? <p className="rounded-xl bg-scarlet-50 px-4 py-3 text-sm font-medium text-scarlet-700">{error}</p> : null}
           <button
             type="submit"
-            disabled={loading}
+            disabled={loading || (mode === "token" && !cycleId)}
             className="inline-flex h-12 items-center justify-center gap-2 rounded-full bg-scarlet px-6 text-sm font-semibold text-white transition hover:bg-scarlet-600 disabled:opacity-60"
           >
             {loading ? <Loader2 className="size-4 animate-spin" /> : <KeyRound className="size-4" />}
@@ -141,12 +178,12 @@ export function LoginView({ initialToken }: { initialToken: string | null }) {
           <p className="text-sm font-bold">Data demo kompetisi</p>
           {mode === "token" ? (
             <>
-              <p className="mt-1 text-xs text-muted">Klik token untuk mengisinya. Anda akan langsung masuk ke ruang voting studi kasus.</p>
+              <p className="mt-1 text-xs text-muted">Klik token untuk mengisinya. Siklus studi kasus dipilih otomatis.</p>
               <div className="mt-3 flex flex-wrap gap-2">
                 {Object.values(DEMO_VOTER_TOKENS)
                   .flat()
                   .map((t) => (
-                    <button key={t} type="button" onClick={() => setToken(t)} className="rounded-lg bg-cloud px-2.5 py-1.5 font-mono text-xs font-semibold ring-1 ring-line hover:ring-sky">
+                    <button key={t} type="button" onClick={() => applyToken(t)} className="rounded-lg bg-cloud px-2.5 py-1.5 font-mono text-xs font-semibold ring-1 ring-line hover:ring-sky">
                       {t}
                     </button>
                   ))}

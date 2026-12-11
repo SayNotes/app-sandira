@@ -6,17 +6,25 @@ import { BadgeCheck, Minus, Plus, Receipt, RotateCcw, Trophy } from "lucide-reac
 import { CATEGORY_LABELS } from "@sandira/shared/enums";
 import { MAX_VOTES_PER_PROPOSAL } from "@sandira/shared/constants";
 import { rankProposals } from "@sandira/engine/qv";
-import { demo } from "@/lib/demo/store";
-import { can, creditsUsed } from "@/lib/demo/logic";
+import { apiSend } from "@/lib/api/client";
+import { useBallot, useProposals } from "@/lib/api/hooks";
 import { formatDateTime, formatRupiahShort } from "@/lib/format";
 import { Button, Card, cx } from "@/components/ui";
 import { useCycleCtx } from "../cycle-shell";
 import { HashBadge, Notice, PageHeader, RoleGate, useAction } from "../kit";
 
 export function VotingView() {
-  const { cycle, role } = useCycleCtx();
+  const { id, cycle, role, can, isSandbox, refresh } = useCycleCtx();
   const { busy, run } = useAction();
-  const saved = cycle.ballot.allocations;
+  const proposalsQ = useProposals(id);
+  const proposals = useMemo(() => proposalsQ.data ?? [], [proposalsQ.data]);
+  const isWarga = role === "WARGA";
+  const ballotQ = useBallot(id, isWarga);
+  const ballot = ballotQ.data ?? null;
+  const saved = useMemo<Record<string, number>>(
+    () => Object.fromEntries((ballot?.allocations ?? []).map((a) => [a.proposalId, a.votes])),
+    [ballot],
+  );
   const [alloc, setAlloc] = useState<Record<string, number>>(saved);
   const [savedRef, setSavedRef] = useState(saved);
   if (saved !== savedRef) {
@@ -25,22 +33,26 @@ export function VotingView() {
   }
 
   const open = cycle.status === "VOTING";
-  const canVote = open && can(role, "vote");
+  const canVote = open && can("vote") && !ballotQ.isPending;
   const quota = cycle.creditQuota;
   const used = creditsUsed(alloc);
   const remaining = quota - used;
   const dirty = JSON.stringify(normalize(alloc)) !== JSON.stringify(normalize(saved));
 
-  // Peringkat langsung: suara warga lain + alokasi di layar (SKPL-F-08)
+  // Peringkat langsung (SKPL-F-08): agregat server dikurangi suara tersimpan Anda,
+  // ditambah alokasi di layar. Hanya pratinjau; hasil resmi tetap dihitung server.
   const live = useMemo(
     () =>
       rankProposals(
-        cycle.proposals.map((p) => {
-          const mine = canVote ? (alloc[p.id] ?? 0) : (saved[p.id] ?? 0);
-          return { ...p, qvTotalVotes: p.baseVotes + mine, qvVoterCount: p.baseVoters + (mine > 0 ? 1 : 0) };
+        proposals.map((p) => {
+          const before = saved[p.id] ?? 0;
+          const mine = canVote ? (alloc[p.id] ?? 0) : before;
+          const baseVotes = p.qvTotalVotes - before;
+          const baseVoters = p.qvVoterCount - (before > 0 ? 1 : 0);
+          return { ...p, qvTotalVotes: baseVotes + mine, qvVoterCount: baseVoters + (mine > 0 ? 1 : 0) };
         }),
       ),
-    [cycle.proposals, alloc, saved, canVote],
+    [proposals, alloc, saved, canVote],
   );
   const rankOf = new Map(live.map((p) => [p.id, p.rankOrder]));
   const maxVotes = Math.max(1, ...live.map((p) => p.qvTotalVotes));
@@ -67,17 +79,18 @@ export function VotingView() {
             <Notice tone={cycle.status === "DRAFT" ? "info" : "lock"} title={cycle.status === "DRAFT" ? "Voting belum dibuka." : "Voting sudah ditutup dan dikunci sebagai Commit V1."}>
               {cycle.status === "DRAFT" ? "Admin membuka voting setelah daftar usulan lengkap." : (
                 <>
-                  Peringkat final bisa dicek di halaman <Link className="font-semibold underline" href={`/c/${cycle.id}/v1`}>Commit V1</Link>.
+                  Peringkat final bisa dicek di halaman <Link className="font-semibold underline" href={`/c/${id}/v1`}>Commit V1</Link>.
                 </>
               )}
             </Notice>
           ) : (
-            <RoleGate role={role} capability="vote" what="Memberi suara" />
+            <RoleGate role={role} capability="vote" what="Memberi suara" isSandbox={isSandbox} cycleId={id} />
           )}
 
           <ul className="flex flex-col gap-3">
-            {cycle.proposals.map((p) => {
+            {proposals.map((p) => {
               const v = (canVote ? alloc[p.id] : saved[p.id]) ?? 0;
+              const totalVotes = p.qvTotalVotes - (saved[p.id] ?? 0) + v;
               const nextCost = 2 * v + 1;
               const blockPlus = !canVote || v >= MAX_VOTES_PER_PROPOSAL || nextCost > remaining;
               return (
@@ -87,7 +100,7 @@ export function VotingView() {
                     <div className="min-w-0 flex-1">
                       <p className="text-[15px] font-semibold">{p.title}</p>
                       <p className="mt-0.5 text-xs text-muted">
-                        {CATEGORY_LABELS[p.category]} · {p.locationTag} · {formatRupiahShort(p.estBudget)} · <span className="num">{p.baseVotes + v}</span> suara total
+                        {CATEGORY_LABELS[p.category]} · {p.locationTag} · {formatRupiahShort(p.estBudget)} · <span className="num">{totalVotes}</span> suara total
                       </p>
                     </div>
                     <div className="flex items-center gap-4">
@@ -145,10 +158,20 @@ export function VotingView() {
                   variant="primary"
                   size="lg"
                   disabled={!dirty || !!busy}
-                  onClick={() => run("save", () => demo.submitBallot(cycle.id, alloc), "Suara tersimpan. Bukti suara diterbitkan.")}
+                  onClick={() =>
+                    run(
+                      "save",
+                      async () => {
+                        const allocations = proposals.map((p) => ({ proposalId: p.id, votes: alloc[p.id] ?? 0 })).filter((a) => a.votes > 0);
+                        await apiSend("POST", `/api/cycles/${id}/vote`, { allocations });
+                        await refresh();
+                      },
+                      "Suara tersimpan. Bukti suara diterbitkan.",
+                    )
+                  }
                   className="w-full"
                 >
-                  {cycle.ballot.receipt ? "Simpan perubahan" : "Simpan alokasi suara"}
+                  {ballot?.receiptHash ? "Simpan perubahan" : "Simpan alokasi suara"}
                 </Button>
                 {dirty ? (
                   <button type="button" onClick={() => setAlloc(saved)} className="inline-flex items-center justify-center gap-2 text-sm font-semibold text-white/70 hover:text-white">
@@ -159,13 +182,13 @@ export function VotingView() {
             ) : null}
           </Card>
 
-          {cycle.ballot.receipt ? (
+          {ballot?.receiptHash ? (
             <Card className="p-5">
               <p className="flex items-center gap-2 text-sm font-bold">
                 <Receipt className="size-4 text-sky" /> Bukti suara Anda
               </p>
-              <p className="mt-1 text-xs text-muted">Disimpan {formatDateTime(cycle.ballot.submittedAt)}. Simpan kode ini untuk dicek setelah Commit V1 dikunci.</p>
-              <HashBadge hash={cycle.ballot.receipt} className="mt-3" />
+              <p className="mt-1 text-xs text-muted">Disimpan {formatDateTime(ballot.submittedAt)}. Simpan kode ini untuk dicek setelah Commit V1 dikunci.</p>
+              <HashBadge hash={ballot.receiptHash} className="mt-3" />
             </Card>
           ) : null}
 
@@ -196,6 +219,10 @@ export function VotingView() {
       </div>
     </>
   );
+}
+
+function creditsUsed(allocations: Record<string, number>): number {
+  return Object.values(allocations).reduce((sum, v) => sum + v * v, 0);
 }
 
 function normalize(a: Record<string, number>) {
