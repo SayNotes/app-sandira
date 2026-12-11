@@ -34,7 +34,7 @@ export const viewport: Viewport = {
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
     <html lang="id" className={`${jakarta.variable} ${jetbrains.variable}`}>
-      <body className="min-h-svh font-sans">
+      <body className="flex min-h-svh flex-col font-sans">
         <Providers>{children}</Providers>
       </body>
     </html>
