@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { useEffect, useState } from "react";
 import { ArrowUpRight, X } from "lucide-react";
+import { LogoMark } from "./brand";
 import { cx } from "./ui";
 
 const LINKS = [
@@ -13,15 +14,6 @@ const LINKS = [
   { href: "/verifikasi/laporan", label: "Verifikasi Laporan", note: "Cek keaslian Berita Acara" },
   { href: "/admin", label: "Panel Admin", note: "Siklus & token pemilih" },
 ];
-
-export function IndonesiaFlag({ className }: { className?: string }) {
-  return (
-    <span className={cx("inline-flex h-[18px] w-[26px] flex-col overflow-hidden rounded-[3px] ring-1 ring-black/10", className)} aria-hidden>
-      <span className="h-1/2 bg-[#E70011]" />
-      <span className="h-1/2 bg-white" />
-    </span>
-  );
-}
 
 export function MenuButton({ tone = "light" }: { tone?: "light" | "dark" }) {
   const [open, setOpen] = useState(false);
@@ -58,7 +50,7 @@ export function MenuButton({ tone = "light" }: { tone?: "light" | "dark" }) {
         <div role="dialog" aria-modal="true" aria-label="Menu utama" className="fixed inset-0 z-[80] flex animate-fade flex-col bg-sky text-white">
           <div className="gutter flex h-20 items-center justify-between">
             <Link href="/" onClick={() => setOpen(false)} className="flex items-center gap-3 font-bold tracking-tight">
-              <IndonesiaFlag /> Sandira
+              <LogoMark tone="light" /> Sandira
             </Link>
             <button type="button" onClick={() => setOpen(false)} aria-label="Tutup menu" className="flex size-11 items-center justify-center rounded-full ring-1 ring-white/40 hover:bg-white/10">
               <X className="size-5" />

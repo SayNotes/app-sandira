@@ -1,7 +1,7 @@
 import Image from "next/image";
 import Link from "next/link";
 import { PHOTO_CREDITS, PHOTOS } from "@/lib/media";
-import { IndonesiaFlag } from "./site-menu";
+import { LogoMark } from "@/components/brand";
 
 const COLUMNS = [
   {
@@ -29,7 +29,7 @@ export function SiteFooter() {
       <div className="gutter grid gap-12 pt-16 pb-10 md:grid-cols-12 md:pt-20">
         <div className="md:col-span-5">
           <Link href="/" className="flex items-center gap-3 text-lg font-bold">
-            <IndonesiaFlag /> Sandira
+            <LogoMark tone="light" /> Sandira
           </Link>
           <p className="mt-4 max-w-sm text-sm leading-relaxed text-white/65">
             Sanding &amp; Suara: platform akuntabilitas perencanaan anggaran desa. Karya untuk Web Application Competition Techcomfest 2027, sub-tema Smart

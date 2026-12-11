@@ -14,7 +14,7 @@ import type { PublicCycleItem } from "@/lib/api/types";
 import { CASE_PHOTOS, PHOTOS } from "@/lib/media";
 import { formatDateTime, formatRupiah, formatRupiahShort } from "@/lib/format";
 import { Button, ButtonLink, Card, CycleBadge, Field, inputClass, cx } from "@/components/ui";
-import { IndonesiaFlag } from "@/components/site-menu";
+import { LogoMark } from "@/components/brand";
 import { EmptyState, useAction } from "@/components/app/kit";
 
 export function AdminView() {
@@ -377,7 +377,7 @@ function TokenCards({ regionName, year, cycleId, tokens }: { regionName: string;
           <div className="flex flex-1 items-center gap-4 p-5">
             <div className="min-w-0 flex-1">
               <p className="flex items-center gap-2 text-[11px] font-bold tracking-[0.12em] text-muted uppercase">
-                <IndonesiaFlag /> Kartu token KK
+                <LogoMark /> Kartu token KK
               </p>
               <p className="mt-2 text-sm font-semibold">
                 {regionName} · Musrenbang {year} · {label}

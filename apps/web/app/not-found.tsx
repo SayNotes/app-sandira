@@ -2,7 +2,7 @@ import Image from "next/image";
 import Link from "next/link";
 import { ArrowRight } from "lucide-react";
 import { PHOTOS } from "@/lib/media";
-import { IndonesiaFlag } from "@/components/site-menu";
+import { LogoMark } from "@/components/brand";
 
 export default function NotFound() {
   return (
@@ -11,7 +11,7 @@ export default function NotFound() {
       <div className="absolute inset-0 -z-10 bg-[linear-gradient(180deg,rgb(11_31_51/0.4),rgb(11_31_51/0.92))]" />
       <div className="gutter flex h-20 items-center">
         <Link href="/" className="flex items-center gap-3 font-bold tracking-tight">
-          <IndonesiaFlag /> Sandira
+          <LogoMark tone="light" /> Sandira
         </Link>
       </div>
       <div className="gutter flex flex-1 flex-col justify-end pb-16">

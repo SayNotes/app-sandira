@@ -13,7 +13,7 @@ import { apiSend, errorMessage } from "@/lib/api/client";
 import { useRegions } from "@/lib/api/hooks";
 import { PHOTOS } from "@/lib/media";
 import { Field, inputClass, inputLargeClass, cx } from "@/components/ui";
-import { IndonesiaFlag } from "@/components/site-menu";
+import { LogoMark } from "@/components/brand";
 
 type Mode = "token" | "staff";
 
@@ -81,7 +81,7 @@ export function LoginView({ initialToken, initialCycle = null, next, needsAdmin 
         <div className="absolute inset-0 -z-10 bg-[linear-gradient(180deg,rgb(11_31_51/0.25)_0%,rgb(11_31_51/0.1)_40%,rgb(11_31_51/0.9)_100%)]" />
         <div className="flex h-full flex-col justify-between p-10 xl:p-14">
           <Link href="/" className="flex items-center gap-3 font-bold tracking-tight">
-            <IndonesiaFlag /> Sandira
+            <LogoMark tone="light" /> Sandira
           </Link>
           <div>
             <p className="max-w-xl text-[clamp(2.25rem,3.6vw,3.75rem)] leading-[1] font-extrabold tracking-[-0.04em]">Satu kepala keluarga, satu token, satu suara yang tercatat.</p>

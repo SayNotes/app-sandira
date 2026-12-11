@@ -6,7 +6,8 @@ import { useQueryClient } from "@tanstack/react-query";
 import { LogOut } from "lucide-react";
 import { ROLE_LABELS } from "@sandira/shared/enums";
 import { logout, useSession } from "@/lib/api/hooks";
-import { IndonesiaFlag, MenuButton } from "./site-menu";
+import { MenuButton } from "./site-menu";
+import { LogoMark } from "@/components/brand";
 import { cx } from "./ui";
 
 const NAV = [
@@ -32,7 +33,7 @@ export function SiteHeader() {
     <header className="sticky top-0 z-40 border-b border-line bg-white/90 backdrop-blur-xl print:hidden">
       <div className="gutter flex h-16 items-center justify-between gap-4">
         <Link href="/" className="flex items-center gap-2.5 font-bold tracking-tight">
-          <IndonesiaFlag /> Sandira
+          <LogoMark /> Sandira
         </Link>
         <nav className="hidden items-center gap-1 md:flex" aria-label="Menu utama">
           {NAV.map((n) => {

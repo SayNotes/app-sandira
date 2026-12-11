@@ -12,7 +12,7 @@ import type { ReportCreated, ReportVerify } from "@/lib/api/types";
 import { useQuery } from "@tanstack/react-query";
 import { formatDate, formatDateTime, formatPct, formatRupiah, formatRupiahShort, formatSignedPct } from "@/lib/format";
 import { Button, ButtonLink, Card, cx } from "@/components/ui";
-import { IndonesiaFlag } from "@/components/site-menu";
+import { LogoMark } from "@/components/brand";
 import { useCycleCtx } from "../cycle-shell";
 import { HashBadge, Notice, PageHeader, RoleGate, useAction } from "../kit";
 
@@ -298,7 +298,7 @@ export function ReportSheet({ data }: { data: SheetData }) {
       <header className="flex items-start justify-between gap-6 border-b-2 border-ink pb-4">
         <div>
           <p className="flex items-center gap-2 text-[11px] font-bold tracking-[0.12em] uppercase">
-            <IndonesiaFlag /> Sandira · Sanding &amp; Suara
+            <LogoMark /> Sandira · Sanding &amp; Suara
           </p>
           <p className="mt-1 text-[10px] text-muted">
             {[data.regionName, data.district, data.regency].filter(Boolean).join(", ")}

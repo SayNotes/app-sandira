@@ -23,7 +23,8 @@ import { errorMessage } from "@/lib/api/client";
 import { logout, SANDBOX_ROLES, useCycleSummary, useRefreshCycle, useRegions, useSession, useSwitchRole } from "@/lib/api/hooks";
 import type { CycleSummary } from "@/lib/api/types";
 import { can as canFor, type Capability } from "@/lib/api/access";
-import { IndonesiaFlag, MenuButton } from "@/components/site-menu";
+import { MenuButton } from "@/components/site-menu";
+import { LogoMark } from "@/components/brand";
 import { ButtonLink, CycleBadge, cx } from "@/components/ui";
 import { ToastProvider, useToast } from "./kit";
 
@@ -212,7 +213,8 @@ function SlugResolver({ slug }: { slug: string }) {
   const router = useRouter();
   const pathname = usePathname();
   const region = CASE_REGION[slug];
-  const match = region ? regions.data?.cycles.find((c) => c.regionName.includes(region)) : undefined;
+  const year = Number(slug.slice(-4));
+  const match = region ? regions.data?.cycles.find((c) => c.regionName.includes(region) && c.year === year) : undefined;
   useEffect(() => {
     if (match) router.replace(pathname.replace(`/c/${slug}`, `/c/${match.id}`));
   }, [match, pathname, router, slug]);
@@ -247,7 +249,7 @@ function ShellInner({ id, children }: { id: string; children: ReactNode }) {
         <div className="gutter flex h-16 items-center justify-between gap-4">
           <div className="flex min-w-0 items-center gap-4">
             <Link href="/" className="flex shrink-0 items-center gap-2.5 font-bold tracking-tight">
-              <IndonesiaFlag /> <span className="hidden sm:inline">Sandira</span>
+              <LogoMark /> <span className="hidden sm:inline">Sandira</span>
             </Link>
             <span className="h-6 w-px bg-line" />
             {cycle ? (

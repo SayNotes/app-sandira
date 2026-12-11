@@ -2,7 +2,8 @@ import Image from "next/image";
 import Link from "next/link";
 import { ArrowDown, ArrowUpRight, LogIn, PlayCircle, ScanLine } from "lucide-react";
 import { PHOTOS } from "@/lib/media";
-import { IndonesiaFlag, MenuButton } from "@/components/site-menu";
+import { MenuButton } from "@/components/site-menu";
+import { LogoMark } from "@/components/brand";
 import { buttonClass } from "@/components/ui";
 
 const NAV = [
@@ -63,8 +64,11 @@ export function Hero() {
       {/* bilah atas */}
       <header className="gutter absolute inset-x-0 top-0 z-20 flex h-20 items-center justify-between md:h-24">
         <Link href="/" className="flex items-center gap-3" aria-label="Sandira, beranda">
-          <IndonesiaFlag />
-          <span className="hidden text-sm font-semibold tracking-wide text-white/90 sm:inline">Sanding &amp; Suara</span>
+          <LogoMark tone="light" className="size-9" />
+          <span className="leading-tight">
+            <span className="block text-lg font-bold tracking-tight text-white">Sandira</span>
+            <span className="hidden text-[11px] font-semibold tracking-[0.2em] text-white/80 uppercase sm:block">Sanding &amp; Suara</span>
+          </span>
         </Link>
         <nav className="absolute left-1/2 hidden -translate-x-1/2 items-center gap-12 md:flex lg:gap-16" aria-label="Navigasi beranda">
           {NAV.map((n) => (
