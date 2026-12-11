@@ -1,30 +1,35 @@
+import Image from "next/image";
 import Link from "next/link";
-import { Card, CardBody } from "@/components/ui/card";
+import { ArrowRight } from "lucide-react";
+import { PHOTOS } from "@/lib/media";
+import { LogoMark } from "@/components/brand";
 
-export default function NotFoundPage() {
+export default function NotFound() {
   return (
-    <div className="mx-auto max-w-lg px-4 py-16">
-      <Card>
-        <CardBody className="space-y-3">
-          <p className="font-mono-num text-xs font-semibold text-[var(--text-muted)]">
-            404 · HALAMAN TIDAK DITEMUKAN
-          </p>
-          <h1 className="text-lg font-bold text-[var(--text)]">
-            Siklus atau halaman yang Anda tuju tidak tersedia
-          </h1>
-          <p className="text-sm leading-relaxed text-[var(--text-muted)]">
-            Periksa kembali alamat tautan atau buka salah satu studi kasus anggaran dari halaman beranda.
-          </p>
-          <div className="pt-2">
-            <Link
-              href="/"
-              className="inline-flex h-9 items-center rounded-[8px] bg-[var(--brand)] px-4 text-sm font-medium text-white hover:bg-[var(--brand-hover)]"
-            >
-              Kembali ke Beranda
+    <main className="relative isolate flex min-h-svh flex-col overflow-hidden bg-ink text-white">
+      <Image src={PHOTOS.plazaSeremoni} alt="" fill sizes="100vw" className="-z-10 object-cover opacity-45" />
+      <div className="absolute inset-0 -z-10 bg-[linear-gradient(180deg,rgb(11_31_51/0.4),rgb(11_31_51/0.92))]" />
+      <div className="gutter flex h-20 items-center">
+        <Link href="/" className="flex items-center gap-3 font-bold tracking-tight">
+          <LogoMark tone="light" /> Sandira
+        </Link>
+      </div>
+      <div className="gutter flex flex-1 flex-col justify-end pb-16">
+        <p className="display-xxl text-[28vw] text-white/90 md:text-[22vw]">404</p>
+        <div className="mt-6 flex flex-col justify-between gap-6 md:flex-row md:items-end">
+          <div>
+            <h1 className="text-3xl font-extrabold tracking-tight md:text-4xl">Halaman ini tidak ada di anggaran.</h1>
+          </div>
+          <div className="flex flex-wrap gap-3">
+            <Link href="/" className="inline-flex h-12 items-center rounded-full bg-white px-6 text-sm font-semibold text-ink hover:bg-cloud">
+              Ke beranda
+            </Link>
+            <Link href="/sandbox" className="inline-flex h-12 items-center gap-2 rounded-full bg-scarlet px-6 text-sm font-semibold text-white hover:bg-scarlet-600">
+              Coba sandbox <ArrowRight className="size-4" />
             </Link>
           </div>
-        </CardBody>
-      </Card>
-    </div>
+        </div>
+      </div>
+    </main>
   );
 }

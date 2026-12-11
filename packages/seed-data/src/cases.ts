@@ -69,9 +69,10 @@ export const DEMO_STAFF_ACCOUNTS = [
 ] as const;
 
 export const DEMO_VOTER_TOKENS: Record<CaseStudyDefinition["slug"], readonly string[]> = {
-  "sukamaju-2026": ["SKMJ-2026-WRG2", "SKMJ-2026-WRG3", "SKMJ-2026-WRG4"],
-  "tembalang-2026": ["TMBL-2026-WRG2", "TMBL-2026-WRG3"],
-  "wanasari-2026": ["WNSR-2026-WRG2", "WNSR-2026-WRG3"],
+  // Alfabet token tanpa 0/O/1/I/L (VOTER_TOKEN_ALPHABET), jadi tahun & "TMBL" tidak bisa dipakai.
+  "sukamaju-2026": ["SKMJ-WRG2-QV26", "SKMJ-WRG3-QV26", "SKMJ-WRG4-QV26"],
+  "tembalang-2026": ["TMBG-WRG2-QV26", "TMBG-WRG3-QV26"],
+  "wanasari-2026": ["WNSR-WRG2-QV26", "WNSR-WRG3-QV26"],
 };
 
 export const CASE_STUDIES: readonly CaseStudyDefinition[] = [

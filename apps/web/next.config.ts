@@ -17,6 +17,7 @@ const cspHeader = [
 ].join("; ");
 
 const nextConfig: NextConfig = {
+  // Paket workspace mengekspor TypeScript mentah, jadi ikut ditranspilasi Next.js.
   transpilePackages: [
     "@sandira/shared",
     "@sandira/engine",
@@ -30,6 +31,10 @@ const nextConfig: NextConfig = {
     "@react-pdf/renderer",
     "bcryptjs",
   ],
+  images: {
+    formats: ["image/avif", "image/webp"],
+    qualities: [75, 85],
+  },
   async headers() {
     return [
       {

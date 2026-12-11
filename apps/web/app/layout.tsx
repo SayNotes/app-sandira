@@ -1,51 +1,41 @@
-import type { Metadata } from "next";
+import type { Metadata, Viewport } from "next";
 import { JetBrains_Mono, Plus_Jakarta_Sans } from "next/font/google";
-import { AppProviders } from "@/components/providers";
-import { Footer } from "@/components/layout/Footer";
-import { TopBar } from "@/components/layout/TopBar";
-import { getCurrentSession } from "@/lib/auth/session";
-import { isSandboxEnabled } from "@/lib/env";
+import { Providers } from "@/components/providers";
 import "./globals.css";
 
-const plusJakarta = Plus_Jakarta_Sans({
+const jakarta = Plus_Jakarta_Sans({
   subsets: ["latin"],
-  weight: ["400", "500", "600", "700"],
-  variable: "--font-sans",
+  weight: ["400", "500", "600", "700", "800"],
+  variable: "--font-jakarta",
   display: "swap",
 });
 
-const jetbrainsMono = JetBrains_Mono({
+const jetbrains = JetBrains_Mono({
   subsets: ["latin"],
   weight: ["400", "500", "600"],
-  variable: "--font-mono",
+  variable: "--font-jetbrains",
   display: "swap",
 });
 
 export const metadata: Metadata = {
-  title: "Sandira — Sanding & Suara | Audit Usulan Musrenbang vs APBDes",
+  title: {
+    default: "Sandira — Sanding & Suara",
+    template: "%s · Sandira",
+  },
   description:
-    "Platform akuntabilitas perencanaan anggaran desa dan kelurahan berbasis Quadratic Voting, Commit Hash SHA-256, dan Policy Diff-Checker.",
+    "Sandira mengawal usulan warga dari Musrenbang sampai APBDes: Quadratic Voting, Commit V1 ber-hash SHA-256, perbandingan otomatis V1 vs V2, dan Berita Acara ber-QR.",
+  applicationName: "Sandira",
 };
 
-export default async function RootLayout({
-  children,
-}: {
-  children: React.ReactNode;
-}) {
-  const session = await getCurrentSession();
-  const sandboxEnabled = isSandboxEnabled();
+export const viewport: Viewport = {
+  themeColor: "#2C99D6",
+};
 
+export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
-    <html
-      lang="id"
-      className={`${plusJakarta.variable} ${jetbrainsMono.variable}`}
-    >
-      <body className="flex min-h-screen flex-col">
-        <AppProviders>
-          <TopBar initialSession={session} sandboxEnabled={sandboxEnabled} />
-          <main className="flex-1">{children}</main>
-          <Footer />
-        </AppProviders>
+    <html lang="id" className={`${jakarta.variable} ${jetbrains.variable}`}>
+      <body className="min-h-svh font-sans">
+        <Providers>{children}</Providers>
       </body>
     </html>
   );
