@@ -33,18 +33,18 @@ export function AboutSection() {
     { value: "0", unit: "NIK", label: "Nomor KK/NIK tidak disimpan" },
   ];
   return (
-    <section id="tentang" className="gutter scroll-mt-6 py-20 md:py-28 flex min-h-svh flex-col justify-center">
-      <div className="grid grid-cols-1 gap-12 lg:grid-cols-12 lg:gap-10">
+    <section id="tentang" className="gutter scroll-mt-6 py-16 md:py-20 flex min-h-svh flex-col justify-center">
+      <div className="grid grid-cols-1 items-center gap-12 lg:grid-cols-12 lg:gap-10">
         <div className="lg:col-span-7">
           <SectionTitle
             eyebrow="Kenapa Sandira"
             title={<>Suara warga sering hilang di antara Musrenbang dan APBDes.</>}
           />
-          <dl className="mt-12 grid grid-cols-2 gap-px overflow-hidden rounded-[var(--radius-card)] border border-line bg-line md:grid-cols-4">
+          <dl className="mt-14 grid grid-cols-2 gap-px overflow-hidden rounded-[var(--radius-card)] border border-line bg-line md:grid-cols-4">
             {stats.map((s) => (
-              <div key={s.label} className="flex flex-col gap-2 bg-white p-5 md:p-6">
+              <div key={s.label} className="flex min-w-0 flex-col gap-2 bg-white p-5 md:p-6 lg:py-8">
                 <dt className="order-2 text-[13px] leading-snug text-muted">{s.label}</dt>
-                <dd className="num order-1 text-[1.75rem] font-bold tracking-tight whitespace-nowrap xl:text-[2.5rem]">
+                <dd className="num order-1 text-[clamp(1.35rem,2vw,2.5rem)] font-bold tracking-tight whitespace-nowrap">
                   {s.value}
                   {s.unit ? <span className="ml-1 text-base font-semibold text-muted">{s.unit}</span> : null}
                 </dd>
@@ -52,7 +52,7 @@ export function AboutSection() {
             ))}
           </dl>
         </div>
-        <figure className="relative min-h-[420px] overflow-hidden rounded-[28px] lg:col-span-5">
+        <figure className="relative min-h-[420px] overflow-hidden rounded-[28px] lg:col-span-5 lg:min-h-[62svh]">
           <Image src={PHOTOS.pemungutanSuara} alt="Warga memasukkan surat suara di Nusantara" fill sizes="(min-width: 1024px) 40vw, 100vw" className="object-cover" />
           <div className="absolute inset-0 bg-gradient-to-t from-ink/80 via-ink/10 to-transparent" />
           <figcaption className="absolute inset-x-0 bottom-0 p-6 text-white">
@@ -114,7 +114,7 @@ const FLOW = [
 
 export function FlowSection() {
   return (
-    <section id="alur" className="scroll-mt-6 border-y border-line bg-white py-20 md:py-28 flex min-h-svh flex-col justify-center">
+    <section id="alur" className="scroll-mt-6 border-y border-line bg-white py-16 md:py-20 flex min-h-svh flex-col justify-center">
       <div className="gutter flex flex-col justify-between gap-8 md:flex-row md:items-end">
         <SectionTitle
           eyebrow="Alur kerja"
@@ -125,7 +125,7 @@ export function FlowSection() {
           Jalankan siklusnya <ArrowRight className="size-4" />
         </ButtonLink>
       </div>
-      <ol className="gutter mt-14 grid snap-x snap-mandatory auto-cols-[78%] grid-flow-col gap-4 overflow-x-auto pb-4 sm:auto-cols-[46%] lg:grid-flow-row lg:grid-cols-5 lg:overflow-visible lg:pb-0">
+      <ol className="gutter mt-10 grid snap-x snap-mandatory auto-cols-[78%] grid-flow-col gap-4 overflow-x-auto pb-4 sm:auto-cols-[46%] lg:grid-flow-row lg:grid-cols-5 lg:overflow-visible lg:pb-0">
         {FLOW.map((step, i) => {
           const Icon = step.icon;
           return (
@@ -137,7 +137,7 @@ export function FlowSection() {
               </div>
               <h3 className="text-lg leading-snug font-bold tracking-tight">{step.title}</h3>
               <p className="mt-2 text-sm leading-relaxed text-muted">{step.desc}</p>
-              <div className="relative mt-5 aspect-[4/5] overflow-hidden rounded-2xl">
+              <div className="relative mt-5 aspect-[4/5] overflow-hidden rounded-2xl lg:aspect-auto lg:h-[clamp(220px,34svh,380px)]">
                 <Image src={step.photo} alt="" fill sizes="(min-width: 1024px) 20vw, 78vw" className="object-cover transition duration-700 group-hover:scale-105" />
                 <div className="absolute inset-0 bg-gradient-to-t from-ink/60 to-transparent" />
                 <span className="absolute bottom-3 left-3 inline-flex items-center gap-1.5 rounded-full bg-white/90 px-2.5 py-1 text-xs font-semibold text-ink backdrop-blur">
@@ -156,7 +156,7 @@ export function FlowSection() {
 
 export function QvSection() {
   return (
-    <section id="fitur" className="gutter scroll-mt-6 py-20 md:py-28 flex min-h-svh flex-col justify-center">
+    <section id="fitur" className="gutter scroll-mt-6 py-16 md:py-20 flex min-h-svh flex-col justify-center">
       <div className="grid grid-cols-1 gap-12 lg:grid-cols-12">
         <div className="lg:col-span-4">
           <SectionTitle
@@ -283,7 +283,7 @@ export function DiffPreviewSection() {
 export function CaseStudiesSection() {
   const slugs: CaseSlug[] = ["sukamaju-2026", "tembalang-2026", "wanasari-2026"];
   return (
-    <section id="studi-kasus" className="gutter scroll-mt-6 py-20 md:py-28 flex min-h-svh flex-col justify-center">
+    <section id="studi-kasus" className="gutter scroll-mt-6 py-16 md:py-20 flex min-h-svh flex-col justify-center">
       <div className="flex flex-col justify-between gap-8 md:flex-row md:items-end">
         <SectionTitle
           eyebrow="Sandbox 1-klik"
@@ -291,12 +291,12 @@ export function CaseStudiesSection() {
           className="max-w-3xl"
         />
       </div>
-      <div className="mt-12 grid gap-5 md:grid-cols-3">
+      <div className="mt-10 grid gap-5 md:grid-cols-3">
         {slugs.map((slug) => {
           const { def, summary } = caseSnapshot(slug);
           return (
             <Link key={slug} href={`/sandbox?kasus=${slug}`} className="group flex flex-col overflow-hidden rounded-[28px] border border-line bg-white shadow-soft transition hover:-translate-y-1 hover:shadow-lift">
-              <div className="relative aspect-[16/10] overflow-hidden">
+              <div className="relative aspect-[16/10] overflow-hidden lg:aspect-auto lg:h-[clamp(200px,30svh,340px)]">
                 <Image src={CASE_PHOTOS[slug]!} alt="" fill sizes="(min-width: 768px) 33vw, 100vw" className="object-cover transition duration-700 group-hover:scale-105" />
                 <div className="absolute inset-0 bg-gradient-to-t from-ink/55 to-transparent" />
                 <span className="absolute top-4 left-4 rounded-full bg-white/90 px-3 py-1 text-xs font-semibold backdrop-blur">{def.badge}</span>
@@ -363,7 +363,7 @@ const ROLES = [
 
 export function RolesSection() {
   return (
-    <section className="border-t border-line bg-white py-20 md:py-28 flex min-h-svh flex-col justify-center">
+    <section className="border-t border-line bg-white py-16 md:py-20 flex min-h-svh flex-col justify-center">
       <div className="gutter">
         <SectionTitle
           eyebrow="Empat peran"
@@ -374,15 +374,15 @@ export function RolesSection() {
           {ROLES.map((r) => {
             const Icon = r.icon;
             return (
-              <div key={r.name} className="flex flex-col gap-5 bg-white p-6 md:p-8">
-                <span className="flex size-12 items-center justify-center rounded-2xl bg-sky-50 text-sky-700">
-                  <Icon className="size-6" strokeWidth={1.75} />
+              <div key={r.name} className="flex flex-col gap-6 bg-white p-6 md:p-8 lg:min-h-[48svh] lg:p-10">
+                <span className="flex size-14 items-center justify-center rounded-2xl bg-sky-50 text-sky-700">
+                  <Icon className="size-7" strokeWidth={1.75} />
                 </span>
                 <div>
-                  <h3 className="text-xl font-bold tracking-tight">{r.name}</h3>
-                  <p className="mt-2 text-sm leading-relaxed text-muted">{r.who}</p>
+                  <h3 className="text-2xl font-bold tracking-tight">{r.name}</h3>
+                  <p className="mt-3 text-[15px] leading-relaxed text-muted">{r.who}</p>
                 </div>
-                <ul className="mt-auto flex flex-col gap-2 border-t border-line pt-5 text-sm">
+                <ul className="mt-auto flex flex-col gap-3 border-t border-line pt-6 text-[15px]">
                   {r.can.map((c) => (
                     <li key={c} className="flex items-center gap-2.5">
                       <Check className="size-4 text-sky" strokeWidth={2.5} /> {c}
@@ -470,14 +470,14 @@ export function VerifySection() {
 
 export function CtaSection() {
   return (
-    <section className="gutter py-20 md:py-28 flex min-h-svh flex-col justify-center">
-      <Card className="relative overflow-clip border-0 bg-sky p-8 text-white md:p-14">
-        <div className="pointer-events-none absolute -top-24 -right-24 size-[420px] rounded-full bg-white/10" />
-        <div className="pointer-events-none absolute -bottom-32 left-1/3 size-[320px] rounded-full bg-sky-600/40" />
+    <section className="gutter py-16 md:py-20 flex min-h-svh flex-col justify-center">
+      <Card className="relative flex min-h-[70svh] flex-col justify-end overflow-clip border-0 bg-sky p-8 text-white md:p-14 lg:p-20">
+        <div className="pointer-events-none absolute -top-32 -right-32 size-[560px] rounded-full bg-white/10" />
+        <div className="pointer-events-none absolute -bottom-40 left-1/3 size-[440px] rounded-full bg-sky-600/40" />
         <div className="relative grid items-end gap-8 md:grid-cols-[1fr_auto]">
           <div>
             <p className="inline-flex rounded-full bg-white px-3 py-1 text-xs font-bold tracking-[0.14em] text-sky-800 uppercase">Siap dicoba juri dalam 10 detik</p>
-            <h2 className="mt-4 max-w-3xl text-[clamp(2rem,4.6vw,4rem)] leading-[1.02] font-bold tracking-[-0.035em] text-balance">
+            <h2 className="mt-5 max-w-4xl text-[clamp(2.25rem,5.6vw,5.25rem)] leading-[1.02] font-bold tracking-[-0.035em] text-balance">
               Masuk sebagai warga, perangkat desa, auditor, atau admin.
             </h2>
           </div>
