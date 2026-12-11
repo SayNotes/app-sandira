@@ -244,7 +244,7 @@ function ShellInner({ id, children }: { id: string; children: ReactNode }) {
   const role: AppRole = boundElsewhere ? "PUBLIK" : sessionRole;
 
   return (
-    <div className="flex min-h-svh flex-col">
+    <div className="app-shell flex min-h-svh flex-col">
       <div className="sticky top-0 z-40 border-b border-line bg-white/90 backdrop-blur-xl print:hidden">
         <div className="gutter flex h-16 items-center justify-between gap-4">
           <div className="flex min-w-0 items-center gap-4">

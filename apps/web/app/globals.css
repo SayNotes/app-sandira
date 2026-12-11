@@ -81,6 +81,16 @@
     scroll-behavior: smooth;
     -webkit-tap-highlight-color: transparent;
   }
+  /* Setiap halaman mengisi satu layar penuh: isi utama minimal setinggi layar
+     dikurangi header (h-16), sehingga footer baru terlihat saat di-scroll. */
+  body > main {
+    flex: 1 0 auto;
+    min-height: calc(100svh - 4rem);
+  }
+  body > .app-shell {
+    flex: 1 0 auto;
+  }
+
   body {
     background: var(--color-cloud);
     color: var(--color-ink);
