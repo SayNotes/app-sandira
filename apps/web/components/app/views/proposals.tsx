@@ -46,7 +46,6 @@ export function ProposalsView() {
       <PageHeader
         kicker={<><span>Usulan Musrenbang</span><span className="rounded bg-cloud px-1.5 font-mono text-[10px] text-muted">F-04</span></>}
         title="Daftar usulan warga"
-        desc="Usulan hasil Musyawarah Perencanaan Pembangunan. Hanya bisa diubah selama DRAFT; setelah voting dibuka, daftar dibekukan."
         actions={
           editable ? (
             <Button variant="primary" onClick={() => setEditing(newDraft())}>

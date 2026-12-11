@@ -234,7 +234,6 @@ export function OverviewView() {
           {role === "ADMIN" || cycle.caseSlug ? (
             <Card className="p-6">
               <h2 className="text-lg font-bold">Kendali sandbox</h2>
-              <p className="mt-1 text-sm text-muted">Mulai ulang studi kasus dari tahap tertentu. Data browser ini akan diganti.</p>
               <div className="mt-4 flex flex-wrap gap-2">
                 {cycle.status === "DRAFT" && role === "ADMIN" ? (
                   <Button variant="sky" size="sm" disabled={!!busy} onClick={() => run("open", () => demo.openVoting(cycle.id), "Voting QV dibuka. Warga bisa mulai memberi suara.")}>

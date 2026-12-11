@@ -54,9 +54,6 @@ export function SandboxView({ initialCase }: { initialCase: CaseSlug | null }) {
               tanpa akun.
             </h1>
           </div>
-          <p className="max-w-xl text-[15px] leading-relaxed text-white/75 lg:col-span-5">
-            Pilih studi kasus, tahap awal, dan peran. Sandira menyusun siklus lengkap dengan rantai hash audit yang sah, langsung di browser Anda. Peran bisa diganti kapan saja dari bilah atas.
-          </p>
         </div>
       </section>
 

@@ -98,9 +98,6 @@ export function Hero() {
           <p className="text-[clamp(1.15rem,1.9vw,1.6rem)] leading-snug font-semibold text-balance">
             Mengawal suara warga dari Musrenbang sampai APBDes disahkan.
           </p>
-          <p className="mt-3 max-w-md text-sm leading-relaxed text-white/80 md:text-[15px]">
-            Quadratic Voting, Commit V1 ber-hash SHA-256, dan perbandingan otomatis V1 vs V2 yang bisa dicek siapa saja.
-          </p>
           <div className="mt-6 flex flex-wrap items-center gap-3">
             <Link href="/sandbox" className={buttonClass("primary", "lg")}>
               Coba Sandbox 1-Klik <ArrowUpRight className="size-4" />

@@ -40,7 +40,6 @@ export function V1View() {
       <PageHeader
         kicker={<><span>Commit V1</span><span className="rounded bg-cloud px-1.5 font-mono text-[10px] text-muted">F-09</span></>}
         title={cycle.v1 ? "Hasil voting sudah dikunci" : "Kunci hasil voting menjadi Commit V1"}
-        desc="Commit V1 adalah daftar prioritas hasil voting yang dibekukan. Sidik jari SHA-256 membuat perubahan sekecil apa pun langsung ketahuan."
       />
 
       <div className="gutter flex flex-col gap-6 py-6">

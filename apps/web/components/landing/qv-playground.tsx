@@ -118,9 +118,6 @@ export function QvPlayground() {
             </div>
           ))}
         </div>
-        <p className="mt-5 text-sm leading-relaxed text-white/70">
-          Biaya naik kuadratik. Prioritas yang benar-benar penting tetap bisa didukung kuat, tetapi satu kelompok tidak bisa memborong hasil.
-        </p>
       </div>
     </div>
   );

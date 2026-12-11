@@ -19,7 +19,6 @@ export default function NotFound() {
         <div className="mt-6 flex flex-col justify-between gap-6 md:flex-row md:items-end">
           <div>
             <h1 className="text-3xl font-extrabold tracking-tight md:text-4xl">Halaman ini tidak ada di anggaran.</h1>
-            <p className="mt-2 max-w-lg text-white/70">Tautannya mungkin salah ketik atau halamannya sudah dipindah.</p>
           </div>
           <div className="flex flex-wrap gap-3">
             <Link href="/" className="inline-flex h-12 items-center rounded-full bg-white px-6 text-sm font-semibold text-ink hover:bg-cloud">

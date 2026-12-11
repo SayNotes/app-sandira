@@ -37,7 +37,6 @@ export function AdminView() {
             <UserCog className="size-7" />
           </span>
           <h1 className="mt-6 text-4xl font-extrabold tracking-[-0.035em]">Panel ini khusus Admin desa</h1>
-          <p className="mt-3 max-w-lg text-muted">Admin membuat siklus anggaran, menjalankan tahapnya sesuai urutan, dan mencetak kartu token KK. Di sandbox, Anda bisa langsung berganti peran.</p>
           <div className="mt-8 flex flex-wrap justify-center gap-3">
             <Button variant="primary" size="lg" onClick={() => demo.setRole("ADMIN")}>
               Ganti ke Admin
@@ -120,7 +119,6 @@ export function AdminView() {
           <div className="flex flex-col justify-between gap-3 sm:flex-row sm:items-end print:hidden">
             <div>
               <h2 className="text-lg font-bold">Kartu token KK</h2>
-              <p className="text-sm text-muted">Satu kartu untuk satu kepala keluarga. QR membuka halaman masuk dengan token terisi.</p>
             </div>
             <div className="flex gap-2">
               <select value={tokenCycle} onChange={(e) => setTokenCycle(e.target.value)} className={cx(inputClass, "sm:w-64")} aria-label="Pilih siklus untuk kartu token">
@@ -232,7 +230,6 @@ function CreateCycleForm({ onCreate, busy }: { onCreate: (region: DemoRegion, ye
   return (
     <Card className="p-6 xl:sticky xl:top-24">
       <h2 className="text-lg font-bold">Buat siklus baru</h2>
-      <p className="mt-1 text-sm text-muted">Siklus dimulai dari DRAFT. Status hanya bisa maju berurutan: DRAFT → VOTING → LOCKED → DIFFED → PUBLISHED.</p>
       <form
         className="mt-5 flex flex-col gap-4"
         onSubmit={(e) => {

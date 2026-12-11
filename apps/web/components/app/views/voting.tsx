@@ -59,7 +59,6 @@ export function VotingView() {
       <PageHeader
         kicker={<><span>Ruang voting</span><span className="rounded bg-cloud px-1.5 font-mono text-[10px] text-muted">F-05 · F-06 · F-07 · F-08</span></>}
         title="Bagikan 100 kredit ke usulan prioritas"
-        desc="Memberi n suara ke satu usulan memakan n² kredit. Anda bisa mengubah alokasi kapan saja selama voting masih dibuka."
       />
 
       <div className="gutter grid gap-6 py-6 lg:grid-cols-12">
@@ -158,7 +157,6 @@ export function VotingView() {
                 ) : null}
               </div>
             ) : null}
-            <p className="mt-4 text-xs leading-relaxed text-white/55">Server memvalidasi ulang: total ≤ {quota} kredit, maksimal {MAX_VOTES_PER_PROPOSAL} suara per usulan.</p>
           </Card>
 
           {cycle.ballot.receipt ? (

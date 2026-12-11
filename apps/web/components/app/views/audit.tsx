@@ -82,7 +82,6 @@ export function AuditView() {
       <PageHeader
         kicker={<><span>Jejak audit</span><span className="rounded bg-cloud px-1.5 font-mono text-[10px] text-muted">F-17</span></>}
         title="Setiap perubahan tercatat dan saling mengunci"
-        desc="Tiap entri menyimpan hash entri sebelumnya. Mengubah satu entri lama membuat semua hash sesudahnya tidak cocok, sehingga manipulasi langsung ketahuan."
         actions={
           <Button variant="outline" size="sm" onClick={exportJson}>
             <Download className="size-4" /> Unduh rantai (JSON)

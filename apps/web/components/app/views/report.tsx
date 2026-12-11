@@ -59,7 +59,7 @@ export function ReportView() {
   if (!cycle.v1 || !cycle.v2 || cycle.diff.length === 0) {
     return (
       <>
-        <PageHeader kicker="Berita Acara" title="Berita Acara belum bisa disusun" desc="Berita Acara disusun setelah Commit V1 dikunci dan APBDes final dibandingkan." />
+        <PageHeader kicker="Berita Acara" title="Berita Acara belum bisa disusun" />
         <div className="gutter py-8">
           <Notice tone="info" title="Tahap ini belum tercapai.">
             Ikuti alur: voting, kunci Commit V1, unggah APBDes final, lalu lengkapi alasan.{" "}
@@ -80,7 +80,6 @@ export function ReportView() {
         <PageHeader
           kicker={<><span>Berita Acara</span><span className="rounded bg-cloud px-1.5 font-mono text-[10px] text-muted">F-18</span></>}
           title={report ? `Berita Acara ${report.id}` : "Terbitkan Berita Acara"}
-          desc="Dokumen ringkas untuk warga dan BPD: skor kepatuhan, daftar perubahan beserta alasannya, hash Commit V1/V2, dan QR untuk memeriksa keasliannya."
           actions={
             report ? (
               <>
@@ -173,9 +172,6 @@ export function ReportView() {
               ) : null}
             </>
           )}
-          <p className="text-xs leading-relaxed text-muted">
-            Sandbox: data dan verifikasi disimpan di browser ini. Setelah backend Fase 3 aktif, QR bisa dipindai dari perangkat mana pun.
-          </p>
         </div>
 
         <div className="xl:col-span-8 print:block">

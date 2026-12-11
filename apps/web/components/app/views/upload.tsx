@@ -127,7 +127,6 @@ export function UploadView() {
       <PageHeader
         kicker={<><span>Commit V2</span><span className="rounded bg-cloud px-1.5 font-mono text-[10px] text-muted">F-10</span></>}
         title="Unggah APBDes final"
-        desc="CSV atau Excel (.xlsx) maksimal 2 MB. Sistem menebak pasangan kolom, menampilkan galat per baris, lalu membandingkan V2 dengan Commit V1 secara otomatis."
       >
         <ol className="mt-6 grid gap-2 sm:grid-cols-3">
           {["Pilih berkas", "Cocokkan kolom", "Pratinjau & konfirmasi"].map((s, i) => (

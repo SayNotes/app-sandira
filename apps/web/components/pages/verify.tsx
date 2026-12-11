@@ -44,9 +44,6 @@ export function VerifyIndexView() {
               <br />
               sudah diubah?
             </h1>
-            <p className="mt-5 max-w-xl text-[15px] leading-relaxed text-white/75">
-              Pindai QR di Berita Acara, atau masukkan nomornya. Sandira menghitung ulang hash laporan dan seluruh jejak audit, lalu memberi salah satu dari tiga hasil.
-            </p>
           </div>
           <form
             className="flex flex-col gap-3 rounded-[var(--radius-card)] bg-white p-5 text-ink shadow-lift lg:col-span-5"

@@ -79,7 +79,6 @@ export function LoginView({ initialToken }: { initialToken: string | null }) {
         </Link>
         <p className="text-xs font-semibold tracking-[0.16em] text-sky-700 uppercase">Masuk · F-01</p>
         <h1 className="mt-2 text-4xl font-extrabold tracking-[-0.035em]">Selamat datang kembali</h1>
-        <p className="mt-2 text-muted">Pilih cara masuk sesuai peran Anda.</p>
 
         <div role="tablist" aria-label="Cara masuk" className="mt-8 grid grid-cols-2 rounded-full bg-cloud p-1 ring-1 ring-line">
           {(

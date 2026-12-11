@@ -40,7 +40,6 @@ export function AboutSection() {
           <SectionTitle
             eyebrow="Kenapa Sandira"
             title={<>Suara warga sering hilang di antara Musrenbang dan APBDes.</>}
-            desc="Usulan disepakati di musyawarah, lalu berubah diam-diam ketika anggaran disahkan. Sandira mengunci prioritas warga, membandingkannya baris demi baris dengan APBDes final, dan mewajibkan alasan resmi untuk setiap perubahan, seperti git diff untuk anggaran desa."
           />
           <dl className="mt-12 grid grid-cols-2 gap-px overflow-hidden rounded-[var(--radius-card)] border border-line bg-line md:grid-cols-4">
             {stats.map((s) => (
@@ -121,7 +120,6 @@ export function FlowSection() {
         <SectionTitle
           eyebrow="Alur kerja"
           title={<>Satu siklus, lima status, <span className="text-sky">tanpa jalan pintas.</span></>}
-          desc="Status hanya bisa maju berurutan. Setelah dikunci, data V1 dan jejak audit tidak bisa diubah tanpa ketahuan."
           className="max-w-3xl"
         />
         <ButtonLink href="/sandbox" variant="dark" size="lg" className="self-start md:self-auto">
@@ -165,7 +163,6 @@ export function QvSection() {
           <SectionTitle
             eyebrow="Quadratic Voting"
             title={<>Suara kedua lebih mahal dari yang pertama.</>}
-            desc="Setiap KK punya 100 kredit. Memberi n suara ke satu usulan memakan n² kredit, jadi dukungan kuat tetap mungkin, tapi suara harus dibagi dengan bijak."
           />
           <ul className="mt-8 flex flex-col gap-3 text-sm">
             {[
@@ -194,7 +191,7 @@ export function QvSection() {
 /* ---------------------------------------------------------- pratinjau diff */
 
 export function DiffPreviewSection() {
-  const { proposals, items, rows, summary, def } = caseSnapshot("sukamaju-2026");
+  const { proposals, items, rows, summary } = caseSnapshot("sukamaju-2026");
   const byV1 = new Map(proposals.map((p) => [p.id, p]));
   const byV2 = new Map(items.map((i) => [i.id, i]));
   const visible = rows.filter((r) => r.diffStatus !== "OUT_OF_SCOPE").slice(0, 9);
@@ -207,10 +204,6 @@ export function DiffPreviewSection() {
           <h2 className="text-[clamp(2rem,4.2vw,3.75rem)] leading-[1.02] font-bold tracking-[-0.035em] text-balance">
             Seperti git diff, tapi untuk APBDes.
           </h2>
-          <p className="max-w-md leading-relaxed text-white/70">
-            {def.region.name} {def.year}: sistem mencocokkan usulan walau nama proyeknya ditulis berbeda, lalu menandai mana yang direalisasi, dipangkas,
-            dicoret, atau disisipkan.
-          </p>
           <div className="mt-2 grid grid-cols-2 gap-3">
             <div className="rounded-2xl bg-white/5 p-5 ring-1 ring-white/10">
               <p className="text-xs font-semibold tracking-wider text-white/60 uppercase">Skor Kepatuhan</p>
@@ -296,7 +289,6 @@ export function CaseStudiesSection() {
         <SectionTitle
           eyebrow="Sandbox 1-klik"
           title="Tiga desa, tiga cerita anggaran."
-          desc="Juri bisa mencoba semua fitur dalam hitungan detik tanpa registrasi. Pilih studi kasus, pilih peran, dan seluruh siklus langsung siap."
           className="max-w-3xl"
         />
       </div>
@@ -377,7 +369,6 @@ export function RolesSection() {
         <SectionTitle
           eyebrow="Empat peran"
           title="Setiap orang hanya memegang kunci miliknya."
-          desc="Hak akses diperiksa di server untuk setiap aksi. Perangkat desa sengaja tidak bisa mengonfirmasi pencocokan karena merekalah pihak yang diaudit."
           className="max-w-3xl"
         />
         <div className="mt-12 grid gap-px overflow-hidden rounded-[28px] border border-line bg-line sm:grid-cols-2 lg:grid-cols-4">

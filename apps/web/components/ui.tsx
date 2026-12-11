@@ -92,12 +92,11 @@ export function Card({ className = "", ...props }: ComponentProps<"div">) {
   );
 }
 
-export function SectionTitle({ eyebrow, title, desc, className }: { eyebrow?: string; title: ReactNode; desc?: ReactNode; className?: string }) {
+export function SectionTitle({ eyebrow, title, className }: { eyebrow?: string; title: ReactNode; className?: string }) {
   return (
     <div className={cx("flex flex-col gap-4", className)}>
       {eyebrow ? <Eyebrow>{eyebrow}</Eyebrow> : null}
       <h2 className="text-[clamp(2rem,4.2vw,3.75rem)] leading-[1.02] font-bold tracking-[-0.035em] text-balance">{title}</h2>
-      {desc ? <p className="max-w-2xl text-[15px] leading-relaxed text-muted md:text-base">{desc}</p> : null}
     </div>
   );
 }

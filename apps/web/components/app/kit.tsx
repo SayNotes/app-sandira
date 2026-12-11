@@ -105,14 +105,13 @@ export function HashBadge({ hash, label, full = false, className, tone = "light"
 
 /* -------------------------------------------------------- header halaman */
 
-export function PageHeader({ kicker, title, desc, actions, children }: { kicker?: ReactNode; title: ReactNode; desc?: ReactNode; actions?: ReactNode; children?: ReactNode }) {
+export function PageHeader({ kicker, title, actions, children }: { kicker?: ReactNode; title: ReactNode; actions?: ReactNode; children?: ReactNode }) {
   return (
     <header className="gutter border-b border-line bg-white pt-8 pb-7 md:pt-10">
       <div className="flex flex-col justify-between gap-6 lg:flex-row lg:items-end">
         <div className="max-w-3xl">
           {kicker ? <div className="mb-3 flex flex-wrap items-center gap-2 text-xs font-semibold tracking-[0.14em] text-muted uppercase">{kicker}</div> : null}
           <h1 className="text-[clamp(1.75rem,3.2vw,2.75rem)] leading-[1.05] font-bold tracking-[-0.03em] text-balance">{title}</h1>
-          {desc ? <p className="mt-3 text-[15px] leading-relaxed text-muted">{desc}</p> : null}
         </div>
         {actions ? <div className="flex flex-wrap items-center gap-2.5">{actions}</div> : null}
       </div>

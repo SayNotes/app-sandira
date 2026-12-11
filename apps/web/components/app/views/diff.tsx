@@ -77,7 +77,7 @@ export function DiffView() {
   if (!summary || !cycle.v2) {
     return (
       <>
-        <PageHeader kicker="Perbandingan" title="Perbandingan V1 vs V2" desc="Halaman ini terisi setelah APBDes final diunggah." />
+        <PageHeader kicker="Perbandingan" title="Perbandingan V1 vs V2" />
         <div className="gutter py-8">
           <EmptyState
             icon={GitCompareArrows}
@@ -131,7 +131,6 @@ export function DiffView() {
       <PageHeader
         kicker={<><span>Perbandingan</span><span className="rounded bg-cloud px-1.5 font-mono text-[10px] text-muted">F-11 – F-16 · F-19 · F-20</span></>}
         title="Usulan warga vs APBDes final"
-        desc="Setiap baris Commit V1 dicocokkan dengan pos anggaran V2, walau nama proyeknya ditulis berbeda. Klik baris untuk melihat detail, alasan resmi, dan klarifikasi."
         actions={
           <>
             <HashBadge hash={cycle.v1?.hash} label="V1" />
