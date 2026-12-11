@@ -6,9 +6,9 @@ Dokumen ini menjadi acuan wajib bagi setiap agen pengodean AI maupun anggota tim
 
 ## 1. Batasan Utama & Aturan Lomba (Wajib Dipatuhi)
 
-1. **Tanpa Template / UI Kit Bertema:**
-   - **Dilarang** memasang atau memakai `shadcn/ui`, Material UI, Chakra UI, Ant Design, DaisyUI, atau template jadi.
-   - Seluruh komponen antarmuka di `apps/web/components/ui/**` wajib dibangun sendiri di atas **Radix UI Primitives tanpa gaya** (`@radix-ui/react-*`) + **Tailwind CSS v4** + CSS variables sesuai *Civic Code-Review Dashboard*.
+1. **Tanpa Website Builder atau Template Halaman Jadi (Library UI Diperbolehkan):**
+   - Sesuai ketentuan lomba, aplikasi tidak boleh dibuat dengan *website builder* (WordPress, Wix, Webflow, dll.) atau template halaman jadi utuh.
+   - Penggunaan **library komponen maupun UI seperti `shadcn/ui`, Radix UI, Tailwind CSS, Lucide, Recharts, atau library pihak ketiga lainnya diperbolehkan sepenuhnya**, selama gaya dan token visualnya selaras dengan sistem desain Sandira (*Civic Code-Review Dashboard*).
 2. **Tanpa AI Eksternal di Jalur Data:**
    - Dilarang memanggil OpenAI, Gemini, Anthropic, atau API eksternal apa pun untuk pencocokan teks, penilaian diff, ringkasan alasan, maupun pemrosesan suara.
    - Semua logika berjalan deterministik di `@sandira/engine` dan dapat dijelaskan baris demi baris saat verifikasi kode.

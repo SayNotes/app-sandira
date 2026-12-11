@@ -25,14 +25,14 @@ Dokumen ini membagi seluruh kebutuhan fungsional (SKPL-F-01 s/d SKPL-F-20 & FR-0
 - `@sandira/seed-data`:
   - Tiga studi kasus lengkap (`sukamaju-2026`, `tembalang-2026`, `wanasari-2026`), akun demo (`ADMIN`, `PERANGKAT`, `AUDITOR`), token warga demo, pembangkit sampel CSV/XLSX, dan mesin kloning sesi sandbox 1-klik (`instantiateCaseStudy`).
 
-## Fase 3 — Layanan Backend, Autentikasi RBAC, Sandbox 1-Klik & Route Handlers API (`apps/web/lib` + `apps/web/app/api`) ⏳
+## Fase 3 — Layanan Backend, Autentikasi RBAC, Sandbox 1-Klik & Route Handlers API (`apps/web/lib` + `apps/web/app/api`) ✅
 - Inisialisasi aplikasi Next.js App Router (`apps/web`) dengan Tailwind CSS v4, font `Plus Jakarta Sans` + `JetBrains Mono`, dan Security Headers (`next.config.ts`).
 - Sesi JWT `jose` di cookie `httpOnly` (`SameSite=Lax`), pemeriksa peran `requireRole()`, proteksi CSRF `Origin`, dan pembatasan percobaan login (`login_attempts`).
 - Service layer transaksional dengan pencatatan `audit_log` berantai hash atomik.
 - Seluruh endpoint `/api/**` sesuai Bagian 10 (autentikasi staf & token warga, sandbox 1-klik & role switcher, cron cleanup > 24 jam, wilayah & siklus, usulan & impor CSV, voting QV & leaderboard, kunci Commit V1 & ekspor JSON/CSV/receipt-check, pratinjau & konfirmasi unggah V2, diff + ekspor CSV + konfirmasi/tolak/manual-match Auditor + alasan resmi berversi + klarifikasi, jejak audit & verifikasi rantai, penerbitan laporan & halaman verifikasi).
 
 ## Fase 4 — Antarmuka Civic Code-Review Dashboard Bagian 1 (`apps/web`: Beranda, Sandbox, Siklus, Usulan, Ruang QV & Commit V1) ⏳
-- Design system orisinal tanpa template/UI kit di atas Radix UI Primitives (`--bg #F7F8FA`, `--surface #FFFFFF`, `--brand #1D4ED8`, semantic diff tokens, `tabular-nums`).
+- Sistem desain *Civic Code-Review Dashboard* dengan Tailwind CSS v4 & komponen UI (mendukung Radix UI / `shadcn/ui` dan library pendukung lainnya; `--bg #F7F8FA`, `--surface #FFFFFF`, `--brand #1D4ED8`, semantic diff tokens, `tabular-nums`).
 - Komponen tata letak: `TopBar`, `RoleSwitcher` (3 peran sandbox + banner panduan peran), `HashBadge`, `Footer` SDG 16.
 - Halaman `/` (Beranda + 3 kartu studi kasus 1-klik + alur 4 tahap), `/masuk` (tab Token Warga & Email Staf), `/c/[id]` (ringkasan & stepper 5 tahap), `/c/[id]/usulan` (pencarian, filter, tambah/ubah/hapus saat DRAFT, impor CSV), `/c/[id]/voting` (`StickyCreditMeter`, `VoteStepper` dengan biaya marginal & simpan otomatis debounce 800 ms, `Leaderboard` polling 5 dtk, bukti suara), serta `/c/[id]/v1` (snapshot terkunci, unduh JSON/CSV kanonis, cek `ballot_receipt`).
 
