@@ -112,9 +112,14 @@ const FLOW = [
   },
 ];
 
+/**
+ * Daftar tahap bertumpuk: setiap tahap menempel di bawah judul tahap sebelumnya,
+ * lalu tahap berikutnya naik menutup isinya hingga tersisa tumpukan judul 01–05.
+ * Murni CSS `sticky`; nonaktif pada layar pendek dan `prefers-reduced-motion`.
+ */
 export function FlowSection() {
   return (
-    <section id="alur" className="scroll-mt-6 border-y border-line bg-white py-16 md:py-20 flex min-h-svh flex-col justify-center">
+    <section id="alur" className="scroll-mt-6 border-y border-line bg-white py-16 md:py-20">
       <div className="gutter flex flex-col justify-between gap-8 md:flex-row md:items-end">
         <SectionTitle
           eyebrow="Alur kerja"
@@ -125,24 +130,30 @@ export function FlowSection() {
           Jalankan siklusnya <ArrowRight className="size-4" />
         </ButtonLink>
       </div>
-      <ol className="gutter mt-10 grid snap-x snap-mandatory auto-cols-[78%] grid-flow-col gap-4 overflow-x-auto pb-4 sm:auto-cols-[46%] lg:grid-flow-row lg:grid-cols-5 lg:overflow-visible lg:pb-0">
+      <ol className="gutter mt-12 [--bar:3.5rem] md:mt-16 md:[--bar:4.5rem]">
         {FLOW.map((step, i) => {
           const Icon = step.icon;
           return (
-            <li key={step.code} className="group flex snap-start flex-col">
-              <div className="flex items-center gap-3 pb-4">
-                <span className="num flex size-9 items-center justify-center rounded-lg bg-sky-50 text-sm font-bold text-sky-700">0{i + 1}</span>
-                <span className="font-mono text-[11px] tracking-[0.18em] text-muted">{step.code}</span>
-                {i < FLOW.length - 1 ? <span className="hidden h-px flex-1 bg-line-strong lg:block" /> : null}
+            <li
+              key={step.code}
+              style={{ top: `calc(var(--bar) * ${i})` }}
+              className="flex min-h-[calc(100svh-var(--bar)*4)] flex-col border-t border-line-strong bg-white motion-safe:[@media(min-height:600px)]:sticky"
+            >
+              <div className="flex h-[var(--bar)] shrink-0 items-center gap-4 md:grid md:grid-cols-12 md:gap-6">
+                <span className="num text-lg font-bold text-sky-700 md:col-span-2 md:text-3xl">0{i + 1}</span>
+                <h3 className="text-lg leading-none font-bold tracking-tight whitespace-nowrap md:col-span-7 md:text-3xl">{step.title}</h3>
+                <span className="hidden text-right font-mono text-xs tracking-[0.18em] text-muted md:col-span-3 md:block">{step.code}</span>
               </div>
-              <h3 className="text-lg leading-snug font-bold tracking-tight">{step.title}</h3>
-              <p className="mt-2 text-sm leading-relaxed text-muted">{step.desc}</p>
-              <div className="relative mt-5 aspect-[4/5] overflow-hidden rounded-2xl lg:aspect-auto lg:h-[clamp(220px,34svh,380px)]">
-                <Image src={step.photo} alt="" fill sizes="(min-width: 1024px) 20vw, 78vw" className="object-cover transition duration-700 group-hover:scale-105" />
-                <div className="absolute inset-0 bg-gradient-to-t from-ink/60 to-transparent" />
-                <span className="absolute bottom-3 left-3 inline-flex items-center gap-1.5 rounded-full bg-white/90 px-2.5 py-1 text-xs font-semibold text-ink backdrop-blur">
-                  <Icon className="size-3.5 text-sky-700" /> {step.actor}
-                </span>
+              <div className="flex flex-1 flex-col gap-6 pt-2 pb-6 md:grid md:grid-cols-12 md:pt-4 md:pb-8">
+                <div className="flex flex-col items-start gap-4 md:col-span-4 md:col-start-3 md:justify-between">
+                  <p className="text-base leading-relaxed text-muted lg:text-lg">{step.desc}</p>
+                  <span className="inline-flex items-center gap-2 rounded-full border border-line bg-cloud px-3.5 py-1.5 text-sm font-semibold text-ink">
+                    <Icon className="size-4 text-sky-700" /> {step.actor}
+                  </span>
+                </div>
+                <div className="relative min-h-40 flex-1 overflow-hidden rounded-2xl md:col-span-6">
+                  <Image src={step.photo} alt="" fill sizes="(min-width: 768px) 50vw, 92vw" className="object-cover" />
+                </div>
               </div>
             </li>
           );
