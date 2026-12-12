@@ -63,14 +63,11 @@ export function SiteFooter() {
         </div>
       </div>
 
-      <div className="relative">
-        <p aria-hidden className="display-xxl gutter relative -mb-[2.4vw] text-center text-[19.4vw] text-white select-none">
-          SANDIRA
-        </p>
-      </div>
-      <div className="gutter relative flex flex-col justify-between gap-2 border-t border-white/20 py-5 text-xs text-white/75 sm:flex-row">
-        <span>© 2026 Tim Sandira. Data studi kasus bersifat simulasi.</span>
-        <span>Dibangun tanpa template · Next.js · PostgreSQL</span>
+      <p aria-hidden className="display-xxl gutter text-center text-[19.4vw] text-white select-none">
+        SANDIRA
+      </p>
+      <div className="gutter pt-8 pb-6">
+        <p className="border-t border-white/20 pt-5 text-xs text-white/75">© 2026 Tim Sandira. Data studi kasus bersifat simulasi.</p>
       </div>
     </footer>
   );
