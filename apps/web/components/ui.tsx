@@ -132,7 +132,7 @@ const CYCLE_STYLE: Record<CycleStatus, string> = {
 
 export function CycleBadge({ status, className }: { status: CycleStatus; className?: string }) {
   return (
-    <span className={cx("inline-flex items-center gap-1.5 rounded-full px-2.5 py-1 text-xs font-semibold ring-1 ring-inset", CYCLE_STYLE[status], className)}>
+    <span className={cx("inline-flex items-center gap-1.5 rounded-full px-3 py-1 text-xs font-semibold ring-1 ring-inset", CYCLE_STYLE[status], className)}>
       {status === "VOTING" ? (
         <span className="relative flex size-2">
           <span className="absolute inline-flex size-full animate-ping rounded-full bg-sky opacity-60" />
@@ -141,7 +141,6 @@ export function CycleBadge({ status, className }: { status: CycleStatus; classNa
       ) : (
         <CircleDashed className="size-3.5" aria-hidden />
       )}
-      <span className="font-mono text-[10px] tracking-wider opacity-70">{status}</span>
       {CYCLE_STATUS_LABELS[status]}
     </span>
   );

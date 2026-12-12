@@ -8,12 +8,12 @@ import { LogoMark } from "./brand";
 import { cx } from "./ui";
 
 const LINKS = [
-  { href: "/", label: "Beranda", note: "Tentang Sandira" },
-  { href: "/sandbox", label: "Sandbox 1-Klik", note: "Coba semua peran tanpa login" },
-  { href: "/c/sukamaju-2026", label: "Studi Kasus Sukamaju", note: "Siklus APBDes 2026" },
-  { href: "/masuk", label: "Masuk", note: "Token warga atau email staf" },
-  { href: "/verifikasi/laporan", label: "Verifikasi Laporan", note: "Cek keaslian Berita Acara" },
-  { href: "/admin", label: "Panel Admin", note: "Siklus & token pemilih" },
+  { href: "/", label: "Beranda", note: "Mengenal Sandira" },
+  { href: "/sandbox", label: "Coba Simulasi", note: "Latihan langsung tanpa perlu akun" },
+  { href: "/c/sukamaju-2026", label: "Contoh Desa Sukamaju", note: "Lihat anggaran tahun 2026" },
+  { href: "/masuk", label: "Masuk", note: "Pakai kode warga atau akun petugas" },
+  { href: "/verifikasi/laporan", label: "Cek Keaslian Laporan", note: "Pastikan dokumen Berita Acara asli" },
+  { href: "/admin", label: "Halaman Pengurus Desa", note: "Kelola musyawarah & cetak kartu kode" },
 ];
 
 /*
@@ -106,8 +106,7 @@ export function MenuButton({ tone = "light" }: { tone?: "light" | "dark" }) {
                 </ul>
               </nav>
               <p className="gutter pb-8 text-sm text-white/70">
-                Sandira · Sanding &amp; Suara — Techcomfest 2027, Smart Governance &amp; Public
-                Service
+                Sandira · Sanding &amp; Suara — Mengawal Usulan Warga Desa Secara Terbuka
               </p>
             </div>,
             document.body,

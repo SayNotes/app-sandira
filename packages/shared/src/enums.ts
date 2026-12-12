@@ -73,46 +73,46 @@ export const AUDIT_ACTIONS = [
 ] as const;
 export type AuditAction = (typeof AUDIT_ACTIONS)[number];
 
-/** Label Bahasa Indonesia untuk tampilan UI & PDF */
+/** Label Bahasa Indonesia sehari-hari yang mudah dipahami warga & orang tua */
 export const CATEGORY_LABELS: Record<Category, string> = {
-  INFRASTRUKTUR: "Infrastruktur",
-  KESEHATAN: "Kesehatan",
-  PENDIDIKAN: "Pendidikan",
-  EKONOMI: "Ekonomi & UMKM",
-  SOSIAL_BUDAYA: "Sosial & Budaya",
+  INFRASTRUKTUR: "Jalan, Air & Bangunan",
+  KESEHATAN: "Kesehatan & Posyandu",
+  PENDIDIKAN: "Pendidikan & PAUD",
+  EKONOMI: "Ekonomi & Usaha Warga",
+  SOSIAL_BUDAYA: "Sosial & Kegiatan Warga",
   LINGKUNGAN_BENCANA: "Lingkungan & Bencana",
-  PEMERINTAHAN: "Pemerintahan",
+  PEMERINTAHAN: "Pelayanan Kantor Desa",
 };
 
 export const DIFF_STATUS_LABELS: Record<DiffStatus, string> = {
-  MATCHED: "Terealisasi",
-  MODIFIED: "Berubah Pagu",
+  MATCHED: "Disetujui",
+  MODIFIED: "Berubah Biaya",
   DROPPED: "Dicoret",
-  INJECTED: "Sisipan",
-  OUT_OF_SCOPE: "Di Luar Cakupan",
+  INJECTED: "Kegiatan Baru",
+  OUT_OF_SCOPE: "Rutin Desa",
 };
 
 export const REASON_TAG_LABELS: Record<ReasonTag, string> = {
-  KETERBATASAN_PAGU: "Keterbatasan Pagu Anggaran",
-  KEWENANGAN_KABUPATEN: "Kewenangan Kabupaten/Provinsi",
-  TANGGAP_DARURAT: "Tanggap Darurat / Mendesak",
-  DUPLIKASI_PROGRAM: "Duplikasi dengan Program Lain",
-  PRIORITAS_NASIONAL: "Penyesuaian Prioritas Nasional",
-  LAINNYA: "Alasan Teknis Lainnya",
+  KETERBATASAN_PAGU: "Dana Desa Terbatas",
+  KEWENANGAN_KABUPATEN: "Wewenang Kabupaten / Provinsi",
+  TANGGAP_DARURAT: "Kebutuhan Darurat / Mendesak",
+  DUPLIKASI_PROGRAM: "Sudah Ada di Program Lain",
+  PRIORITAS_NASIONAL: "Aturan Prioritas Pemerintah Pusat",
+  LAINNYA: "Alasan Lainnya",
 };
 
 export const CYCLE_STATUS_LABELS: Record<CycleStatus, string> = {
-  DRAFT: "Draf Usulan",
-  VOTING: "Pemungutan Suara QV",
-  LOCKED: "Commit V1 Terkunci",
-  DIFFED: "Telaah Diff V1 vs V2",
-  PUBLISHED: "Berita Acara Terbit",
+  DRAFT: "Catat Usulan",
+  VOTING: "Warga Memilih",
+  LOCKED: "Suara Dikunci",
+  DIFFED: "Cek Anggaran",
+  PUBLISHED: "Laporan Resmi",
 };
 
 export const ROLE_LABELS: Record<AppRole, string> = {
-  PUBLIK: "Publik",
-  WARGA: "Warga (Pemilih KK)",
-  AUDITOR: "Publik-Auditor (BPD)",
+  PUBLIK: "Warga Umum",
+  WARGA: "Warga Pemilih (KK)",
+  AUDITOR: "Pengawas Desa (BPD)",
   PERANGKAT: "Perangkat Desa",
-  ADMIN: "Admin Desa",
+  ADMIN: "Pengurus Desa (Admin)",
 };

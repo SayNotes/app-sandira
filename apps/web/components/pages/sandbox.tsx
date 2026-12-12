@@ -20,9 +20,9 @@ export type CaseSlug = (typeof CASE_STUDIES)[number]["slug"];
 type StartStage = "VOTING" | "LOCKED" | "DIFFED";
 
 const STAGES: Array<{ key: StartStage; title: string; desc: string; role: SandboxRole }> = [
-  { key: "VOTING", title: "Voting berjalan", desc: "Bagikan 100 kredit dan rasakan biaya kuadratik. Lalu kunci Commit V1.", role: "WARGA" },
-  { key: "LOCKED", title: "Commit V1 terkunci", desc: "Hasil voting sudah di-hash. Unggah APBDes final (CSV/Excel) sebagai Perangkat Desa.", role: "PERANGKAT" },
-  { key: "DIFFED", title: "V1 vs V2 dibandingkan", desc: "APBDes final sudah diunggah. Telaah perubahan, isi alasan, terbitkan Berita Acara.", role: "AUDITOR" },
+  { key: "VOTING", title: "Saat warga sedang memilih usulan", desc: "Coba bagikan 100 poin suara ke usulan penting, lalu kunci hasil suara warga.", role: "WARGA" },
+  { key: "LOCKED", title: "Saat hasil suara warga sudah dikunci", desc: "Lanjutkan dengan mengunggah dokumen anggaran akhir desa (Excel/CSV) sebagai Perangkat Desa.", role: "PERANGKAT" },
+  { key: "DIFFED", title: "Saat usulan dibandingkan dengan anggaran", desc: "Lihat langsung usulan mana yang berubah atau dicoret, isi alasan perubahan, lalu cetak Berita Acara.", role: "AUDITOR" },
 ];
 
 
@@ -45,19 +45,19 @@ export function SandboxView({ initialCase }: { initialCase: CaseSlug | null }) {
    */
   const start = async () => {
     const cycleId = await run("start", async () => {
-      setProgress("Menyalin studi kasus…");
+      setProgress("Menyiapkan contoh desa…");
       const launched = await launchSandbox(slug);
       const cid = launched.cycleId;
       if (stage !== "VOTING") {
-        setProgress("Mengunci Commit V1…");
+        setProgress("Mengunci hasil suara warga…");
         await apiSend("POST", `/api/cycles/${cid}/lock-v1`);
       }
       if (stage === "DIFFED") {
-        setProgress("Mengunggah APBDes final & menghitung diff…");
+        setProgress("Membandingkan usulan warga dengan anggaran akhir…");
         await apiSend("POST", `/api/cycles/${cid}/upload-v2`, { sample: true });
       }
       if (role !== "WARGA") {
-        setProgress("Menyiapkan peran…");
+        setProgress("Menyesuaikan peran Anda…");
         await apiSend("POST", "/api/sandbox/role", { role, cycleId: cid });
       }
       await qc.invalidateQueries();
@@ -75,19 +75,22 @@ export function SandboxView({ initialCase }: { initialCase: CaseSlug | null }) {
         <div className="gutter grid gap-10 py-14 md:py-20 lg:grid-cols-12 lg:items-end">
           <div className="lg:col-span-7">
             <p className="flex items-center gap-2 text-xs font-semibold tracking-[0.16em] text-sky-300 uppercase">
-              <MousePointerClick className="size-4" /> Sandbox 1-klik · F-02
+              <MousePointerClick className="size-4" /> Mode Latihan &amp; Simulasi
             </p>
             <h1 className="mt-4 text-[clamp(2.5rem,6vw,5.5rem)] leading-[0.95] font-extrabold tracking-[-0.045em]">
-              Coba semua peran,
+              Coba langsung,
               <br />
-              tanpa akun.
+              tanpa daftar akun.
             </h1>
+            <p className="mt-4 max-w-xl text-base text-white/80">
+              Data di halaman ini hanya contoh latihan sehingga Anda bebas menekan tombol apa saja tanpa takut mengubah data desa asli.
+            </p>
           </div>
         </div>
       </section>
 
       <section className="gutter mt-10">
-        <StepTitle n={1} title="Pilih studi kasus" />
+        <StepTitle n={1} title="Pilih contoh desa" />
         <div className="mt-5 grid gap-4 lg:grid-cols-3">
           {CASE_STUDIES.map((c) => {
             const active = c.slug === slug;
@@ -122,7 +125,7 @@ export function SandboxView({ initialCase }: { initialCase: CaseSlug | null }) {
                   <p className="line-clamp-3 text-sm leading-relaxed text-ink-soft">{c.summary}</p>
                   <dl className="mt-auto grid grid-cols-3 gap-2 border-t border-line pt-3 text-xs">
                     <div>
-                      <dt className="text-muted">Pagu</dt>
+                      <dt className="text-muted">Dana desa</dt>
                       <dd className="num font-bold">{formatRupiahShort(c.region.ceilingBudget)}</dd>
                     </div>
                     <div>
@@ -130,11 +133,11 @@ export function SandboxView({ initialCase }: { initialCase: CaseSlug | null }) {
                       <dd className="num font-bold">{c.proposalsV1.length}</dd>
                     </div>
                     <div>
-                      <dt className="text-muted">Surat suara</dt>
+                      <dt className="text-muted">Keluarga memilih</dt>
                       <dd className="num font-bold">{formatNumber(c.simulatedBallotCount)}</dd>
                     </div>
                   </dl>
-                  {saved ? <p className="text-xs font-semibold text-sky-700">Sandbox aktif untuk studi kasus ini</p> : null}
+                  {saved ? <p className="text-xs font-semibold text-sky-700">Simulasi desa ini sedang aktif</p> : null}
                 </div>
               </button>
             );
@@ -144,7 +147,7 @@ export function SandboxView({ initialCase }: { initialCase: CaseSlug | null }) {
 
       <section className="gutter mt-12 grid gap-10 xl:grid-cols-2">
         <div>
-          <StepTitle n={2} title="Mulai dari tahap" />
+          <StepTitle n={2} title="Pilih tahap yang ingin dilihat" />
           <div className="mt-5 grid gap-3">
             {STAGES.map((s) => (
               <button
@@ -165,7 +168,7 @@ export function SandboxView({ initialCase }: { initialCase: CaseSlug | null }) {
                 </span>
                 <span>
                   <span className="flex items-center gap-2 font-bold">
-                    {s.title} <span className="rounded bg-cloud px-1.5 py-0.5 font-mono text-[10px] text-muted">{s.key}</span>
+                    {s.title}
                   </span>
                   <span className="mt-0.5 block text-sm text-muted">{s.desc}</span>
                 </span>
@@ -174,7 +177,7 @@ export function SandboxView({ initialCase }: { initialCase: CaseSlug | null }) {
           </div>
         </div>
         <div>
-          <StepTitle n={3} title="Masuk sebagai" />
+          <StepTitle n={3} title="Coba berperan sebagai" />
           <div className="mt-5 grid gap-3 sm:grid-cols-2">
             {SANDBOX_ROLES.map((r) => (
               <button
@@ -215,7 +218,7 @@ export function SandboxView({ initialCase }: { initialCase: CaseSlug | null }) {
             ) : null}
             <Button variant="primary" size="lg" onClick={() => void start()} disabled={!!busy || !sandboxEnabled}>
               {busy ? <Loader2 className="size-4 animate-spin" /> : null}
-              {existing ? "Mulai ulang sandbox" : "Mulai sandbox"} <ArrowRight className="size-4" />
+              {existing ? "Ulangi simulasi baru" : "Mulai simulasi"} <ArrowRight className="size-4" />
             </Button>
           </div>
         </div>

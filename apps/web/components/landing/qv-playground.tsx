@@ -7,8 +7,8 @@ import { cx } from "@/components/ui";
 const SAMPLE = [
   { id: "a", title: "Perbaikan Drainase RW 03", color: "bg-sky", ring: "ring-sky", text: "text-sky-700" },
   { id: "b", title: "Renovasi Posyandu Melati", color: "bg-scarlet", ring: "ring-scarlet", text: "text-scarlet-700" },
-  { id: "c", title: "Pavingisasi Jalan Tani", color: "bg-ink", ring: "ring-ink", text: "text-ink" },
-  { id: "d", title: "PJU Tenaga Surya RW 05", color: "bg-sky-300", ring: "ring-sky-300", text: "text-sky-800" },
+  { id: "c", title: "Paving Jalan Tani Dusun II", color: "bg-ink", ring: "ring-ink", text: "text-ink" },
+  { id: "d", title: "Lampu Jalan Surya RW 05", color: "bg-sky-300", ring: "ring-sky-300", text: "text-sky-800" },
 ];
 
 const QUOTA = 100;
@@ -49,7 +49,7 @@ export function QvPlayground() {
               <div className="min-w-0 flex-1">
                 <p className="truncate text-[15px] font-semibold">{item.title}</p>
                 <p className="num text-xs text-muted">
-                  {v} suara = <b className="text-ink">{v * v} kredit</b> · suara berikutnya +{nextCost}
+                  {v} suara memakai <b className="text-ink">{v * v} poin</b> · tambah 1 suara perlu {nextCost} poin
                 </p>
               </div>
               <div className="flex items-center gap-1.5">
@@ -81,24 +81,24 @@ export function QvPlayground() {
           onClick={() => setVotes({ a: 0, b: 0, c: 0, d: 0 })}
           className="mt-1 inline-flex items-center gap-2 self-start text-sm font-semibold text-muted hover:text-ink"
         >
-          <RotateCcw className="size-4" /> Kosongkan alokasi
+          <RotateCcw className="size-4" /> Ulangi pilihan dari nol
         </button>
       </div>
 
       <div className="rounded-[28px] bg-ink p-6 text-white md:p-8">
         <div className="flex items-end justify-between">
           <div>
-            <p className="text-xs font-semibold tracking-[0.16em] text-white/60 uppercase">Kredit terpakai</p>
+            <p className="text-xs font-semibold tracking-[0.16em] text-white/60 uppercase">Poin suara terpakai</p>
             <p className="num text-5xl font-bold tracking-tight">
               {used}
               <span className="text-2xl text-white/50">/{QUOTA}</span>
             </p>
           </div>
           <p className={cx("num rounded-full px-3 py-1 text-sm font-semibold", remaining === 0 ? "bg-scarlet" : "bg-white/10")}>
-            Sisa {remaining}
+            Sisa {remaining} poin
           </p>
         </div>
-        <div className="mt-6 grid grid-cols-10 gap-1.5" role="img" aria-label={`${used} dari ${QUOTA} kredit terpakai`}>
+        <div className="mt-6 grid grid-cols-10 gap-1.5" role="img" aria-label={`${used} dari ${QUOTA} poin suara terpakai`}>
           {cells.map((c, i) => (
             <span
               key={i}
@@ -113,8 +113,8 @@ export function QvPlayground() {
         <div className="mt-6 grid grid-cols-5 gap-2 text-center">
           {[1, 2, 3, 4, 5].map((n) => (
             <div key={n} className="rounded-xl bg-white/5 py-2">
-              <p className="num text-lg font-bold">{n * n}</p>
-              <p className="text-[11px] text-white/60">{n} suara</p>
+              <p className="num text-lg font-bold">{n * n} poin</p>
+              <p className="text-[11px] text-white/60">untuk {n} suara</p>
             </div>
           ))}
         </div>

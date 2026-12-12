@@ -7,15 +7,15 @@ import { LogoMark } from "@/components/brand";
 import { buttonClass } from "@/components/ui";
 
 const NAV = [
-  { href: "#alur", label: "Alur" },
-  { href: "#fitur", label: "Fitur" },
-  { href: "#studi-kasus", label: "Studi Kasus" },
-  { href: "#verifikasi", label: "Verifikasi" },
+  { href: "#alur", label: "Cara Kerja" },
+  { href: "#fitur", label: "Cara Memilih" },
+  { href: "#studi-kasus", label: "Contoh Desa" },
+  { href: "#verifikasi", label: "Keamanan Data" },
 ];
 
 const RAIL = [
-  { href: "/sandbox", label: "Sandbox 1-klik", icon: PlayCircle },
-  { href: "/verifikasi/laporan", label: "Verifikasi laporan", icon: ScanLine },
+  { href: "/sandbox", label: "Coba simulasi", icon: PlayCircle },
+  { href: "/verifikasi/laporan", label: "Cek keaslian laporan", icon: ScanLine },
   { href: "/masuk", label: "Masuk", icon: LogIn },
 ];
 
@@ -100,11 +100,11 @@ export function Hero() {
       <div className="gutter absolute inset-x-0 bottom-0 z-20 flex items-end justify-between gap-8 pb-8 md:pb-10">
         <div className="max-w-xl animate-rise md:pl-12 xl:pl-14" style={{ animationDelay: "180ms" }}>
           <p className="text-[clamp(1.15rem,1.9vw,1.6rem)] leading-snug font-semibold text-balance">
-            Mengawal suara warga dari Musrenbang sampai APBDes disahkan.
+            Mengawal usulan warga dari musyawarah desa sampai anggaran resmi disahkan.
           </p>
           <div className="mt-6 flex flex-wrap items-center gap-3">
             <Link href="/sandbox" className={buttonClass("primary", "lg")}>
-              Coba Sandbox 1-Klik <ArrowUpRight className="size-4" />
+              Coba Simulasi Sekarang <ArrowUpRight className="size-4" />
             </Link>
             <a href="#alur" className={buttonClass("light", "lg")}>
               Lihat cara kerja
@@ -116,7 +116,7 @@ export function Hero() {
             <ArrowDown className="size-4" />
           </a>
           <div>
-            <p className="text-[11px] font-semibold tracking-[0.2em] text-white/75 uppercase">Siklus APBDes</p>
+            <p className="text-[11px] font-semibold tracking-[0.2em] text-white/75 uppercase">Anggaran Desa</p>
             <p className="num text-lg font-medium text-white/95">2026</p>
           </div>
         </div>

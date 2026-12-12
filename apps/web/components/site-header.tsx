@@ -11,10 +11,10 @@ import { LogoMark } from "@/components/brand";
 import { cx } from "./ui";
 
 const NAV = [
-  { href: "/sandbox", label: "Sandbox" },
-  { href: "/#studi-kasus", label: "Studi Kasus" },
-  { href: "/verifikasi/laporan", label: "Verifikasi" },
-  { href: "/admin", label: "Admin" },
+  { href: "/sandbox", label: "Coba Simulasi" },
+  { href: "/#studi-kasus", label: "Contoh Desa" },
+  { href: "/verifikasi/laporan", label: "Cek Keaslian" },
+  { href: "/admin", label: "Pengurus Desa" },
 ];
 
 /** Header terang untuk halaman di luar ruang siklus (sandbox, admin, verifikasi). */

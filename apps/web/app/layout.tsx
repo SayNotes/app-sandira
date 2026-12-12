@@ -23,7 +23,7 @@ export const metadata: Metadata = {
     template: "%s · Sandira",
   },
   description:
-    "Sandira mengawal usulan warga dari Musrenbang sampai APBDes: Quadratic Voting, Commit V1 ber-hash SHA-256, perbandingan otomatis V1 vs V2, dan Berita Acara ber-QR.",
+    "Sandira membantu warga mengawal usulan musyawarah desa sampai anggaran disahkan: mulai dari memilih usulan penting, membandingkan dengan anggaran akhir, hingga mengecek keaslian laporan resmi.",
   applicationName: "Sandira",
 };
 

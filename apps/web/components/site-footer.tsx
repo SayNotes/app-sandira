@@ -4,20 +4,20 @@ import { LogoMark } from "@/components/brand";
 
 const COLUMNS = [
   {
-    title: "Produk",
+    title: "Menu Utama",
     links: [
-      { href: "/sandbox", label: "Sandbox 1-klik" },
-      { href: "/c/sukamaju-2026/voting", label: "Ruang voting QV" },
-      { href: "/c/sukamaju-2026/diff", label: "Perbandingan V1 vs V2" },
-      { href: "/verifikasi/laporan", label: "Verifikasi laporan" },
+      { href: "/sandbox", label: "Coba simulasi" },
+      { href: "/c/sukamaju-2026/voting", label: "Pilih usulan warga" },
+      { href: "/c/sukamaju-2026/diff", label: "Bandingkan usulan & anggaran" },
+      { href: "/verifikasi/laporan", label: "Cek keaslian laporan" },
     ],
   },
   {
-    title: "Akses",
+    title: "Masuk & Catatan",
     links: [
-      { href: "/masuk", label: "Masuk warga & staf" },
-      { href: "/admin", label: "Panel admin" },
-      { href: "/c/sukamaju-2026/audit", label: "Jejak audit publik" },
+      { href: "/masuk", label: "Masuk warga & petugas" },
+      { href: "/admin", label: "Halaman pengurus desa" },
+      { href: "/c/sukamaju-2026/audit", label: "Riwayat semua perubahan" },
     ],
   },
 ];
@@ -31,8 +31,7 @@ export function SiteFooter() {
             <LogoMark tone="light" /> Sandira
           </Link>
           <p className="mt-4 max-w-sm text-sm leading-relaxed text-white/85">
-            Sanding &amp; Suara: platform akuntabilitas perencanaan anggaran desa. Karya untuk Web Application Competition Techcomfest 2027, sub-tema Smart
-            Governance &amp; Public Service.
+            Sanding &amp; Suara: layanan terbuka agar warga desa mudah melihat apakah usulan musyawarah benar-benar masuk ke anggaran desa.
           </p>
         </div>
         {COLUMNS.map((col) => (
@@ -69,8 +68,8 @@ export function SiteFooter() {
         </p>
       </div>
       <div className="gutter relative flex flex-col justify-between gap-2 border-t border-white/20 py-5 text-xs text-white/75 sm:flex-row">
-        <span>© 2026 Tim Sandira. Data studi kasus bersifat simulasi.</span>
-        <span>Dibangun tanpa template · Next.js · PostgreSQL</span>
+        <span>© 2026 Tim Sandira. Data contoh desa hanya untuk simulasi latihan.</span>
+        <span>Terbuka untuk seluruh warga desa &amp; kelurahan</span>
       </div>
     </footer>
   );

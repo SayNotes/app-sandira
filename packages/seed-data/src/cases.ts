@@ -78,10 +78,10 @@ export const DEMO_VOTER_TOKENS: Record<CaseStudyDefinition["slug"], readonly str
 export const CASE_STUDIES: readonly CaseStudyDefinition[] = [
   {
     slug: "sukamaju-2026",
-    badge: "Studi Kasus Utama",
-    headline: "APBDes Desa Sukamaju 2026",
+    badge: "Contoh Utama",
+    headline: "Anggaran Desa Sukamaju 2026",
     summary:
-      "Dua usulan prioritas warga dicoret, pagu jalan tani dipangkas 50%, muncul dua proyek sisipan Rp380 juta, dan satu pasangan air bersih perlu konfirmasi BPD.",
+      "Dua usulan penting warga dicoret, biaya jalan tani dipotong separuh, muncul dua kegiatan baru Rp380 juta, dan satu kegiatan air bersih perlu dicek BPD.",
     region: {
       name: "Desa Sukamaju",
       type: "DESA",
@@ -359,10 +359,10 @@ export const CASE_STUDIES: readonly CaseStudyDefinition[] = [
   },
   {
     slug: "tembalang-2026",
-    badge: "Anggaran Patuh (Kode Lapis 1)",
-    headline: "APBD Kelurahan Tembalang 2026",
+    badge: "Contoh Anggaran Tertib",
+    headline: "Anggaran Kelurahan Tembalang 2026",
     summary:
-      "Contoh tata kelola patuh: kode Musrenbang dicantumkan sampai draf akhir sehingga cocok otomatis Lapis 1 dengan Skor Kepatuhan >= 90% tanpa proyek sisipan.",
+      "Contoh kelurahan yang tertib: hampir semua usulan warga masuk ke anggaran akhir sesuai musyawarah, tanpa tambahan kegiatan mendadak.",
     region: {
       name: "Kelurahan Tembalang",
       type: "KELURAHAN",
@@ -599,10 +599,10 @@ export const CASE_STUDIES: readonly CaseStudyDefinition[] = [
   },
   {
     slug: "wanasari-2026",
-    badge: "Uji Ketahanan Semantik & Jebakan Lokasi",
-    headline: "APBDes Desa Wanasari 2026",
+    badge: "Contoh Nama Kegiatan Berbeda",
+    headline: "Anggaran Desa Wanasari 2026",
     summary:
-      "Menguji nomenklatur birokrasi yang sangat berbeda, jebakan proyek sama di RW berbeda (RW 02 vs RW 06), >= 3 pasangan Perlu Konfirmasi Auditor, dan 1 kandidat pasangan manual.",
+      "Nama kegiatan di anggaran ditulis berbeda oleh kantor desa dan ada kegiatan serupa di RW berbeda (RW 02 vs RW 06), sehingga perlu dicek bersama BPD.",
     region: {
       name: "Desa Wanasari",
       type: "DESA",

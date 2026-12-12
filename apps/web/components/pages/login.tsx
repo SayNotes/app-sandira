@@ -84,11 +84,11 @@ export function LoginView({ initialToken, initialCycle = null, next, needsAdmin 
             <LogoMark tone="light" /> Sandira
           </Link>
           <div>
-            <p className="max-w-xl text-[clamp(2.25rem,3.6vw,3.75rem)] leading-[1] font-extrabold tracking-[-0.04em]">Satu kepala keluarga, satu token, satu suara yang tercatat.</p>
+            <p className="max-w-xl text-[clamp(2.25rem,3.6vw,3.75rem)] leading-[1] font-extrabold tracking-[-0.04em]">Satu keluarga, satu kartu kode, satu hak suara yang aman.</p>
             <ul className="mt-8 grid max-w-2xl gap-4 text-sm text-white/80 sm:grid-cols-3">
-              <li className="border-t border-white/30 pt-3">Token KK dibagikan Admin desa dan hanya berlaku untuk satu siklus.</li>
-              <li className="border-t border-white/30 pt-3">Perangkat desa, auditor BPD, dan admin masuk memakai email staf.</li>
-              <li className="border-t border-white/30 pt-3">Publik tidak perlu masuk untuk melihat hasil dan memverifikasi laporan.</li>
+              <li className="border-t border-white/30 pt-3">Kartu kode suara dibagikan lewat ketua RT/RW untuk musyawarah tahun ini.</li>
+              <li className="border-t border-white/30 pt-3">Perangkat desa, pengawas BPD, dan pengurus desa masuk memakai email petugas.</li>
+              <li className="border-t border-white/30 pt-3">Warga umum bebas melihat hasil musyawarah tanpa perlu masuk akun.</li>
             </ul>
           </div>
         </div>
@@ -98,18 +98,18 @@ export function LoginView({ initialToken, initialCycle = null, next, needsAdmin 
         <Link href="/" className="mb-10 flex items-center gap-2 text-sm font-semibold text-muted hover:text-ink">
           <ArrowLeft className="size-4" /> Beranda
         </Link>
-        <p className="text-xs font-semibold tracking-[0.16em] text-sky-700 uppercase">Masuk · F-01</p>
-        <h1 className="mt-2 text-4xl font-extrabold tracking-[-0.035em]">Selamat datang kembali</h1>
+        <p className="text-xs font-semibold tracking-[0.16em] text-sky-700 uppercase">Halaman Masuk</p>
+        <h1 className="mt-2 text-4xl font-extrabold tracking-[-0.035em]">Silakan masuk</h1>
 
         {needsAdmin ? (
-          <p className="mt-4 rounded-xl bg-sky-50 px-4 py-3 text-sm font-medium text-sky-900 ring-1 ring-sky/20">Panel Admin memerlukan akun staf berperan Admin. Masuk dengan email Admin untuk melanjutkan.</p>
+          <p className="mt-4 rounded-xl bg-sky-50 px-4 py-3 text-sm font-medium text-sky-900 ring-1 ring-sky/20">Halaman Pengurus Desa memerlukan akun pengurus utama (Admin). Silakan masuk memakai email pengurus.</p>
         ) : null}
 
         <div role="tablist" aria-label="Cara masuk" className="mt-8 grid grid-cols-2 rounded-full bg-cloud p-1 ring-1 ring-line">
           {(
             [
-              { key: "token", label: "Token Warga", icon: Ticket },
-              { key: "staff", label: "Email Staf", icon: Mail },
+              { key: "token", label: "Kode Suara Warga", icon: Ticket },
+              { key: "staff", label: "Akun Petugas Desa", icon: Mail },
             ] as const
           ).map(({ key, label, icon: Icon }) => (
             <button
@@ -131,17 +131,17 @@ export function LoginView({ initialToken, initialCycle = null, next, needsAdmin 
         <form onSubmit={submit} className="mt-6 flex flex-col gap-4">
           {mode === "token" ? (
             <>
-            <Field label="Siklus anggaran" hint="Token hanya berlaku untuk siklus tempat token itu dicetak.">
+            <Field label="Pilih desa / kelurahan" hint="Pilih desa dan tahun anggaran sesuai yang tertulis di kartu kode Anda.">
               <select required value={cycleId} onChange={(e) => setCycleId(e.target.value)} className={inputClass}>
-                {cycles.length === 0 ? <option value="">Memuat siklus…</option> : null}
+                {cycles.length === 0 ? <option value="">Memuat daftar desa…</option> : null}
                 {cycles.map((c) => (
                   <option key={c.id} value={c.id}>
-                    {c.regionName} · {c.year}
+                    {c.regionName} · Tahun {c.year}
                   </option>
                 ))}
               </select>
             </Field>
-            <Field label="Token KK" hint="Tercetak di kartu token dari Admin desa. Format XXXX-XXXX-XXXX, huruf besar/kecil tidak berpengaruh.">
+            <Field label="Kode Suara Keluarga (KK)" hint="Ketik 12 huruf/angka yang tertera di kartu dari ketua RT/RW. Huruf besar atau kecil sama saja.">
               <input
                 required
                 autoComplete="one-time-code"
@@ -175,10 +175,10 @@ export function LoginView({ initialToken, initialCycle = null, next, needsAdmin 
         </form>
 
         <div className="mt-8 rounded-2xl border border-dashed border-line-strong bg-white p-5">
-          <p className="text-sm font-bold">Data demo kompetisi</p>
+          <p className="text-sm font-bold">Contoh kode &amp; akun untuk latihan</p>
           {mode === "token" ? (
             <>
-              <p className="mt-1 text-xs text-muted">Klik token untuk mengisinya. Siklus studi kasus dipilih otomatis.</p>
+              <p className="mt-1 text-xs text-muted">Tekan salah satu kode contoh di bawah ini untuk mengisi otomatis.</p>
               <div className="mt-3 flex flex-wrap gap-2">
                 {Object.values(DEMO_VOTER_TOKENS)
                   .flat()
@@ -191,7 +191,7 @@ export function LoginView({ initialToken, initialCycle = null, next, needsAdmin 
             </>
           ) : (
             <>
-              <p className="mt-1 text-xs text-muted">Semua akun staf demo memakai kata sandi yang sama. Klik untuk mengisi.</p>
+              <p className="mt-1 text-xs text-muted">Tekan salah satu akun petugas contoh di bawah ini untuk mengisi otomatis.</p>
               <div className="mt-3 grid gap-2">
                 {DEMO_STAFF_ACCOUNTS.map((a) => (
                   <button
@@ -211,9 +211,9 @@ export function LoginView({ initialToken, initialCycle = null, next, needsAdmin 
             </>
           )}
           <p className="mt-4 text-xs text-muted">
-            Ingin langsung mencoba tanpa masuk?{" "}
+            Ingin mencoba langsung tanpa kode atau kata sandi?{" "}
             <Link href="/sandbox" className="font-semibold text-sky-700 hover:underline">
-              Buka Sandbox 1-Klik
+              Buka Simulasi Desa
             </Link>
           </p>
         </div>
