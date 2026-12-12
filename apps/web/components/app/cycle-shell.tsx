@@ -18,7 +18,7 @@ import {
   Vote,
 } from "lucide-react";
 import type { AppRole, SandboxRole } from "@sandira/shared/enums";
-import { CYCLE_STATUSES, ROLE_LABELS } from "@sandira/shared/enums";
+import { CYCLE_STATUSES, CYCLE_STATUS_LABELS, ROLE_LABELS } from "@sandira/shared/enums";
 import { errorMessage } from "@/lib/api/client";
 import { logout, SANDBOX_ROLES, useCycleSummary, useRefreshCycle, useRegions, useSession, useSwitchRole } from "@/lib/api/hooks";
 import type { CycleSummary } from "@/lib/api/types";
@@ -50,21 +50,21 @@ export function useCycleCtx() {
 
 const TABS = [
   { seg: "", label: "Ringkasan", icon: LayoutDashboard },
-  { seg: "/usulan", label: "Usulan", icon: ClipboardList },
-  { seg: "/voting", label: "Voting QV", icon: Vote },
-  { seg: "/v1", label: "Commit V1", icon: Lock },
-  { seg: "/v2/unggah", label: "Unggah V2", icon: FileUp },
-  { seg: "/diff", label: "Perbandingan", icon: GitCompareArrows },
-  { seg: "/audit", label: "Jejak Audit", icon: History },
+  { seg: "/usulan", label: "Daftar Usulan", icon: ClipboardList },
+  { seg: "/voting", label: "Pilih Usulan", icon: Vote },
+  { seg: "/v1", label: "Hasil Suara", icon: Lock },
+  { seg: "/v2/unggah", label: "Unggah Anggaran", icon: FileUp },
+  { seg: "/diff", label: "Bandingkan", icon: GitCompareArrows },
+  { seg: "/audit", label: "Riwayat", icon: History },
   { seg: "/laporan", label: "Berita Acara", icon: FileCheck2 },
 ];
 
 export const ROLE_HINTS: Record<AppRole, string> = {
-  PUBLIK: "Melihat peringkat, perbandingan, jejak audit, dan memverifikasi laporan.",
-  WARGA: "Memberi suara QV (100 kredit), melihat hasil, dan meminta klarifikasi.",
-  AUDITOR: "Mengonfirmasi atau menolak pasangan berlabel “Perlu Konfirmasi”.",
-  PERANGKAT: "Mengelola usulan saat DRAFT, mengunggah APBDes final, dan mengisi alasan resmi.",
-  ADMIN: "Membuka voting, mengunci Commit V1, dan menerbitkan Berita Acara.",
+  PUBLIK: "Melihat urutan usulan, perbandingan anggaran, riwayat perubahan, dan mengecek keaslian laporan.",
+  WARGA: "Membagikan 100 poin suara keluarga ke usulan warga, melihat hasil, dan mengirim pertanyaan.",
+  AUDITOR: "Memeriksa dan memutuskan kegiatan yang namanya mirip antara usulan warga dan anggaran desa.",
+  PERANGKAT: "Mencatat daftar usulan musyawarah, mengunggah dokumen anggaran desa, dan menulis penjelasan perubahan.",
+  ADMIN: "Membuka pemungutan suara, mengunci hasil suara warga, dan menerbitkan Berita Acara.",
 };
 
 
@@ -133,7 +133,7 @@ export function RoleSwitcher({ role, cycleId, isSandbox }: { role: AppRole; cycl
         <div role="menu" aria-label={isSandbox ? "Ganti peran" : "Menu akun"} className="absolute right-0 z-50 mt-2 w-[min(340px,calc(100vw-2rem))] animate-rise rounded-2xl border border-line bg-white p-2 shadow-lift">
           {isSandbox ? (
             <>
-              <p className="px-3 pt-2 pb-1 text-[11px] font-semibold tracking-[0.14em] text-muted uppercase">Ganti peran (sandbox)</p>
+              <p className="px-3 pt-2 pb-1 text-[11px] font-semibold tracking-[0.14em] text-muted uppercase">Ganti peran simulasi</p>
               {SANDBOX_ROLES.map((r) => (
                 <button
                   key={r}
@@ -151,11 +151,11 @@ export function RoleSwitcher({ role, cycleId, isSandbox }: { role: AppRole; cycl
                   </span>
                 </button>
               ))}
-              <p className="px-3 pt-2 pb-1 text-xs leading-snug text-muted">Kunci Commit V1 dan terbitkan Berita Acara tetap bisa dijalankan di sandbox dari peran apa pun.</p>
+              <p className="px-3 pt-2 pb-1 text-xs leading-snug text-muted">Di mode simulasi, mengunci hasil suara dan menerbitkan Berita Acara tetap bisa dicoba dari peran mana saja.</p>
             </>
           ) : role === "PUBLIK" ? (
             <Link href="/masuk" role="menuitem" className="flex w-full items-center gap-3 rounded-xl px-3 py-2.5 text-sm font-semibold hover:bg-cloud">
-              <UserRound className="size-4 text-sky" /> Masuk sebagai warga atau staf
+              <UserRound className="size-4 text-sky" /> Masuk sebagai warga atau pengurus desa
             </Link>
           ) : (
             <button type="button" role="menuitem" disabled={busy} onClick={() => void signOut()} className="flex w-full items-center gap-3 rounded-xl px-3 py-2.5 text-left text-sm font-semibold hover:bg-cloud disabled:opacity-60">
@@ -171,20 +171,20 @@ export function RoleSwitcher({ role, cycleId, isSandbox }: { role: AppRole; cycl
 function StatusRail({ cycle }: { cycle: CycleSummary }) {
   const current = CYCLE_STATUSES.indexOf(cycle.status);
   return (
-    <ol className="hidden items-center gap-1.5 xl:flex" aria-label="Status siklus">
+    <ol className="hidden items-center gap-1.5 2xl:flex" aria-label="Tahap musyawarah">
       {CYCLE_STATUSES.map((s, i) => (
         <li key={s} className="flex items-center gap-1.5">
           <span
             className={cx(
-              "rounded-md px-1.5 py-0.5 font-mono text-[10px] font-semibold tracking-wider",
+              "rounded-md px-2 py-0.5 text-[11px] font-semibold",
               i < current && "bg-sky-50 text-sky-700",
               i === current && "bg-ink text-white",
               i > current && "text-muted/60",
             )}
           >
-            {s}
+            {CYCLE_STATUS_LABELS[s]}
           </span>
-          {i < CYCLE_STATUSES.length - 1 ? <span className={cx("h-px w-3", i < current ? "bg-sky" : "bg-line-strong")} /> : null}
+          {i < CYCLE_STATUSES.length - 1 ? <span className={cx("h-px w-2.5", i < current ? "bg-sky" : "bg-line-strong")} /> : null}
         </li>
       ))}
     </ol>
@@ -221,10 +221,10 @@ function SlugResolver({ slug }: { slug: string }) {
   if (regions.isPending || match) return <ShellLoading />;
   return (
     <div className="gutter py-24 text-center">
-      <p className="text-2xl font-bold">Siklus tidak ditemukan</p>
-      <p className="mt-2 text-muted">Alamat siklus ini tidak dikenal. Mulai dari halaman sandbox atau pilih studi kasus di beranda.</p>
+      <p className="text-2xl font-bold">Data anggaran desa tidak ditemukan</p>
+      <p className="mt-2 text-muted">Halaman yang Anda buka tidak ditemukan. Silakan mulai dari halaman simulasi atau pilih contoh desa di beranda.</p>
       <ButtonLink href="/sandbox" className="mt-6">
-        Buka sandbox
+        Buka simulasi
       </ButtonLink>
     </div>
   );
@@ -302,11 +302,11 @@ function ShellInner({ id, children }: { id: string; children: ReactNode }) {
       {boundElsewhere ? (
         <div className="gutter flex items-center gap-3 border-b border-line bg-cloud py-2.5 text-[13px] text-muted print:hidden">
           <p className="min-w-0 flex-1 truncate">
-            Anda melihat siklus ini sebagai publik. Sesi {isSandbox ? "sandbox" : "token"} Anda berlaku untuk siklus lain.
+            Anda melihat halaman desa ini sebagai warga umum. Sesi {isSandbox ? "simulasi" : "kartu suara"} Anda sedang terdaftar di desa lain.
           </p>
           {session.cycleId ? (
             <Link href={`/c/${session.cycleId}`} className="shrink-0 font-semibold text-sky-700 hover:underline">
-              Kembali ke siklus saya
+              Kembali ke halaman desa saya
             </Link>
           ) : null}
         </div>
@@ -314,12 +314,12 @@ function ShellInner({ id, children }: { id: string; children: ReactNode }) {
 
       {ownSandbox ? (
         <div className="gutter flex items-center gap-3 border-b border-sky/15 bg-sky-50 py-2.5 text-[13px] text-sky-900 print:hidden">
-          <span className="rounded-full bg-sky px-2 py-0.5 text-[11px] font-bold tracking-wider text-white uppercase">Sandbox</span>
+          <span className="rounded-full bg-sky px-2 py-0.5 text-[11px] font-bold tracking-wider text-white uppercase">Simulasi</span>
           <p className="min-w-0 flex-1 truncate">
             <b>{name}</b>: {ROLE_HINTS[role]}
           </p>
           <Link href="/sandbox" className="hidden shrink-0 font-semibold text-sky-700 hover:underline sm:block">
-            Atur ulang sandbox
+            Ulangi simulasi
           </Link>
         </div>
       ) : null}
@@ -327,10 +327,10 @@ function ShellInner({ id, children }: { id: string; children: ReactNode }) {
       <div className="flex-1">
         {cycleQ.isError ? (
           <div className="gutter py-24 text-center">
-            <p className="text-2xl font-bold">Siklus tidak ditemukan</p>
-            <p className="mt-2 text-muted">{errorMessage(cycleQ.error)} Mulai lagi dari halaman sandbox atau pilih siklus di beranda.</p>
+            <p className="text-2xl font-bold">Data anggaran desa tidak ditemukan</p>
+            <p className="mt-2 text-muted">{errorMessage(cycleQ.error)} Silakan mulai lagi dari halaman simulasi atau pilih desa di beranda.</p>
             <ButtonLink href="/sandbox" className="mt-6">
-              Buka sandbox
+              Buka simulasi
             </ButtonLink>
           </div>
         ) : !cycle || loading ? (

@@ -49,8 +49,8 @@ export function ProposalsView() {
   return (
     <>
       <PageHeader
-        kicker={<><span>Usulan Musrenbang</span><span className="rounded bg-cloud px-1.5 font-mono text-[10px] text-muted">F-04</span></>}
-        title="Daftar usulan warga"
+        kicker="Hasil Musyawarah Warga"
+        title="Daftar usulan kegiatan warga"
         actions={
           editable ? (
             <Button variant="primary" onClick={() => setEditing(newDraft())}>
@@ -63,10 +63,10 @@ export function ProposalsView() {
           <div className="flex flex-col gap-3 sm:flex-row">
             <label className="relative flex-1">
               <Search className="pointer-events-none absolute top-1/2 left-3.5 size-4 -translate-y-1/2 text-muted" />
-              <input value={query} onChange={(e) => setQuery(e.target.value)} placeholder="Cari kode, judul, lokasi, pengusul…" className={cx(inputClass, "pl-10")} />
+              <input value={query} onChange={(e) => setQuery(e.target.value)} placeholder="Cari nomor, nama kegiatan, lokasi (RT/RW), atau pengusul…" className={cx(inputClass, "pl-10")} />
             </label>
-            <select value={category} onChange={(e) => setCategory(e.target.value as Category | "ALL")} className={cx(inputClass, "sm:w-60")} aria-label="Saring kategori">
-              <option value="ALL">Semua kategori</option>
+            <select value={category} onChange={(e) => setCategory(e.target.value as Category | "ALL")} className={cx(inputClass, "sm:w-60")} aria-label="Pilih bidang kegiatan">
+              <option value="ALL">Semua bidang kegiatan</option>
               {CATEGORIES.map((c) => (
                 <option key={c} value={c}>
                   {CATEGORY_LABELS[c]}
@@ -76,7 +76,7 @@ export function ProposalsView() {
           </div>
           <div className="min-w-[260px] rounded-xl border border-line bg-cloud px-4 py-2.5">
             <div className="flex items-baseline justify-between text-xs text-muted">
-              <span>Total estimasi vs pagu indikatif</span>
+              <span>Total perkiraan biaya dibanding dana desa</span>
               <span className="num font-semibold text-ink">{ratio.toFixed(0)}%</span>
             </div>
             <div className="mt-1.5 h-1.5 overflow-hidden rounded-full bg-line">
@@ -91,8 +91,8 @@ export function ProposalsView() {
 
       <div className="gutter flex flex-col gap-4 py-6">
         {cycle.status !== "DRAFT" ? (
-          <Notice tone="lock" title="Usulan sudah dibekukan.">
-            Voting dibuka sehingga daftar usulan tidak bisa diubah lagi. Ini menjaga agar warga memilih dari daftar yang sama.
+          <Notice tone="lock" title="Daftar usulan sudah dikunci.">
+            Pemungutan suara sudah dimulai sehingga daftar usulan tidak bisa ditambah atau diubah lagi agar semua warga memilih dari daftar yang sama.
           </Notice>
         ) : (
           <RoleGate role={role} capability="proposal.edit" what="Menambah atau mengubah usulan" isSandbox={isSandbox} cycleId={id} />
@@ -101,8 +101,8 @@ export function ProposalsView() {
         {proposalsQ.isPending ? (
           <div className="h-72 animate-pulse rounded-2xl bg-line/40" />
         ) : list.length === 0 ? (
-          <EmptyState icon={ClipboardList} title={proposals.length === 0 ? "Belum ada usulan" : "Tidak ada yang cocok"}>
-            {proposals.length === 0 ? "Tambahkan usulan hasil Musrenbang. Minimal 2 usulan sebelum voting dibuka." : "Ubah kata kunci atau saringan kategori."}
+          <EmptyState icon={ClipboardList} title={proposals.length === 0 ? "Belum ada usulan kegiatan" : "Tidak ada usulan yang cocok"}>
+            {proposals.length === 0 ? "Tambahkan usulan kegiatan hasil musyawarah warga. Minimal 2 usulan sebelum pemungutan suara dimulai." : "Coba gunakan kata pencarian lain atau pilih semua bidang kegiatan."}
           </EmptyState>
         ) : (
           <Card className="overflow-hidden">
@@ -110,14 +110,14 @@ export function ProposalsView() {
               <table className="w-full min-w-[900px] text-left text-sm">
                 <thead className="border-b border-line bg-cloud text-xs font-semibold tracking-wide text-muted uppercase">
                   <tr>
-                    {showVotes ? <th className="px-5 py-3">Pkt</th> : null}
-                    <th className="px-5 py-3">Kode</th>
-                    <th className="px-5 py-3">Usulan</th>
-                    <th className="px-5 py-3">Kategori</th>
+                    {showVotes ? <th className="px-5 py-3">Urutan</th> : null}
+                    <th className="px-5 py-3">Nomor</th>
+                    <th className="px-5 py-3">Kegiatan yang Diusulkan</th>
+                    <th className="px-5 py-3">Bidang</th>
                     <th className="px-5 py-3">Lokasi</th>
-                    <th className="px-5 py-3 text-right">Estimasi biaya</th>
+                    <th className="px-5 py-3 text-right">Perkiraan Biaya</th>
                     {showVotes ? <th className="px-5 py-3 text-right">Suara</th> : null}
-                    {editable ? <th className="px-5 py-3 text-right">Aksi</th> : null}
+                    {editable ? <th className="px-5 py-3 text-right">Ubah</th> : null}
                   </tr>
                 </thead>
                 <tbody className="divide-y divide-line">
@@ -128,7 +128,7 @@ export function ProposalsView() {
                       <td className="max-w-[440px] px-5 py-4">
                         <p className="font-semibold">{p.title}</p>
                         {p.description ? <p className="mt-0.5 line-clamp-2 text-xs leading-relaxed text-muted">{p.description}</p> : null}
-                        {p.proposer ? <p className="mt-1 text-xs text-muted">Pengusul: {p.proposer}</p> : null}
+                        {p.proposer ? <p className="mt-1 text-xs text-muted">Diusulkan oleh: {p.proposer}</p> : null}
                       </td>
                       <td className="px-5 py-4 whitespace-nowrap">{CATEGORY_LABELS[p.category]}</td>
                       <td className="px-5 py-4 whitespace-nowrap">{p.locationTag}</td>
@@ -136,7 +136,7 @@ export function ProposalsView() {
                       {showVotes ? (
                         <td className="num px-5 py-4 text-right whitespace-nowrap">
                           <span className="font-bold">{formatNumber(p.qvTotalVotes)}</span>
-                          <span className="block text-xs text-muted">{p.qvVoterCount} pemilih</span>
+                          <span className="block text-xs text-muted">{p.qvVoterCount} keluarga</span>
                         </td>
                       ) : null}
                       {editable ? (
@@ -172,7 +172,7 @@ export function ProposalsView() {
         {cycle.status === "DRAFT" && can("voting.open") ? (
           <Notice
             tone="info"
-            title={`${proposals.length} usulan siap. Buka voting?`}
+            title={`${proposals.length} usulan sudah tercatat. Mulai pemungutan suara sekarang?`}
             action={
               <Button
                 variant="sky"
@@ -182,14 +182,14 @@ export function ProposalsView() {
                   run("open", async () => {
                     await apiSend("POST", `/api/cycles/${id}/open-voting`);
                     await refresh();
-                  }, "Voting QV dibuka.")
+                  }, "Pemungutan suara dibuka. Warga sudah bisa memilih.")
                 }
               >
-                Buka voting
+                Buka pemungutan suara
               </Button>
             }
           >
-            Setelah dibuka, daftar dibekukan dan warga mulai memberi suara.
+            Setelah dibuka, daftar usulan dikunci dan warga mulai membagikan poin suara.
           </Notice>
         ) : null}
       </div>
@@ -236,7 +236,7 @@ function ProposalDrawer({ draft, isNew, onClose, onSave, busy }: { draft: Draft 
   const set = <K extends keyof Draft>(k: K, v: Draft[K]) => setForm({ ...form, [k]: v });
 
   return (
-    <Drawer open={!!draft} onClose={onClose} title={isNew ? "Tambah usulan" : `Ubah ${form.code}`}>
+    <Drawer open={!!draft} onClose={onClose} title={isNew ? "Tambah usulan kegiatan" : `Ubah usulan ${form.code}`}>
       <form
         className="flex flex-col gap-5 p-6"
         onSubmit={(e) => {
@@ -245,18 +245,18 @@ function ProposalDrawer({ draft, isNew, onClose, onSave, busy }: { draft: Draft 
         }}
       >
         <div className="grid gap-4 sm:grid-cols-[10rem_1fr]">
-          <Field label="Kode">
+          <Field label="Nomor usulan">
             <input value={form.code} readOnly aria-describedby="kode-hint" className={cx(inputClass, "font-mono text-muted")} />
           </Field>
-          <Field label="Judul usulan">
-            <input required minLength={5} value={form.title} onChange={(e) => set("title", e.target.value)} placeholder="Perbaikan Drainase RW 03" className={inputClass} />
+          <Field label="Nama kegiatan">
+            <input required minLength={5} value={form.title} onChange={(e) => set("title", e.target.value)} placeholder="Perbaikan Saluran Air RW 03" className={inputClass} />
           </Field>
         </div>
-        <Field label="Deskripsi singkat" hint="Apa yang dibangun, untuk siapa, dan kenapa mendesak.">
+        <Field label="Penjelasan singkat" hint="Jelaskan apa yang perlu dibangun/diperbaiki, manfaatnya untuk warga, dan mengapa mendesak.">
           <textarea rows={3} value={form.description} onChange={(e) => set("description", e.target.value)} className={inputClass} />
         </Field>
         <div className="grid gap-4 sm:grid-cols-2">
-          <Field label="Kategori">
+          <Field label="Bidang kegiatan">
             <select value={form.category} onChange={(e) => set("category", e.target.value as Category)} className={inputClass}>
               {CATEGORIES.map((c) => (
                 <option key={c} value={c}>
@@ -265,12 +265,12 @@ function ProposalDrawer({ draft, isNew, onClose, onSave, busy }: { draft: Draft 
               ))}
             </select>
           </Field>
-          <Field label="Lokasi" hint="Contoh: RW 03, DUSUN II, atau kosongkan untuk seluruh wilayah.">
+          <Field label="Lokasi kegiatan" hint="Contoh: RW 03, Dusun II, atau kosongkan bila untuk seluruh desa.">
             <input value={form.locationTag} onChange={(e) => set("locationTag", e.target.value)} placeholder="RW 03" className={inputClass} />
           </Field>
         </div>
         <div className="grid gap-4 sm:grid-cols-2">
-          <Field label="Estimasi biaya (Rp)" hint={form.estBudget > 0 ? formatRupiah(form.estBudget) : "Angka saja, tanpa titik."}>
+          <Field label="Perkiraan biaya (Rp)" hint={form.estBudget > 0 ? formatRupiah(form.estBudget) : "Ketik angkanya saja tanpa titik."}>
             <input
               required
               inputMode="numeric"
@@ -280,13 +280,13 @@ function ProposalDrawer({ draft, isNew, onClose, onSave, busy }: { draft: Draft 
               className={cx(inputClass, "num")}
             />
           </Field>
-          <Field label="Pengusul">
-            <input value={form.proposer} onChange={(e) => set("proposer", e.target.value)} placeholder="Musyawarah RW 03" className={inputClass} />
+          <Field label="Diusulkan oleh">
+            <input value={form.proposer} onChange={(e) => set("proposer", e.target.value)} placeholder="Warga RW 03 / Ibu-ibu PKK" className={inputClass} />
           </Field>
         </div>
         <div className="flex items-center justify-between gap-3 border-t border-line pt-5">
           <p className="flex items-center gap-2 text-xs text-muted">
-            <Lock className="size-3.5" /> Terkunci otomatis saat voting dibuka.
+            <Lock className="size-3.5" /> Tidak bisa diubah lagi setelah pemungutan suara dibuka.
           </p>
           <div className="flex gap-2">
             <Button variant="ghost" onClick={onClose}>

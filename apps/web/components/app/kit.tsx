@@ -86,7 +86,7 @@ export function HashBadge({ hash, label, full = false, className, tone = "light"
   return (
     <button
       type="button"
-      title={`${label ? `${label}: ` : ""}${hash}\nKlik untuk menyalin`}
+      title={`Kode segel keaslian${label ? ` (${label})` : ""}: ${hash}\nKlik untuk menyalin`}
       onClick={() => {
         void navigator.clipboard?.writeText(hash);
         setCopied(true);
@@ -164,7 +164,7 @@ export function RoleGate({ role, capability, what, isSandbox = false, cycleId }:
         ) : null
       }
     >
-      Anda sedang berperan sebagai {ROLE_LABELS[role]}. {isSandbox ? "Di sandbox, peran bisa diganti tanpa login." : "Masuk dengan akun yang berwenang untuk melanjutkan."}
+      Anda sedang melihat sebagai {ROLE_LABELS[role]}. {isSandbox ? "Di mode simulasi, Anda bisa langsung berganti peran tanpa perlu keluar masuk akun." : "Silakan masuk dengan akun pengurus desa yang sesuai untuk melanjutkan."}
     </Notice>
   );
 }

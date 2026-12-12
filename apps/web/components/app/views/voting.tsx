@@ -69,22 +69,22 @@ export function VotingView() {
   return (
     <>
       <PageHeader
-        kicker={<><span>Ruang voting</span><span className="rounded bg-cloud px-1.5 font-mono text-[10px] text-muted">F-05 · F-06 · F-07 · F-08</span></>}
-        title="Bagikan 100 kredit ke usulan prioritas"
+        kicker="Pemungutan Suara Warga"
+        title="Bagikan 100 poin suara ke usulan yang paling dibutuhkan"
       />
 
       <div className="gutter grid gap-6 py-6 lg:grid-cols-12">
         <div className="flex flex-col gap-4 lg:col-span-8">
           {!open ? (
-            <Notice tone={cycle.status === "DRAFT" ? "info" : "lock"} title={cycle.status === "DRAFT" ? "Voting belum dibuka." : "Voting sudah ditutup dan dikunci sebagai Commit V1."}>
-              {cycle.status === "DRAFT" ? "Admin membuka voting setelah daftar usulan lengkap." : (
+            <Notice tone={cycle.status === "DRAFT" ? "info" : "lock"} title={cycle.status === "DRAFT" ? "Pemungutan suara belum dibuka." : "Pemungutan suara sudah selesai dan hasilnya telah dikunci."}>
+              {cycle.status === "DRAFT" ? "Pengurus desa akan membuka pemungutan suara setelah daftar usulan warga selesai dicatat." : (
                 <>
-                  Peringkat final bisa dicek di halaman <Link className="font-semibold underline" href={`/c/${id}/v1`}>Commit V1</Link>.
+                  Urutan akhir hasil pilihan warga dapat dilihat di halaman <Link className="font-semibold underline" href={`/c/${id}/v1`}>Hasil Suara Warga</Link>.
                 </>
               )}
             </Notice>
           ) : (
-            <RoleGate role={role} capability="vote" what="Memberi suara" isSandbox={isSandbox} cycleId={id} />
+            <RoleGate role={role} capability="vote" what="Memilih usulan" isSandbox={isSandbox} cycleId={id} />
           )}
 
           <ul className="flex flex-col gap-3">
@@ -105,8 +105,8 @@ export function VotingView() {
                     </div>
                     <div className="flex items-center gap-4">
                       <div className="num hidden text-right text-xs leading-tight text-muted md:block">
-                        <span className="block font-semibold text-ink">{v * v} kredit</span>
-                        {canVote && v < MAX_VOTES_PER_PROPOSAL ? <span>berikutnya +{nextCost}</span> : null}
+                        <span className="block font-semibold text-ink">{v * v} poin</span>
+                        {canVote && v < MAX_VOTES_PER_PROPOSAL ? <span>tambah 1 = +{nextCost} poin</span> : null}
                       </div>
                       <div className="flex items-center gap-1.5">
                         <button
@@ -124,7 +124,7 @@ export function VotingView() {
                           aria-label={`Tambah suara untuk ${p.title}`}
                           disabled={blockPlus}
                           onClick={() => change(p.id, 1)}
-                          title={canVote && nextCost > remaining ? `Butuh ${nextCost} kredit, sisa ${remaining}` : undefined}
+                          title={canVote && nextCost > remaining ? `Perlu ${nextCost} poin lagi, sisa poin Anda ${remaining}` : undefined}
                           className="flex size-10 items-center justify-center rounded-full bg-ink text-white transition hover:bg-sky disabled:bg-line-strong"
                         >
                           <Plus className="size-4" />
@@ -142,18 +142,21 @@ export function VotingView() {
           <Card className="border-0 bg-ink p-6 text-white">
             <div className="flex items-end justify-between">
               <div>
-                <p className="text-xs font-semibold tracking-[0.16em] text-white/60 uppercase">Sisa kredit</p>
+                <p className="text-xs font-semibold tracking-[0.16em] text-white/60 uppercase">Sisa poin suara</p>
                 <p className={cx("num text-6xl font-bold tracking-tight", remaining === 0 && "text-scarlet")}>{canVote ? remaining : quota - creditsUsed(saved)}</p>
               </div>
-              <p className="num pb-2 text-sm text-white/60">terpakai {canVote ? used : creditsUsed(saved)}/{quota}</p>
+              <p className="num pb-2 text-sm text-white/60">terpakai {canVote ? used : creditsUsed(saved)}/{quota} poin</p>
             </div>
             <div className="mt-5 grid grid-cols-10 gap-1" aria-hidden>
               {Array.from({ length: quota }, (_, i) => (
                 <span key={i} className={cx("aspect-square rounded-[4px] transition-colors", i < (canVote ? used : creditsUsed(saved)) ? "bg-sky" : "bg-white/10")} />
               ))}
             </div>
+            <p className="mt-3 text-xs leading-relaxed text-white/65">
+              1 suara = 1 poin · 2 suara = 4 poin · 3 suara = 9 poin. Semakin banyak suara pada satu usulan, semakin besar poin yang terpakai.
+            </p>
             {canVote ? (
-              <div className="mt-6 flex flex-col gap-2">
+              <div className="mt-5 flex flex-col gap-2">
                 <Button
                   variant="primary"
                   size="lg"
@@ -166,16 +169,16 @@ export function VotingView() {
                         await apiSend("POST", `/api/cycles/${id}/vote`, { allocations });
                         await refresh();
                       },
-                      "Suara tersimpan. Bukti suara diterbitkan.",
+                      "Pilihan suara Anda berhasil disimpan. Kode tanda terima telah dibuat.",
                     )
                   }
                   className="w-full"
                 >
-                  {ballot?.receiptHash ? "Simpan perubahan" : "Simpan alokasi suara"}
+                  {ballot?.receiptHash ? "Simpan perubahan pilihan" : "Simpan pilihan suara"}
                 </Button>
                 {dirty ? (
                   <button type="button" onClick={() => setAlloc(saved)} className="inline-flex items-center justify-center gap-2 text-sm font-semibold text-white/70 hover:text-white">
-                    <RotateCcw className="size-3.5" /> Kembalikan ke yang tersimpan
+                    <RotateCcw className="size-3.5" /> Kembalikan ke pilihan sebelumnya
                   </button>
                 ) : null}
               </div>
@@ -185,9 +188,9 @@ export function VotingView() {
           {ballot?.receiptHash ? (
             <Card className="p-5">
               <p className="flex items-center gap-2 text-sm font-bold">
-                <Receipt className="size-4 text-sky" /> Bukti suara Anda
+                <Receipt className="size-4 text-sky" /> Tanda terima suara Anda
               </p>
-              <p className="mt-1 text-xs text-muted">Disimpan {formatDateTime(ballot.submittedAt)}. Simpan kode ini untuk dicek setelah Commit V1 dikunci.</p>
+              <p className="mt-1 text-xs text-muted">Disimpan pada {formatDateTime(ballot.submittedAt)}. Simpan atau salin kode ini untuk mengecek bahwa suara keluarga Anda ikut dihitung di hasil akhir.</p>
               <HashBadge hash={ballot.receiptHash} className="mt-3" />
             </Card>
           ) : null}
@@ -195,9 +198,9 @@ export function VotingView() {
           <Card className="p-5">
             <div className="flex items-center justify-between">
               <p className="flex items-center gap-2 text-sm font-bold">
-                <Trophy className="size-4 text-sky" /> Peringkat langsung
+                <Trophy className="size-4 text-sky" /> Urutan suara saat ini
               </p>
-              {dirty && canVote ? <span className="rounded-full bg-warn-50 px-2 py-0.5 text-[11px] font-semibold text-warn">pratinjau</span> : <span className="flex items-center gap-1 text-[11px] font-semibold text-ok"><BadgeCheck className="size-3.5" /> tersimpan</span>}
+              {dirty && canVote ? <span className="rounded-full bg-warn-50 px-2 py-0.5 text-[11px] font-semibold text-warn">belum disimpan</span> : <span className="flex items-center gap-1 text-[11px] font-semibold text-ok"><BadgeCheck className="size-3.5" /> tersimpan</span>}
             </div>
             <ol className="mt-4 flex flex-col gap-3">
               {live.map((p) => (
@@ -213,7 +216,7 @@ export function VotingView() {
                 </li>
               ))}
             </ol>
-            <p className="mt-4 text-xs text-muted">Urutan seri: total suara, lalu jumlah pemilih, lalu biaya terkecil.</p>
+            <p className="mt-4 text-xs text-muted">Jika jumlah suara sama, usulan yang dipilih lebih banyak keluarga dan biayanya lebih hemat ditempatkan lebih atas.</p>
           </Card>
         </aside>
       </div>
