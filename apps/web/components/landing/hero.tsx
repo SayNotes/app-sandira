@@ -1,6 +1,6 @@
 import Image from "next/image";
 import Link from "next/link";
-import { ArrowDown, ArrowUpRight, LogIn, PlayCircle, ScanLine } from "lucide-react";
+import { ArrowUpRight } from "lucide-react";
 import { PHOTOS } from "@/lib/media";
 import { MenuButton } from "@/components/site-menu";
 import { LogoMark } from "@/components/brand";
@@ -11,12 +11,6 @@ const NAV = [
   { href: "#fitur", label: "Cara Memilih" },
   { href: "#studi-kasus", label: "Contoh Desa" },
   { href: "#verifikasi", label: "Keamanan Data" },
-];
-
-const RAIL = [
-  { href: "/sandbox", label: "Coba simulasi", icon: PlayCircle },
-  { href: "/verifikasi/laporan", label: "Cek keaslian laporan", icon: ScanLine },
-  { href: "/masuk", label: "Masuk", icon: LogIn },
 ];
 
 /*
@@ -85,20 +79,9 @@ export function Hero() {
         </div>
       </header>
 
-      {/* rel vertikal kiri */}
-      <div className="absolute top-1/2 left-5 z-20 hidden -translate-y-1/2 flex-col items-center gap-5 md:left-8 md:flex xl:left-12">
-        <span className="h-28 w-px bg-white/50" />
-        {RAIL.map(({ href, label, icon: Icon }) => (
-          <Link key={href} href={href} aria-label={label} title={label} className="text-white/85 transition hover:scale-110 hover:text-white">
-            <Icon className="size-[18px]" strokeWidth={1.75} />
-          </Link>
-        ))}
-        <span className="h-28 w-px bg-white/50" />
-      </div>
-
       {/* bawah */}
-      <div className="gutter absolute inset-x-0 bottom-0 z-20 flex items-end justify-between gap-8 pb-8 md:pb-10">
-        <div className="max-w-xl animate-rise md:pl-12 xl:pl-14" style={{ animationDelay: "180ms" }}>
+      <div className="gutter absolute inset-x-0 bottom-0 z-20 pb-8 md:pb-10">
+        <div className="max-w-xl animate-rise" style={{ animationDelay: "180ms" }}>
           <p className="text-[clamp(1.15rem,1.9vw,1.6rem)] leading-snug font-semibold text-balance">
             Mengawal usulan warga dari musyawarah desa sampai anggaran resmi disahkan.
           </p>
@@ -110,15 +93,6 @@ export function Hero() {
             <Link href="/sandbox" className={buttonClass("light", "lg")}>
               Coba latihan dulu
             </Link>
-          </div>
-        </div>
-        <div className="hidden flex-col items-end gap-4 text-right lg:flex">
-          <a href="#tentang" className="flex size-12 items-center justify-center rounded-full ring-1 ring-white/50 transition hover:bg-white/10" aria-label="Gulir ke bawah">
-            <ArrowDown className="size-4" />
-          </a>
-          <div>
-            <p className="text-xs font-semibold tracking-[0.2em] text-white/75 uppercase">Anggaran Desa</p>
-            <p className="num text-lg font-medium text-white/95">2026</p>
           </div>
         </div>
       </div>
