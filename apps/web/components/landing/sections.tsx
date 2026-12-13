@@ -390,7 +390,7 @@ export function RolesSection() {
           {ROLES.map((r) => {
             const Icon = r.icon;
             return (
-              <div key={r.name} className="flex flex-col gap-6 bg-white p-6 md:p-8 lg:min-h-[48svh] lg:p-10">
+              <div key={r.name} className="row-span-3 grid grid-rows-subgrid justify-items-center gap-6 bg-white p-6 text-center md:p-8 lg:px-8 lg:py-12">
                 <span className="flex size-14 items-center justify-center rounded-2xl bg-sky-50 text-sky-700">
                   <Icon className="size-7" strokeWidth={1.75} />
                 </span>
@@ -398,13 +398,15 @@ export function RolesSection() {
                   <h3 className="text-2xl font-bold tracking-tight">{r.name}</h3>
                   <p className="mt-3 text-base leading-relaxed text-muted">{r.who}</p>
                 </div>
-                <ul className="mt-auto flex flex-col gap-3 border-t border-line pt-6 text-base">
-                  {r.can.map((c) => (
-                    <li key={c} className="flex items-center gap-2.5">
-                      <Check className="size-4 text-sky" strokeWidth={2.5} /> {c}
-                    </li>
-                  ))}
-                </ul>
+                <div className="flex w-full justify-center border-t border-line pt-6">
+                  <ul className="flex flex-col gap-3 text-left text-base">
+                    {r.can.map((c) => (
+                      <li key={c} className="flex items-start gap-2.5">
+                        <Check className="mt-1 size-4 shrink-0 text-sky" strokeWidth={2.5} /> {c}
+                      </li>
+                    ))}
+                  </ul>
+                </div>
               </div>
             );
           })}
