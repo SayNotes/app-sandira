@@ -31,12 +31,12 @@ Dokumen ini membagi seluruh kebutuhan fungsional (SKPL-F-01 s/d SKPL-F-20 & FR-0
 - Service layer transaksional dengan pencatatan `audit_log` berantai hash atomik.
 - Seluruh endpoint `/api/**` sesuai Bagian 10 (autentikasi staf & token warga, sandbox 1-klik & role switcher, cron cleanup > 24 jam, wilayah & siklus, usulan & impor CSV, voting QV & leaderboard, kunci Commit V1 & ekspor JSON/CSV/receipt-check, pratinjau & konfirmasi unggah V2, diff + ekspor CSV + konfirmasi/tolak/manual-match Auditor + alasan resmi berversi + klarifikasi, jejak audit & verifikasi rantai, penerbitan laporan & halaman verifikasi).
 
-## Fase 4 — Antarmuka Civic Code-Review Dashboard Bagian 1 (`apps/web`: Beranda, Sandbox, Siklus, Usulan, Ruang QV & Commit V1) ⏳
+## Fase 4 — Antarmuka Civic Code-Review Dashboard Bagian 1 (`apps/web`: Beranda, Sandbox, Siklus, Usulan, Ruang QV & Commit V1) ✅
 - Sistem desain *Civic Code-Review Dashboard* dengan Tailwind CSS v4 & komponen UI (mendukung Radix UI / `shadcn/ui` dan library pendukung lainnya; `--bg #F7F8FA`, `--surface #FFFFFF`, `--brand #1D4ED8`, semantic diff tokens, `tabular-nums`).
 - Komponen tata letak: `TopBar`, `RoleSwitcher` (3 peran sandbox + banner panduan peran), `HashBadge`, `Footer` SDG 16.
 - Halaman `/` (Beranda + 3 kartu studi kasus 1-klik + alur 4 tahap), `/masuk` (tab Token Warga & Email Staf), `/c/[id]` (ringkasan & stepper 5 tahap), `/c/[id]/usulan` (pencarian, filter, tambah/ubah/hapus saat DRAFT, impor CSV), `/c/[id]/voting` (`StickyCreditMeter`, `VoteStepper` dengan biaya marginal & simpan otomatis debounce 800 ms, `Leaderboard` polling 5 dtk, bukti suara), serta `/c/[id]/v1` (snapshot terkunci, unduh JSON/CSV kanonis, cek `ballot_receipt`).
 
-## Fase 5 — Split-Screen Policy Diff Viewer, Commit Drawer, Jejak Audit, Berita Acara PDF Ber-QR, Panel Admin & QA E2E (`apps/web`) ⏳
+## Fase 5 — Split-Screen Policy Diff Viewer, Commit Drawer, Jejak Audit, Berita Acara PDF Ber-QR, Panel Admin & QA E2E (`apps/web`) ✅
 - Halaman `/c/[id]/v2/unggah`: Wizard 3 langkah (`UploadDropzone` / Muat Draf Sampel → `ColumnMapper` otomatis → `ImportPreview` + sorot galat per sel) & unduhan template `/templates/v2-template.csv` / `.xlsx`.
 - Halaman `/c/[id]/diff`: `AlignmentScoreCard`, `CategoryChart` (`Recharts`), `StatusFilter` chips, `DiffSplitView` + `DiffRow` + `ConfidenceBadge` (2 kolom sejajar di desktop, tab V1/V2 di < 768 px), dan `CommitDrawer` (form alasan wajib 20–1.000 karakter + riwayat versi, konfirmasi/tolak & manual match Auditor, utas klarifikasi).
 - Halaman `/c/[id]/audit` (`AuditTimeline` + Verifikasi Integritas), `/c/[id]/laporan` + `@react-pdf/renderer` `BeritaAcaraPdf` A4 ber-QR (`qrcode`), `/verifikasi/laporan/[rid]` (Asli & Utuh / Asli ada pembaruan / Tidak valid), serta `/admin` (wilayah, siklus, akun, kartu token pemilih PDF ber-QR).
