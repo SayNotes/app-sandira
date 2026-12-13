@@ -147,7 +147,7 @@ export function SandboxView({ initialCase }: { initialCase: CaseSlug | null }) {
                       <dd className="num font-bold">{c.proposalsV1.length}</dd>
                     </div>
                     <div>
-                      <dt className="text-muted">Keluarga memilih</dt>
+                      <dt className="text-muted">Pemilih (KK)</dt>
                       <dd className="num font-bold">{formatNumber(c.simulatedBallotCount)}</dd>
                     </div>
                   </dl>
@@ -217,16 +217,16 @@ export function SandboxView({ initialCase }: { initialCase: CaseSlug | null }) {
       </section>
 
       <div className="fixed inset-x-0 bottom-0 z-30 border-t border-line bg-white/95 backdrop-blur-xl">
-        <div className="gutter flex flex-col items-start justify-between gap-3 py-4 sm:flex-row sm:items-center">
+        <div className="gutter flex flex-col items-start justify-between gap-3 py-3 sm:flex-row sm:py-4 sm:items-center">
           <p className="text-sm" aria-live="polite">
             {progress ? <b className="text-sky-700">{progress}</b> : <>
             <b>{def.region.name}</b> <span className="text-muted">· mulai</span> <b>{STAGES.find((s) => s.key === stage)?.title}</b>{" "}
             <span className="text-muted">· sebagai</span> <b>{ROLE_LABELS[role]}</b>
             </>}
           </p>
-          <div className="flex items-center gap-2">
+          <div className="flex flex-col-reverse gap-1 max-sm:w-full sm:flex-row sm:items-center sm:gap-2">
             {existing ? (
-              <Link href={`/c/${existing}`} className="rounded-full px-4 py-2.5 text-sm font-semibold text-sky-700 hover:bg-sky-50">
+              <Link href={`/c/${existing}`} className="rounded-full px-4 py-2.5 text-center text-sm font-semibold text-sky-700 hover:bg-sky-50">
                 Lanjutkan yang tersimpan
               </Link>
             ) : null}

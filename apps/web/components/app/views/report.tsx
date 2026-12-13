@@ -1,9 +1,9 @@
 "use client";
 
 import Link from "next/link";
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import QRCode from "qrcode";
-import { ArrowUpRight, CheckCircle2, CircleAlert, Download, FileCheck2, Printer, ShieldAlert, ShieldCheck, Stamp } from "lucide-react";
+import { ArrowUpRight, CheckCircle2, CircleAlert, Download, FileCheck2, Printer, ShieldAlert, ShieldCheck, Stamp, ZoomIn, ZoomOut } from "lucide-react";
 import { DIFF_STATUS_LABELS, REASON_TAG_LABELS, ROLE_LABELS, type DiffStatus, type RegionType } from "@sandira/shared/enums";
 import type { DiffRowViewDto, DiffSummaryDto, ReportVerificationOutcome } from "@sandira/shared";
 import { apiDownload, apiGet, apiSend } from "@/lib/api/client";
@@ -186,12 +186,12 @@ export function ReportView() {
                   <div className="mt-5 flex flex-col gap-2 border-t border-line pt-4 text-sm">
                     {pending > 0 ? (
                       <Link href={`/c/${id}/diff?status=PENDING`} className="font-semibold text-sky-700 hover:underline">
-                        {pending} kegiatan menunggu pemeriksaan BPD →
+                        {pending} kegiatan menunggu pemeriksaan BPD&nbsp;→
                       </Link>
                     ) : null}
                     {missing > 0 ? (
                       <Link href={`/c/${id}/diff?status=NEEDS_REASON`} className="font-semibold text-sky-700 hover:underline">
-                        {missing} perubahan belum diberi penjelasan →
+                        {missing} perubahan belum diberi penjelasan&nbsp;→
                       </Link>
                     ) : null}
                   </div>
@@ -208,14 +208,52 @@ export function ReportView() {
         </div>
 
         <div className="xl:col-span-8 print:block">
-          <div className="overflow-x-auto rounded-[var(--radius-card)] bg-[#e9eef4] p-4 md:p-8 print:overflow-visible print:rounded-none print:bg-transparent print:p-0">
-            {sheet ? <ReportSheet data={sheet} /> : <div className="mx-auto h-[297mm] w-[210mm] animate-pulse bg-white/60" />}
-          </div>
+          <SheetFrame>{sheet ? <ReportSheet data={sheet} /> : <div className="mx-auto h-[297mm] w-[210mm] animate-pulse bg-white/60" />}</SheetFrame>
         </div>
       </div>
     </>
   );
 }
+
+/** Lembar A4 dikecilkan agar muat di layar HP; bisa diperbesar untuk dibaca. Saat dicetak selalu ukuran asli. */
+function SheetFrame({ children }: { children: React.ReactNode }) {
+  const ref = useRef<HTMLDivElement>(null);
+  const [fit, setFit] = useState(1);
+  const [large, setLarge] = useState(false);
+  useEffect(() => {
+    const el = ref.current;
+    if (!el) return;
+    const measure = () => {
+      const pad = parseFloat(getComputedStyle(el).paddingLeft) * 2;
+      setFit(Math.min(1, (el.clientWidth - pad) / SHEET_WIDTH_PX));
+    };
+    measure();
+    const ro = new ResizeObserver(measure);
+    ro.observe(el);
+    return () => ro.disconnect();
+  }, []);
+  const style = { "--sheet-zoom": large ? 1 : fit } as React.CSSProperties;
+  return (
+    <div className="flex flex-col gap-3 print:block">
+      {fit < 0.95 ? (
+        <div className="flex items-center justify-between gap-3 print:hidden">
+          <p className="text-sm font-semibold">Pratinjau lembar</p>
+          <Button variant="outline" size="sm" onClick={() => setLarge((v) => !v)}>
+            {large ? <ZoomOut className="size-4" /> : <ZoomIn className="size-4" />} {large ? "Tampilkan utuh" : "Perbesar"}
+          </Button>
+        </div>
+      ) : null}
+      <div ref={ref} className="overflow-x-auto rounded-[var(--radius-card)] bg-[#e9eef4] p-3 md:p-8 print:overflow-visible print:rounded-none print:bg-transparent print:p-0">
+        <div style={style} className="[zoom:var(--sheet-zoom)] print:[zoom:1]">
+          {children}
+        </div>
+      </div>
+    </div>
+  );
+}
+
+/** 210 mm pada 96 dpi. */
+const SHEET_WIDTH_PX = 794;
 
 function Row({ label, children }: { label: string; children: React.ReactNode }) {
   return (

@@ -1,7 +1,6 @@
 import Link from "next/link";
 import { PHOTO_CREDITS } from "@/lib/media";
 import { LogoMark } from "@/components/brand";
-import { SectionCurve } from "@/components/ui";
 
 const COLUMNS = [
   {
@@ -23,12 +22,14 @@ const COLUMNS = [
   },
 ];
 
+/** Hanya foto berlisensi CC BY yang wajib menyebut pembuatnya; daftar lengkap ada di public/images/ikn/CREDITS.md. */
+const REQUIRED_CREDITS = PHOTO_CREDITS.filter((c) => c.license.startsWith("CC BY"));
+
 export function SiteFooter() {
   return (
-    <footer className="relative overflow-x-clip bg-sky-700 text-white">
-      <SectionCurve edge="top" className="text-cloud" />
+    <footer className="footer-dome bg-sky-700 text-white">
       <div className="gutter grid gap-12 pt-24 pb-10 md:grid-cols-12 md:pt-40">
-        <div className="md:col-span-5">
+        <div className="md:col-span-6">
           <Link href="/" className="flex items-center gap-3 text-lg font-bold">
             <LogoMark tone="light" /> Sandira
           </Link>
@@ -37,7 +38,7 @@ export function SiteFooter() {
           </p>
         </div>
         {COLUMNS.map((col) => (
-          <div key={col.title} className="md:col-span-2">
+          <div key={col.title} className="md:col-span-3">
             <p className="text-xs font-semibold tracking-[0.16em] text-white/75 uppercase">{col.title}</p>
             <ul className="mt-4 flex flex-col gap-2.5 text-sm">
               {col.links.map((l) => (
@@ -50,25 +51,23 @@ export function SiteFooter() {
             </ul>
           </div>
         ))}
-        <div className="md:col-span-3">
-          <p className="text-xs font-semibold tracking-[0.16em] text-white/75 uppercase">Kredit foto</p>
-          <ul className="mt-4 flex flex-col gap-1.5 text-xs text-white/80">
-            {PHOTO_CREDITS.map((c) => (
-              <li key={c.url}>
-                <a href={c.url} target="_blank" rel="noreferrer" className="hover:text-white">
-                  {c.label}: {c.author} ({c.license})
-                </a>
-              </li>
-            ))}
-          </ul>
-        </div>
       </div>
 
       <p aria-hidden className="display-xxl gutter text-center text-[19.4vw] text-white select-none">
         SANDIRA
       </p>
       <div className="gutter pt-8 pb-6">
-        <p className="border-t border-white/20 pt-5 text-xs text-white/75">© 2026 Tim Sandira. Data contoh desa di halaman simulasi hanya untuk latihan.</p>
+        <p className="border-t border-white/20 pt-5 text-xs text-white/75">
+          © 2026 Tim Sandira. Data contoh desa di halaman simulasi hanya untuk latihan.
+          {REQUIRED_CREDITS.map((c) => (
+            <span key={c.url}>
+              {" "}
+              <a href={c.url} target="_blank" rel="noreferrer" className="hover:text-white">
+                Foto {c.label}: {c.author} ({c.license}).
+              </a>
+            </span>
+          ))}
+        </p>
       </div>
     </footer>
   );

@@ -266,6 +266,18 @@ export interface PublicCycleItem {
   createdAt: string;
 }
 
+/** Angka ringkas satu tahun anggaran untuk halaman pengurus desa (GET /api/admin/overview). */
+export interface AdminCycleStats {
+  cycleId: string;
+  proposalCount: number;
+  tokenCount: number;
+  ballotCount: number;
+  reportCount: number;
+  missingReason: number;
+  pendingReview: number;
+  injectedTotal: number;
+}
+
 export interface RegionsData {
   regions: RegionDto[];
   cycles: PublicCycleItem[];

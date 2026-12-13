@@ -68,7 +68,7 @@ export function OverviewView() {
               { k: "Keluarga memilih", v: formatNumber(cycle.stats.ballotCount) },
               { k: "Usulan terwujud", v: summary ? formatPct(summary.alignmentScore) : "—" },
             ].map((s) => (
-              <div key={s.k} className="bg-ink/30 p-4">
+              <div key={s.k} className="flex flex-col justify-between bg-ink/30 p-4">
                 <dt className="text-xs font-semibold tracking-wider text-white/65 uppercase">{s.k}</dt>
                 <dd className="num mt-1 text-2xl font-bold">{s.v}</dd>
               </div>

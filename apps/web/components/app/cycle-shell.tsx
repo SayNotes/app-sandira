@@ -126,7 +126,8 @@ export function RoleSwitcher({ role, cycleId, isSandbox }: { role: AppRole; cycl
   }
 
   return (
-    <div ref={ref} className="relative">
+    // Di HP menu mengikuti lebar header (bukan tombol) supaya tidak keluar dari tepi layar.
+    <div ref={ref} className="sm:relative">
       <button
         type="button"
         aria-haspopup="menu"
@@ -142,7 +143,7 @@ export function RoleSwitcher({ role, cycleId, isSandbox }: { role: AppRole; cycl
         <ChevronDown className="hidden size-4 text-muted sm:block" />
       </button>
       {open ? (
-        <div role="menu" aria-label={isSandbox ? "Ganti peran" : "Menu akun"} className="absolute right-0 z-50 mt-2 w-[min(340px,calc(100vw-2rem))] animate-rise rounded-2xl border border-line bg-white p-2 shadow-lift">
+        <div role="menu" aria-label={isSandbox ? "Ganti peran" : "Menu akun"} className="absolute inset-x-4 top-14 z-50 mt-2 sm:top-full max-h-[calc(100svh-6rem)] animate-rise overflow-y-auto rounded-2xl sm:right-0 sm:left-auto sm:w-[22rem] border border-line bg-white p-2 shadow-lift">
           {isSandbox ? (
             <>
               <p className="px-3 pt-2 pb-1 text-xs font-semibold tracking-[0.14em] text-muted uppercase">Ganti peran simulasi</p>
@@ -154,16 +155,16 @@ export function RoleSwitcher({ role, cycleId, isSandbox }: { role: AppRole; cycl
                   type="button"
                   disabled={busy}
                   onClick={() => void pick(r)}
-                  className={cx("flex w-full items-start gap-3 rounded-xl px-3 py-2.5 text-left transition disabled:opacity-60", r === role ? "bg-sky-50" : "hover:bg-cloud")}
+                  className={cx("flex w-full items-start gap-3.5 rounded-xl px-3 py-3 text-left transition disabled:opacity-60", r === role ? "bg-sky-50" : "hover:bg-cloud")}
                 >
-                  <span className={cx("mt-1 size-2.5 shrink-0 rounded-full ring-2", r === role ? "bg-sky ring-sky/30" : "bg-white ring-line-strong")} />
+                  <span className={cx("mt-0.5 size-5 shrink-0 rounded-full border-2 bg-white", r === role ? "border-[6px] border-sky" : "border-line-strong")} />
                   <span>
-                    <span className="block text-sm font-semibold">{ROLE_LABELS[r]}</span>
-                    <span className="block text-xs leading-snug text-muted">{ROLE_HINTS[r]}</span>
+                    <span className="block text-base leading-snug font-semibold">{ROLE_LABELS[r]}</span>
+                    <span className="mt-0.5 block text-sm leading-snug text-muted">{ROLE_HINTS[r]}</span>
                   </span>
                 </button>
               ))}
-              <p className="px-3 pt-2 pb-1 text-xs leading-snug text-muted">Di mode simulasi, mengunci hasil suara dan menerbitkan Berita Acara tetap bisa dicoba dari peran mana saja.</p>
+              <p className="mx-3 mt-2 border-t border-line pt-3 pb-2 text-xs leading-relaxed text-muted">Di mode simulasi, mengunci hasil suara dan menerbitkan Berita Acara tetap bisa dicoba dari peran mana saja.</p>
             </>
           ) : role === "PUBLIK" ? (
             <Link href="/masuk" role="menuitem" className="flex w-full items-center gap-3 rounded-xl px-3 py-2.5 text-sm font-semibold hover:bg-cloud">
@@ -249,6 +250,14 @@ function ShellInner({ id, children }: { id: string; children: ReactNode }) {
   const pathname = usePathname();
   const base = `/c/${id}`;
   const cycle = cycleQ.data ?? null;
+  // Di HP tab tidak muat semua: geser deretannya supaya tab yang sedang dibuka selalu terlihat.
+  const navRef = useRef<HTMLElement>(null);
+  const tabsReady = !!cycle && !loading;
+  useEffect(() => {
+    const nav = navRef.current;
+    const tab = nav?.querySelector<HTMLElement>("[aria-current='page']");
+    if (nav && tab) nav.scrollTo({ left: tab.offsetLeft - (nav.clientWidth - tab.offsetWidth) / 2 });
+  }, [pathname, sessionRole, tabsReady]);
   const name = session.userName ?? ROLE_LABELS[sessionRole];
   const ownSandbox = isSandbox && session.cycleId === id;
   // Sesi sandbox & token warga terikat ke satu siklus; di siklus lain mereka hanya publik.
@@ -258,23 +267,24 @@ function ShellInner({ id, children }: { id: string; children: ReactNode }) {
   return (
     <div className="app-shell flex min-h-svh flex-col">
       <div className="sticky top-0 z-40 border-b border-line bg-white/90 backdrop-blur-xl print:hidden">
-        <div className="gutter flex h-16 items-center justify-between gap-4">
-          <div className="flex min-w-0 items-center gap-4">
+        <div className="gutter flex h-16 items-center justify-between gap-2 sm:gap-4">
+          <div className="flex min-w-0 items-center gap-2.5 sm:gap-4">
             <Link href="/" className="flex shrink-0 items-center gap-2.5 font-bold tracking-tight">
               <LogoMark /> <span className="hidden sm:inline">Sandira</span>
             </Link>
-            <span className="h-6 w-px bg-line" />
+            <span className="hidden h-6 w-px bg-line sm:block" />
             {cycle ? (
               <div className="flex min-w-0 items-center gap-3">
                 <div className="min-w-0">
                   <p className="truncate text-sm leading-tight font-bold">
-                    {cycle.region.name} <span className="font-medium text-muted">· {cycle.year}</span>
+                    {cycle.region.name} <span className="hidden font-medium text-muted sm:inline">· {cycle.year}</span>
                   </p>
                   <p className="truncate text-xs text-muted">
+                    <span className="sm:hidden">{cycle.year} · </span>
                     {[cycle.region.district, cycle.region.regency].filter(Boolean).join(", ")}
                   </p>
                 </div>
-                <span className="hidden md:block">
+                <span className="hidden lg:block">
                   <CycleBadge status={cycle.status} />
                 </span>
               </div>
@@ -282,13 +292,13 @@ function ShellInner({ id, children }: { id: string; children: ReactNode }) {
               <span className="h-4 w-40 animate-pulse rounded bg-line" />
             )}
           </div>
-          <div className="flex shrink-0 items-center gap-1 sm:gap-3">
+          <div className="flex shrink-0 items-center sm:gap-3">
             {cycle ? <StatusRail cycle={cycle} /> : null}
             {!loading ? <RoleSwitcher role={sessionRole} cycleId={id} isSandbox={ownSandbox} /> : null}
             <MenuButton tone="dark" />
           </div>
         </div>
-        <nav className="gutter flex gap-1 overflow-x-auto" aria-label="Menu halaman desa">
+        <nav ref={navRef} className="gutter no-scrollbar flex overflow-x-auto max-lg:[mask-image:linear-gradient(to_right,#000_calc(100%-1.75rem),transparent)] sm:gap-1" aria-label="Menu halaman desa">
           {visibleTabs(role, cycle?.status).map(({ seg, label, icon: Icon }) => {
             const href = `${base}${seg}`;
             const active = seg === "" ? pathname === base : pathname.startsWith(href);
@@ -298,13 +308,13 @@ function ShellInner({ id, children }: { id: string; children: ReactNode }) {
                 href={href}
                 aria-current={active ? "page" : undefined}
                 className={cx(
-                  "relative flex min-h-12 shrink-0 items-center gap-2 px-3 py-3 text-base font-semibold transition",
+                  "relative flex min-h-12 shrink-0 items-center gap-2 px-3 py-3 text-base font-semibold transition first:-ml-3",
                   active ? "text-ink" : "text-muted hover:text-ink",
                 )}
               >
                 <Icon className={cx("size-4", active ? "text-sky" : "")} />
                 {label}
-                {active ? <span className="absolute inset-x-2 bottom-0 h-[2.5px] rounded-full bg-sky" /> : null}
+                {active ? <span className="absolute inset-x-3 bottom-0 h-[2.5px] rounded-full bg-sky" /> : null}
               </Link>
             );
           })}

@@ -28,7 +28,7 @@ export function ToastProvider({ children }: { children: ReactNode }) {
   return (
     <ToastCtx.Provider value={push}>
       {children}
-      <div className="pointer-events-none fixed right-4 bottom-4 z-[90] flex w-[min(420px,calc(100vw-2rem))] flex-col gap-2 print:hidden" aria-live="polite">
+      <div className="pointer-events-none fixed right-4 bottom-24 z-[90] lg:bottom-4 flex w-[min(420px,calc(100vw-2rem))] flex-col gap-2 print:hidden" aria-live="polite">
         {items.map((t) => (
           <div
             key={t.id}
@@ -110,8 +110,8 @@ export function HashBadge({ hash, label, full = false, className, tone = "light"
 
 export function PageHeader({ kicker, title, actions, children }: { kicker?: ReactNode; title: ReactNode; actions?: ReactNode; children?: ReactNode }) {
   return (
-    <header className="gutter border-b border-line bg-white pt-8 pb-7 md:pt-10">
-      <div className="flex flex-col justify-between gap-6 lg:flex-row lg:items-end">
+    <header className="gutter border-b border-line bg-white pt-7 pb-6 md:pt-10 md:pb-7">
+      <div className="flex flex-col justify-between gap-5 lg:gap-6 lg:flex-row lg:items-end">
         <div className="max-w-3xl">
           {kicker ? <div className="mb-3 flex flex-wrap items-center gap-2 text-xs font-semibold tracking-[0.14em] text-muted uppercase">{kicker}</div> : null}
           <h1 className="text-[clamp(1.75rem,3.2vw,2.75rem)] leading-[1.05] font-bold tracking-[-0.03em] text-balance">{title}</h1>
@@ -136,10 +136,12 @@ export function Notice({ tone = "info", title, children, action, className }: { 
   const Icon = map[tone].icon;
   return (
     <div className={cx("flex flex-col gap-3 rounded-2xl p-4 ring-1 sm:flex-row sm:items-center", map[tone].cls, className)}>
-      <Icon className="size-5 shrink-0" />
-      <div className="flex-1 text-sm">
-        <p className="font-semibold">{title}</p>
-        {children ? <div className="mt-0.5 opacity-85">{children}</div> : null}
+      <div className="flex flex-1 items-start gap-3 sm:items-center">
+        <Icon className="mt-0.5 size-5 shrink-0 sm:mt-0" />
+        <div className="min-w-0 flex-1 text-sm">
+          <p className="font-semibold">{title}</p>
+          {children ? <div className="mt-0.5 opacity-85">{children}</div> : null}
+        </div>
       </div>
       {action}
     </div>
@@ -192,9 +194,9 @@ export function Drawer({ open, onClose, title, children, width = "max-w-xl" }: {
     <div className="fixed inset-0 z-[70]" role="dialog" aria-modal="true">
       <button type="button" aria-label="Tutup panel" className="absolute inset-0 animate-fade bg-ink/40 backdrop-blur-[2px]" onClick={onClose} />
       <aside className={cx("absolute inset-y-0 right-0 flex w-full animate-drawer flex-col bg-cloud shadow-lift", width)}>
-        <div className="flex items-center justify-between gap-4 border-b border-line bg-white px-6 py-4">
+        <div className="flex items-center justify-between gap-4 border-b border-line bg-white px-4 py-3.5 sm:px-6 sm:py-4">
           <div className="min-w-0 text-base font-bold">{title}</div>
-          <button type="button" onClick={onClose} aria-label="Tutup" className="flex size-9 items-center justify-center rounded-full ring-1 ring-line hover:bg-cloud">
+          <button type="button" onClick={onClose} aria-label="Tutup" className="flex size-11 shrink-0 items-center justify-center rounded-full ring-1 ring-line hover:bg-cloud">
             <X className="size-4" />
           </button>
         </div>
@@ -206,7 +208,7 @@ export function Drawer({ open, onClose, title, children, width = "max-w-xl" }: {
 
 export function EmptyState({ icon: Icon, title, children, action }: { icon: typeof Info; title: string; children?: ReactNode; action?: ReactNode }) {
   return (
-    <div className="flex flex-col items-center justify-center gap-3 rounded-[var(--radius-card)] border border-dashed border-line-strong bg-white px-6 py-16 text-center">
+    <div className="flex flex-col items-center justify-center gap-3 rounded-[var(--radius-card)] border border-dashed border-line-strong bg-white px-6 py-12 text-center sm:py-16">
       <span className="flex size-12 items-center justify-center rounded-2xl bg-sky-50 text-sky-700">
         <Icon className="size-6" />
       </span>

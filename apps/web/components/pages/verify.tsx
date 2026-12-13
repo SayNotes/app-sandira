@@ -72,7 +72,7 @@ export function VerifyIndexView() {
                 setQuery(e.target.value);
                 setNotFound(false);
               }}
-              placeholder="Tempel alamat tautan dari QR Berita Acara…"
+              placeholder="Tempel di sini…"
               className={cx(inputLargeClass, "font-mono tracking-wide")}
             />
             {notFound ? <p className="text-sm font-medium text-scarlet-700">Alamat atau kode belum dikenali. Pindai langsung kode QR pada Berita Acara atau tempel tautan lengkapnya di sini.</p> : null}
