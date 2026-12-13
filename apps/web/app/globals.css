@@ -152,6 +152,19 @@
   line-height: 0.8;
 }
 
+/*
+ * Tulisan "SANDIRA" rata kiri-kanan. Pada Plus Jakarta Sans 800 dengan jarak huruf -0.045em,
+ * hurufnya selebar 4.222em dan dimulai 0.033em dari tepi; ukuran font dihitung dari lebar induk
+ * (wajib `@container`), sehingga tepi S dan A selalu pas dengan tepi isi halaman.
+ */
+@utility wordmark-justified {
+  display: block;
+  font-size: calc(100cqw / 4.222);
+  margin-left: -0.033em;
+  text-align: left;
+  white-space: nowrap;
+}
+
 /* Cetak Berita Acara: sembunyikan semua kecuali lembar A4 */
 @media print {
   @page {

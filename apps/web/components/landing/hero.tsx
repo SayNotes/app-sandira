@@ -41,9 +41,9 @@ export function Hero() {
       />
       <div className="absolute inset-0 bg-[linear-gradient(180deg,rgb(14_68_102/0.55)_0%,rgb(14_68_102/0.08)_28%,transparent_45%)]" />
 
-      <h1 className="pointer-events-none absolute inset-x-0 top-[25%] text-center md:top-[17%] lg:top-[18%]">
-        <span className="display-xxl block animate-rise text-[19.4vw] text-white drop-shadow-[0_10px_40px_rgb(14_68_102/0.25)]">
-          SANDIRA
+      <h1 className="gutter pointer-events-none absolute inset-x-0 top-[25%] md:top-[17%]">
+        <span className="@container block">
+          <span className="display-xxl wordmark-justified animate-rise text-white drop-shadow-[0_10px_40px_rgb(14_68_102/0.25)]">SANDIRA</span>
         </span>
         <span className="sr-only">Sanding &amp; Suara</span>
       </h1>
@@ -85,15 +85,14 @@ export function Hero() {
         </div>
       </header>
 
-      {/* rel vertikal kiri */}
-      <div className="absolute top-1/2 left-5 z-20 hidden -translate-y-1/2 flex-col items-center gap-5 md:left-8 md:flex xl:left-12">
-        <span className="h-28 w-px bg-white/50" />
+      {/* rel vertikal kiri, sejajar teks bawah agar tidak menimpa huruf besar */}
+      <div className="absolute bottom-10 z-20 hidden flex-col items-center gap-5 md:left-8 md:flex xl:left-12">
+        <span className="h-12 w-px bg-white/50" />
         {RAIL.map(({ href, label, icon: Icon }) => (
           <Link key={href} href={href} aria-label={label} title={label} className="text-white/85 transition hover:scale-110 hover:text-white">
             <Icon className="size-[18px]" strokeWidth={1.75} />
           </Link>
         ))}
-        <span className="h-28 w-px bg-white/50" />
       </div>
 
       {/* bawah */}
