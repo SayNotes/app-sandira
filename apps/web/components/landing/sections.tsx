@@ -120,13 +120,14 @@ const FLOW = [
 export function FlowSection() {
   return (
     <section id="alur" className="scroll-mt-6 border-y border-line bg-white py-16 md:py-20">
-      <div className="gutter flex flex-col justify-between gap-8 md:flex-row md:items-end">
+      <div className="gutter flex flex-col items-center gap-8">
         <SectionTitle
+          align="center"
           eyebrow="Cara kerja"
           title={<>Lima tahap berurutan yang <span className="text-sky">mudah diawasi semua warga.</span></>}
           className="max-w-3xl"
         />
-        <ButtonLink href="/sandbox" variant="dark" size="lg" className="self-start md:self-auto">
+        <ButtonLink href="/sandbox" variant="dark" size="lg">
           Coba simulasinya <ArrowRight className="size-4" />
         </ButtonLink>
       </div>
@@ -297,13 +298,12 @@ export function CaseStudiesSection() {
   return (
     <section id="studi-kasus" className="gutter relative scroll-mt-6 pt-24 pb-16 md:pt-36 md:pb-20 flex min-h-svh flex-col justify-center">
       <SectionCurve edge="top" className="text-ink" />
-      <div className="flex flex-col justify-between gap-8 md:flex-row md:items-end">
-        <SectionTitle
-          eyebrow="Coba simulasi langsung"
-          title="Tiga contoh desa, tiga cerita anggaran."
-          className="max-w-3xl"
-        />
-      </div>
+      <SectionTitle
+        align="center"
+        eyebrow="Coba simulasi langsung"
+        title="Tiga contoh desa, tiga cerita anggaran."
+        className="max-w-3xl"
+      />
       <div className="mt-10 grid gap-5 md:grid-cols-3">
         {slugs.map((slug) => {
           const { def, summary } = caseSnapshot(slug);
@@ -379,6 +379,7 @@ export function RolesSection() {
     <section className="border-t border-line bg-white py-16 md:py-20 flex min-h-svh flex-col justify-center">
       <div className="gutter">
         <SectionTitle
+          align="center"
           eyebrow="Pembagian tugas"
           title="Setiap pihak punya tugas jelas dan saling mengawasi."
           className="max-w-3xl"
