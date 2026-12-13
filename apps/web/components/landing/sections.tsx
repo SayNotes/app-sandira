@@ -119,7 +119,7 @@ const FLOW = [
  */
 export function FlowSection() {
   return (
-    <section id="alur" className="relative scroll-mt-6 border-t border-line bg-white pt-16 md:pt-20">
+    <section id="alur" className="relative scroll-mt-6 pt-16 md:pt-20">
       <div className="gutter flex flex-col items-center gap-8">
         <SectionTitle
           align="center"
@@ -378,7 +378,7 @@ const ROLES = [
 
 export function RolesSection() {
   return (
-    <section className="border-t border-line bg-white py-16 md:py-20 flex min-h-svh flex-col justify-center">
+    <section className="py-16 md:py-20 flex min-h-svh flex-col justify-center">
       <div className="gutter">
         <SectionTitle
           align="center"
@@ -426,7 +426,7 @@ export function VerifySection() {
     <section id="verifikasi" className="relative isolate scroll-mt-6">
       <Image src={PHOTOS.rsNusantara} alt="" fill sizes="100vw" className="-z-10 object-cover" />
       <div className="absolute inset-0 -z-10 bg-[linear-gradient(90deg,rgb(11_31_51/0.92)_0%,rgb(11_31_51/0.78)_45%,rgb(19_90_133/0.35)_100%)]" />
-      <SectionCurve edge="top" className="text-white" />
+      <SectionCurve edge="top" className="text-cloud" />
       <SectionCurve edge="bottom" className="text-cloud" />
       <div className="gutter grid min-h-svh grid-cols-1 items-center gap-12 py-24 text-white md:py-36 lg:grid-cols-12">
         <div className="lg:col-span-6">
