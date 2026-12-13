@@ -1,7 +1,6 @@
 import Link from "next/link";
 import { PHOTO_CREDITS } from "@/lib/media";
 import { LogoMark } from "@/components/brand";
-import { SectionCurve } from "@/components/ui";
 
 const COLUMNS = [
   {
@@ -28,8 +27,7 @@ const REQUIRED_CREDITS = PHOTO_CREDITS.filter((c) => c.license.startsWith("CC BY
 
 export function SiteFooter() {
   return (
-    <footer className="relative overflow-x-clip bg-sky-700 text-white">
-      <SectionCurve edge="top" className="text-cloud" />
+    <footer className="footer-dome bg-sky-700 text-white">
       <div className="gutter grid gap-12 pt-24 pb-10 md:grid-cols-12 md:pt-40">
         <div className="md:col-span-6">
           <Link href="/" className="flex items-center gap-3 text-lg font-bold">
