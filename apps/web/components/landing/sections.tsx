@@ -20,7 +20,7 @@ import { DIFF_STATUS_LABELS } from "@sandira/shared/enums";
 import { CASE_PHOTOS, PHOTOS } from "@/lib/media";
 import { caseSnapshot, type CaseSlug } from "@/lib/case-snapshot";
 import { formatPct, formatRupiah, formatRupiahShort, formatSignedPct } from "@/lib/format";
-import { ButtonLink, Card, DIFF_STYLE, Eyebrow, SectionTitle, StatusChip, cx } from "@/components/ui";
+import { ButtonLink, Card, DIFF_STYLE, Eyebrow, SectionCurve, SectionTitle, StatusChip, cx } from "@/components/ui";
 import { QvPlayground } from "./qv-playground";
 
 /* ------------------------------------------------------------- tentang */
@@ -207,7 +207,8 @@ export function DiffPreviewSection() {
   const visible = rows.filter((r) => r.diffStatus !== "OUT_OF_SCOPE").slice(0, 9);
 
   return (
-    <section className="bg-ink py-20 text-white md:py-28 flex min-h-svh flex-col justify-center">
+    <section className="relative bg-ink pt-28 pb-20 text-white md:pt-40 md:pb-28 flex min-h-svh flex-col justify-center">
+      <SectionCurve edge="top" className="text-cloud" />
       <div className="gutter grid grid-cols-1 gap-10 lg:grid-cols-12">
         <div className="flex flex-col gap-6 lg:col-span-4">
           <Eyebrow tone="dark">Perbandingan terbuka</Eyebrow>
@@ -294,7 +295,8 @@ export function DiffPreviewSection() {
 export function CaseStudiesSection() {
   const slugs: CaseSlug[] = ["sukamaju-2026", "tembalang-2026", "wanasari-2026"];
   return (
-    <section id="studi-kasus" className="gutter scroll-mt-6 py-16 md:py-20 flex min-h-svh flex-col justify-center">
+    <section id="studi-kasus" className="gutter relative scroll-mt-6 pt-24 pb-16 md:pt-36 md:pb-20 flex min-h-svh flex-col justify-center">
+      <SectionCurve edge="top" className="text-ink" />
       <div className="flex flex-col justify-between gap-8 md:flex-row md:items-end">
         <SectionTitle
           eyebrow="Coba simulasi langsung"
@@ -418,10 +420,12 @@ export function VerifySection() {
     { seq: 9, tag: "Catatan #9", hash: "5d1e0c72…bb4a61", label: "Laporan Berita Acara resmi terbit" },
   ];
   return (
-    <section id="verifikasi" className="relative isolate scroll-mt-6 overflow-hidden">
+    <section id="verifikasi" className="relative isolate scroll-mt-6">
       <Image src={PHOTOS.rsNusantara} alt="" fill sizes="100vw" className="-z-10 object-cover" />
       <div className="absolute inset-0 -z-10 bg-[linear-gradient(90deg,rgb(11_31_51/0.92)_0%,rgb(11_31_51/0.78)_45%,rgb(19_90_133/0.35)_100%)]" />
-      <div className="gutter grid min-h-svh grid-cols-1 items-center gap-12 py-20 text-white md:py-28 lg:grid-cols-12">
+      <SectionCurve edge="top" className="text-white" />
+      <SectionCurve edge="bottom" className="text-cloud" />
+      <div className="gutter grid min-h-svh grid-cols-1 items-center gap-12 py-24 text-white md:py-36 lg:grid-cols-12">
         <div className="lg:col-span-6">
           <Eyebrow tone="dark">Keamanan catatan</Eyebrow>
           <h2 className="mt-5 text-[clamp(2rem,4.6vw,4rem)] leading-[1.02] font-bold tracking-[-0.035em] text-balance">

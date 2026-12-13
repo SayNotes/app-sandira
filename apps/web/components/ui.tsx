@@ -92,6 +92,26 @@ export function Card({ className = "", ...props }: ComponentProps<"div">) {
   );
 }
 
+/**
+ * Sambungan melengkung antarbagian berbeda warna: bagian atas seolah mengalir ke bagian di bawahnya.
+ * `top` dipasang di bagian bawah dan diwarnai warna bagian atas; `bottom` dipasang di bagian atas
+ * (untuk latar foto) dan diwarnai warna bagian berikutnya. Warna diatur lewat kelas `text-*`.
+ * Induk wajib `relative` dan tidak `overflow-hidden`: bentuknya sengaja lebih beberapa piksel
+ * ke bagian sebelah agar tidak muncul garis rambut di sambungan.
+ */
+export function SectionCurve({ edge, className }: { edge: "top" | "bottom"; className: string }) {
+  return (
+    <svg
+      aria-hidden
+      viewBox="0 0 1440 75"
+      preserveAspectRatio="none"
+      className={cx("pointer-events-none absolute inset-x-0 h-[clamp(28px,6vw,96px)] w-full overflow-visible", edge === "top" ? "top-0" : "bottom-0", className)}
+    >
+      <path fill="currentColor" d={edge === "top" ? "M0 -4V0C360 100 1080 100 1440 0V-4Z" : "M0 0C360 100 1080 100 1440 0V79H0Z"} />
+    </svg>
+  );
+}
+
 export function SectionTitle({ eyebrow, title, className }: { eyebrow?: string; title: ReactNode; className?: string }) {
   return (
     <div className={cx("flex flex-col gap-4", className)}>
