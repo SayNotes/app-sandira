@@ -138,22 +138,23 @@ export function FlowSection() {
             <li
               key={step.code}
               style={{ top: `calc(var(--bar) * ${i})` }}
-              className="flex min-h-[calc(100svh-var(--bar)*4)] flex-col border-t border-line-strong bg-white motion-safe:[@media(min-height:600px)]:sticky"
+              className="relative isolate flex min-h-[calc(100svh-var(--bar)*4)] flex-col overflow-hidden rounded-[28px] bg-ink px-5 text-white motion-safe:[@media(min-height:600px)]:sticky md:px-10"
             >
+              <Image src={step.photo} alt="" fill sizes="100vw" className="-z-20 object-cover" />
+              {/* peneduh: gelap di baris judul dan sisi teks agar tulisan selalu terbaca di atas foto */}
+              <div aria-hidden className="absolute inset-0 -z-10 bg-linear-to-t from-ink/90 via-ink/55 to-ink/30 md:bg-linear-to-r md:from-ink/85 md:via-ink/55 md:to-ink/10" />
+              <div aria-hidden className="absolute inset-x-0 top-0 -z-10 h-[calc(var(--bar)*2)] bg-linear-to-b from-ink/85 via-ink/60 to-transparent" />
               <div className="flex h-[var(--bar)] shrink-0 items-center gap-4 md:grid md:grid-cols-12 md:gap-6">
-                <span className="num text-lg font-bold text-sky-700 md:col-span-2 md:text-3xl">0{i + 1}</span>
+                <span className="num text-lg font-bold text-sky-200 md:col-span-2 md:text-3xl">0{i + 1}</span>
                 <h3 className="text-lg leading-tight font-bold tracking-tight md:col-span-7 md:text-3xl">{step.title}</h3>
-                <span className="hidden text-right font-mono text-xs tracking-[0.18em] text-muted md:col-span-3 md:block">{step.code}</span>
+                <span className="hidden text-right font-mono text-xs tracking-[0.18em] text-white/80 md:col-span-3 md:block">{step.code}</span>
               </div>
-              <div className="flex flex-1 flex-col gap-6 pt-2 pb-6 md:grid md:grid-cols-12 md:pt-4 md:pb-8">
-                <div className="flex flex-col items-start gap-4 md:col-span-4 md:col-start-3 md:justify-between">
-                  <p className="text-base leading-relaxed text-muted lg:text-lg">{step.desc}</p>
-                  <span className="inline-flex items-center gap-2 rounded-full border border-line bg-cloud px-3.5 py-1.5 text-sm font-semibold text-ink">
+              <div className="flex flex-1 flex-col justify-end pt-6 pb-6 md:grid md:grid-cols-12 md:gap-6 md:pb-10">
+                <div className="flex flex-col items-start gap-5 md:col-span-7 md:col-start-3 md:justify-end lg:col-span-5 lg:col-start-3">
+                  <p className="text-base leading-relaxed text-white md:text-xl">{step.desc}</p>
+                  <span className="inline-flex items-center gap-2 rounded-full bg-white px-3.5 py-1.5 text-sm font-semibold text-ink">
                     <Icon className="size-4 text-sky-700" /> {step.actor}
                   </span>
-                </div>
-                <div className="relative min-h-40 flex-1 overflow-hidden rounded-2xl md:col-span-6">
-                  <Image src={step.photo} alt="" fill sizes="(min-width: 768px) 50vw, 92vw" className="object-cover" />
                 </div>
               </div>
             </li>
