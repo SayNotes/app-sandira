@@ -64,11 +64,9 @@ export function SiteFooter() {
         </div>
       </div>
 
-      <div aria-hidden className="gutter select-none">
-        <div className="@container">
-          <p className="display-xxl wordmark-justified text-white">SANDIRA</p>
-        </div>
-      </div>
+      <p aria-hidden className="display-xxl gutter text-center text-[19.4vw] text-white select-none">
+        SANDIRA
+      </p>
       <div className="gutter pt-8 pb-6">
         <p className="border-t border-white/20 pt-5 text-xs text-white/75">© 2026 Tim Sandira. Data studi kasus bersifat simulasi.</p>
       </div>
