@@ -67,7 +67,7 @@ export function Hero() {
           <LogoMark tone="light" className="size-9" />
           <span className="leading-tight">
             <span className="block text-lg font-bold tracking-tight text-white">Sandira</span>
-            <span className="hidden text-[11px] font-semibold tracking-[0.2em] text-white/80 uppercase sm:block">Sanding &amp; Suara</span>
+            <span className="hidden text-xs font-semibold tracking-[0.2em] text-white/80 uppercase sm:block">Sanding &amp; Suara</span>
           </span>
         </Link>
         <nav className="absolute left-1/2 hidden -translate-x-1/2 items-center gap-12 md:flex lg:gap-16" aria-label="Navigasi beranda">
@@ -102,13 +102,14 @@ export function Hero() {
           <p className="text-[clamp(1.15rem,1.9vw,1.6rem)] leading-snug font-semibold text-balance">
             Mengawal usulan warga dari musyawarah desa sampai anggaran resmi disahkan.
           </p>
+          <p className="mt-2 text-base text-white/85">Punya kartu kode dari ketua RT/RW? Tekan tombol merah di bawah.</p>
           <div className="mt-6 flex flex-wrap items-center gap-3">
-            <Link href="/sandbox" className={buttonClass("primary", "lg")}>
-              Coba Simulasi Sekarang <ArrowUpRight className="size-4" />
+            <Link href="/masuk" className={buttonClass("primary", "lg")}>
+              Pilih usulan warga <ArrowUpRight className="size-4" />
             </Link>
-            <a href="#alur" className={buttonClass("light", "lg")}>
-              Lihat cara kerja
-            </a>
+            <Link href="/sandbox" className={buttonClass("light", "lg")}>
+              Coba latihan dulu
+            </Link>
           </div>
         </div>
         <div className="hidden flex-col items-end gap-4 text-right lg:flex">
@@ -116,7 +117,7 @@ export function Hero() {
             <ArrowDown className="size-4" />
           </a>
           <div>
-            <p className="text-[11px] font-semibold tracking-[0.2em] text-white/75 uppercase">Anggaran Desa</p>
+            <p className="text-xs font-semibold tracking-[0.2em] text-white/75 uppercase">Anggaran Desa</p>
             <p className="num text-lg font-medium text-white/95">2026</p>
           </div>
         </div>

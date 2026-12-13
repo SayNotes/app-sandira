@@ -73,7 +73,7 @@ export async function previewCommitV2File(
   if (fileBuffer.byteLength > MAX_IMPORT_BYTES) {
     throw new SandiraError(
       "IMPORT_TOO_LARGE",
-      "Ukuran berkas melebihi batas maksimal 2 MB.",
+      "Ukuran file melebihi batas maksimal 2 MB.",
     );
   }
 
@@ -85,7 +85,7 @@ export async function previewCommitV2File(
     .limit(1);
 
   if (!cycle) {
-    throw new SandiraError("NOT_FOUND", "Siklus anggaran tidak ditemukan.");
+    throw new SandiraError("NOT_FOUND", "Data anggaran desa tidak ditemukan. Silakan kembali ke beranda lalu pilih desa Anda.");
   }
   assertCycleWriteAccess(session, cycle);
 
@@ -150,7 +150,7 @@ export async function confirmCommitV2AndRunDiff(
     .limit(1);
 
   if (!cycle) {
-    throw new SandiraError("NOT_FOUND", "Siklus anggaran tidak ditemukan.");
+    throw new SandiraError("NOT_FOUND", "Data anggaran desa tidak ditemukan. Silakan kembali ke beranda lalu pilih desa Anda.");
   }
   assertCycleWriteAccess(session, cycle);
 
@@ -255,7 +255,7 @@ export async function confirmCommitV2AndRunDiff(
   if (evaluated.items.length === 0) {
     throw new SandiraError(
       "IMPORT_FILE_INVALID",
-      "Berkas tidak berisi baris anggaran yang dapat diproses.",
+      "File tidak berisi baris anggaran yang dapat diproses.",
     );
   }
 
@@ -431,7 +431,7 @@ export async function getCyclePolicyDiffView(
     .limit(1);
 
   if (!cycle) {
-    throw new SandiraError("NOT_FOUND", "Siklus anggaran tidak ditemukan.");
+    throw new SandiraError("NOT_FOUND", "Data anggaran desa tidak ditemukan. Silakan kembali ke beranda lalu pilih desa Anda.");
   }
 
   if (cycle.v2Revision < 1) {
@@ -763,7 +763,7 @@ export async function reviewPendingDiffMatch(
     .limit(1);
 
   if (!cycle) {
-    throw new SandiraError("NOT_FOUND", "Siklus anggaran tidak ditemukan.");
+    throw new SandiraError("NOT_FOUND", "Data anggaran desa tidak ditemukan. Silakan kembali ke beranda lalu pilih desa Anda.");
   }
   assertCycleWriteAccess(session, cycle);
 
@@ -918,7 +918,7 @@ export async function matchDroppedAndInjectedManually(
     .limit(1);
 
   if (!cycle) {
-    throw new SandiraError("NOT_FOUND", "Siklus anggaran tidak ditemukan.");
+    throw new SandiraError("NOT_FOUND", "Data anggaran desa tidak ditemukan. Silakan kembali ke beranda lalu pilih desa Anda.");
   }
   assertCycleWriteAccess(session, cycle);
 
@@ -1040,7 +1040,7 @@ export async function saveDiffCommitReason(
     .limit(1);
 
   if (!cycle) {
-    throw new SandiraError("NOT_FOUND", "Siklus anggaran tidak ditemukan.");
+    throw new SandiraError("NOT_FOUND", "Data anggaran desa tidak ditemukan. Silakan kembali ke beranda lalu pilih desa Anda.");
   }
   assertCycleWriteAccess(session, cycle);
 
@@ -1174,7 +1174,7 @@ export async function submitDiffClarification(
     .limit(1);
 
   if (!cycle) {
-    throw new SandiraError("NOT_FOUND", "Siklus anggaran tidak ditemukan.");
+    throw new SandiraError("NOT_FOUND", "Data anggaran desa tidak ditemukan. Silakan kembali ke beranda lalu pilih desa Anda.");
   }
   assertCycleWriteAccess(session, cycle);
 
@@ -1256,7 +1256,7 @@ export async function replyToClarification(
     .limit(1);
 
   if (!cycle) {
-    throw new SandiraError("NOT_FOUND", "Siklus anggaran tidak ditemukan.");
+    throw new SandiraError("NOT_FOUND", "Data anggaran desa tidak ditemukan. Silakan kembali ke beranda lalu pilih desa Anda.");
   }
   assertCycleWriteAccess(session, cycle);
 

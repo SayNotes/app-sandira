@@ -19,7 +19,7 @@ export async function POST(
       const formData = await request.formData();
       const file = formData.get("file");
       if (!(file instanceof File)) {
-        throw new SandiraError("IMPORT_FILE_INVALID", "Pilih berkas CSV usulan terlebih dahulu.");
+        throw new SandiraError("IMPORT_FILE_INVALID", "Pilih file CSV usulan terlebih dahulu.");
       }
       csvText = await file.text();
     } else {
@@ -28,7 +28,7 @@ export async function POST(
     }
 
     if (!csvText.trim()) {
-      throw new SandiraError("IMPORT_FILE_INVALID", "Isi berkas CSV usulan kosong.");
+      throw new SandiraError("IMPORT_FILE_INVALID", "Isi file CSV usulan kosong.");
     }
 
     const result = await importProposalsCsvInDraft(id, csvText, session);

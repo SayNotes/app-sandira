@@ -64,7 +64,7 @@ export async function generateBeritaAcaraReport(
     .limit(1);
 
   if (!cycle) {
-    throw new SandiraError("NOT_FOUND", "Siklus anggaran tidak ditemukan.");
+    throw new SandiraError("NOT_FOUND", "Data anggaran desa tidak ditemukan. Silakan kembali ke beranda lalu pilih desa Anda.");
   }
   assertCycleWriteAccess(session, cycle);
 
@@ -369,7 +369,7 @@ export async function verifyBeritaAcaraReport(
   if (report.chainHeadHash !== GENESIS_HASH && headEntryIdx === -1) {
     return {
       outcome: "INVALID" as ReportVerificationOutcome,
-      reason: "Titik rantai audit laporan tidak ditemukan di dalam log siklus.",
+      reason: "Catatan penerbitan laporan ini tidak ditemukan di riwayat desa.",
       report: null,
       subsequentEntries: [],
       latestReportId: null,
@@ -431,7 +431,7 @@ export async function publishCycleFinal(cycleId: string, session: SessionIdentit
     .limit(1);
 
   if (!cycle) {
-    throw new SandiraError("NOT_FOUND", "Siklus anggaran tidak ditemukan.");
+    throw new SandiraError("NOT_FOUND", "Data anggaran desa tidak ditemukan. Silakan kembali ke beranda lalu pilih desa Anda.");
   }
   assertCycleWriteAccess(session, cycle);
 
@@ -468,7 +468,7 @@ export async function publishCycleFinal(cycleId: string, session: SessionIdentit
   if (Number(repCount?.total ?? 0) < 1) {
     throw new SandiraError(
       "VALIDATION_ERROR",
-      "Terbitkan minimal satu Berita Acara PDF terlebih dahulu sebelum mempublikasikan siklus final.",
+      "Buat Berita Acara terlebih dahulu sebelum mengumumkannya ke warga.",
     );
   }
 

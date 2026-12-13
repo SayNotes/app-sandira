@@ -19,7 +19,7 @@ export async function POST(
     if (!(file instanceof File)) {
       throw new SandiraError(
         "IMPORT_FILE_INVALID",
-        "Pilih berkas APBDes (.csv atau .xlsx) terlebih dahulu.",
+        "Pilih file APBDes (.csv atau .xlsx) terlebih dahulu.",
       );
     }
 

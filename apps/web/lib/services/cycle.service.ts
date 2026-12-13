@@ -178,7 +178,7 @@ export async function getCycleSummaryById(cycleId: string) {
     .limit(1);
 
   if (!cycle) {
-    throw new SandiraError("NOT_FOUND", "Siklus anggaran tidak ditemukan.");
+    throw new SandiraError("NOT_FOUND", "Data anggaran desa tidak ditemukan. Silakan kembali ke beranda lalu pilih desa Anda.");
   }
 
   const [region] = await db
@@ -261,7 +261,7 @@ export async function openVotingForCycle(cycleId: string, session: SessionIdenti
     .limit(1);
 
   if (!cycle) {
-    throw new SandiraError("NOT_FOUND", "Siklus anggaran tidak ditemukan.");
+    throw new SandiraError("NOT_FOUND", "Data anggaran desa tidak ditemukan. Silakan kembali ke beranda lalu pilih desa Anda.");
   }
 
   assertCycleWriteAccess(session, cycle);
@@ -348,7 +348,7 @@ export async function generateBatchVoterTokens(
     .limit(1);
 
   if (!cycle) {
-    throw new SandiraError("NOT_FOUND", "Siklus anggaran tidak ditemukan.");
+    throw new SandiraError("NOT_FOUND", "Data anggaran desa tidak ditemukan. Silakan kembali ke beranda lalu pilih desa Anda.");
   }
   assertCycleWriteAccess(session, cycle);
 
@@ -471,7 +471,7 @@ export async function addProposalToCycle(
     .limit(1);
 
   if (!cycle) {
-    throw new SandiraError("NOT_FOUND", "Siklus anggaran tidak ditemukan.");
+    throw new SandiraError("NOT_FOUND", "Data anggaran desa tidak ditemukan. Silakan kembali ke beranda lalu pilih desa Anda.");
   }
   assertCycleWriteAccess(session, cycle);
 
@@ -545,7 +545,7 @@ export async function modifyProposalInDraft(
     .limit(1);
 
   if (!cycle) {
-    throw new SandiraError("NOT_FOUND", "Siklus anggaran tidak ditemukan.");
+    throw new SandiraError("NOT_FOUND", "Data anggaran desa tidak ditemukan. Silakan kembali ke beranda lalu pilih desa Anda.");
   }
   assertCycleWriteAccess(session, cycle);
 
@@ -599,7 +599,7 @@ export async function removeProposalInDraft(proposalId: string, session: Session
     .limit(1);
 
   if (!cycle) {
-    throw new SandiraError("NOT_FOUND", "Siklus anggaran tidak ditemukan.");
+    throw new SandiraError("NOT_FOUND", "Data anggaran desa tidak ditemukan. Silakan kembali ke beranda lalu pilih desa Anda.");
   }
   assertCycleWriteAccess(session, cycle);
 

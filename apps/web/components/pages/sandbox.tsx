@@ -67,6 +67,16 @@ export function SandboxView({ initialCase }: { initialCase: CaseSlug | null }) {
     if (cycleId) router.push(`/c/${cycleId}`);
   };
 
+  /** Jalur tercepat: langsung ke halaman memilih sebagai warga di desa contoh. */
+  const practiceVoting = async () => {
+    const cycleId = await run("practice", async () => {
+      const launched = await launchSandbox("sukamaju-2026");
+      await qc.invalidateQueries();
+      return launched.cycleId;
+    });
+    if (cycleId) router.push(`/c/${cycleId}/voting`);
+  };
+
   return (
     <div className="pb-32">
       <section className="relative isolate overflow-hidden bg-ink text-white">
@@ -85,6 +95,10 @@ export function SandboxView({ initialCase }: { initialCase: CaseSlug | null }) {
             <p className="mt-4 max-w-xl text-base text-white/80">
               Data di halaman ini hanya contoh latihan sehingga Anda bebas menekan tombol apa saja tanpa takut mengubah data desa asli.
             </p>
+            <Button variant="primary" size="lg" className="mt-6" onClick={() => void practiceVoting()} disabled={!!busy || !sandboxEnabled}>
+              {busy === "practice" ? <Loader2 className="size-5 animate-spin" /> : null} Latihan memilih usulan <ArrowRight className="size-5" />
+            </Button>
+            <p className="mt-3 text-base text-white/80">Atau atur sendiri desa, tahap, dan peran di bawah ini.</p>
           </div>
         </div>
       </section>
@@ -108,7 +122,7 @@ export function SandboxView({ initialCase }: { initialCase: CaseSlug | null }) {
               >
                 <div className="relative aspect-[16/9] w-full overflow-hidden">
                   <Image src={CASE_PHOTOS[c.slug]!} alt="" fill sizes="(min-width:1024px) 33vw, 100vw" className="object-cover transition duration-700 group-hover:scale-[1.03]" />
-                  <span className="absolute top-3 left-3 rounded-full bg-white/90 px-3 py-1 text-[11px] font-bold tracking-wide text-ink backdrop-blur">{c.badge}</span>
+                  <span className="absolute top-3 left-3 rounded-full bg-white/90 px-3 py-1 text-xs font-bold tracking-wide text-ink backdrop-blur">{c.badge}</span>
                   {active ? (
                     <span className="absolute top-3 right-3 flex size-8 items-center justify-center rounded-full bg-sky text-white">
                       <Check className="size-4" strokeWidth={3} />
@@ -193,7 +207,7 @@ export function SandboxView({ initialCase }: { initialCase: CaseSlug | null }) {
               >
                 <span className="flex items-center justify-between font-bold">
                   {ROLE_LABELS[r]}
-                  {STAGES.find((s) => s.key === stage)?.role === r ? <span className="rounded-full bg-sky-50 px-2 py-0.5 text-[10px] font-bold text-sky-700 uppercase">disarankan</span> : null}
+                  {STAGES.find((s) => s.key === stage)?.role === r ? <span className="rounded-full bg-sky-50 px-2 py-0.5 text-xs font-bold text-sky-700 uppercase">disarankan</span> : null}
                 </span>
                 <span className="text-sm leading-snug text-muted">{ROLE_HINTS[r]}</span>
               </button>

@@ -230,7 +230,7 @@ export function VerifyReportView({ rid, h }: { rid: string; h: string | null }) 
           <div>
             <p className="text-xs font-semibold tracking-[0.16em] uppercase opacity-70">Hasil Pengecekan · {report.number}</p>
             <h1 className="mt-2 text-[clamp(2.25rem,5vw,4rem)] leading-[1] font-extrabold tracking-[-0.04em]">{o ? o.title : "Sedang memeriksa…"}</h1>
-            <p className="mt-3 max-w-2xl text-[15px] leading-relaxed opacity-85">{data?.reason ?? o?.desc}</p>
+            <p className="mt-3 max-w-2xl text-base leading-relaxed opacity-85">{data?.reason ?? o?.desc}</p>
           </div>
         </div>
       </section>
@@ -282,11 +282,11 @@ export function VerifyReportView({ rid, h }: { rid: string; h: string | null }) 
           </div>
           <div className="grid grid-cols-2 gap-3">
             <div className="rounded-2xl bg-ink p-4 text-white">
-              <p className="text-[11px] font-semibold tracking-wider text-white/60 uppercase">Usulan terwujud</p>
+              <p className="text-xs font-semibold tracking-wider text-white/60 uppercase">Usulan terwujud</p>
               <p className="num text-3xl font-bold">{formatPct(report.summary.alignmentScore)}</p>
             </div>
             <div className="rounded-2xl bg-scarlet-50 p-4 text-scarlet-700">
-              <p className="text-[11px] font-semibold tracking-wider uppercase opacity-80">Kegiatan baru</p>
+              <p className="text-xs font-semibold tracking-wider uppercase opacity-80">Kegiatan baru</p>
               <p className="num text-3xl font-bold">{formatRupiahShort(report.summary.injectedTotal)}</p>
             </div>
           </div>

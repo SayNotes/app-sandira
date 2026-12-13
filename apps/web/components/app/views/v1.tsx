@@ -29,6 +29,12 @@ export function V1View() {
     : (board.data?.items ?? []).map((p) => ({ key: p.id, rank: p.rank, code: p.code, title: p.title, category: p.category, location: p.locationTag, estBudget: p.estBudget, votes: p.totalVotes, voters: p.voterCount }));
   const ballots = v1?.ballotCount ?? cycle.stats.ballotCount;
 
+  const checkReceipt = (code: string) =>
+    run("receipt", async () => {
+      const out = await apiSend<{ included: boolean }>("POST", `/api/cycles/${id}/v1/receipt-check`, { receiptHash: code.trim().toLowerCase() });
+      setReceiptResult(out.included);
+    });
+
   /** Verifikasi mandiri: unduh data resmi dari server lalu cek segel keasliannya di browser. */
   const recompute = async () => {
     const res = await fetch(`/api/cycles/${id}/v1/export?format=json`, { cache: "no-store" });
@@ -94,30 +100,33 @@ export function V1View() {
             </Card>
 
             <Card className="p-6 xl:col-span-4">
-              <p className="font-bold">Cek tanda terima suara keluarga</p>
-              <p className="mt-1 text-sm text-muted">Tempel kode tanda terima yang Anda dapat setelah memilih untuk memastikan suara keluarga Anda benar-benar tercatat.</p>
+              <p className="text-lg font-bold">Apakah suara keluarga saya dihitung?</p>
+              {myReceipt ? (
+                <>
+                  <p className="mt-1 text-base text-muted">Tekan tombol ini untuk memastikannya.</p>
+                  <Button variant="dark" size="lg" className="mt-4 w-full" disabled={busy === "receipt"} onClick={() => void checkReceipt(myReceipt)}>
+                    Cek suara saya
+                  </Button>
+                </>
+              ) : (
+              <>
+              <p className="mt-1 text-sm text-muted">Masuk dengan kartu kode Anda, atau tempel kode bukti yang Anda salin setelah memilih.</p>
               <form
                 className="mt-4 flex flex-col gap-3"
                 onSubmit={(e) => {
                   e.preventDefault();
-                  void run("receipt", async () => {
-                    const out = await apiSend<{ included: boolean }>("POST", `/api/cycles/${id}/v1/receipt-check`, { receiptHash: receipt.trim().toLowerCase() });
-                    setReceiptResult(out.included);
-                  });
+                  void checkReceipt(receipt);
                 }}
               >
-                <input value={receipt} onChange={(e) => setReceipt(e.target.value)} placeholder="Tempel kode tanda terima suara Anda di sini…" className={cx(inputClass, "font-mono text-xs")} />
+                <input value={receipt} onChange={(e) => setReceipt(e.target.value)} aria-label="Kode bukti pilihan" placeholder="Tempel kode bukti di sini…" className={cx(inputClass, "font-mono text-xs")} />
                 <div className="flex gap-2">
                   <Button variant="dark" size="sm" type="submit" disabled={receipt.trim().length !== 64 || busy === "receipt"}>
                     Cek sekarang
                   </Button>
-                  {myReceipt ? (
-                    <Button variant="outline" size="sm" onClick={() => setReceipt(myReceipt)}>
-                      Pakai tanda terima saya
-                    </Button>
-                  ) : null}
                 </div>
               </form>
+              </>
+              )}
               {receiptResult !== null ? (
                 <p className={cx("mt-4 flex items-start gap-2 rounded-xl p-3 text-sm font-medium", receiptResult ? "bg-ok-50 text-ok" : "bg-scarlet-50 text-scarlet-700")}>
                   {receiptResult ? <CheckCircle2 className="mt-0.5 size-4 shrink-0" /> : <XCircle className="mt-0.5 size-4 shrink-0" />}
@@ -162,7 +171,7 @@ export function V1View() {
         )}
 
         <Card className="overflow-hidden">
-          <div className="flex items-center justify-between border-b border-line px-5 py-4">
+          <div className="flex flex-wrap items-center gap-2 justify-between border-b border-line px-5 py-4">
             <p className="font-bold">{locked ? "Urutan Resmi Hasil Pilihan Warga" : "Urutan Sementara Sebelum Dikunci"}</p>
             {cycle.v1Hash ? <HashBadge hash={cycle.v1Hash} label="Segel Suara" /> : null}
           </div>

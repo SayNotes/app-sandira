@@ -47,7 +47,7 @@ export function QvPlayground() {
             <div key={item.id} className="flex items-center gap-4 rounded-2xl border border-line bg-white p-4 shadow-soft">
               <span className={cx("size-3 shrink-0 rounded-full", item.color)} aria-hidden />
               <div className="min-w-0 flex-1">
-                <p className="truncate text-[15px] font-semibold">{item.title}</p>
+                <p className="truncate text-base font-semibold">{item.title}</p>
                 <p className="num text-xs text-muted">
                   {v} suara memakai <b className="text-ink">{v * v} poin</b> · tambah 1 suara perlu {nextCost} poin
                 </p>
@@ -114,7 +114,7 @@ export function QvPlayground() {
           {[1, 2, 3, 4, 5].map((n) => (
             <div key={n} className="rounded-xl bg-white/5 py-2">
               <p className="num text-lg font-bold">{n * n} poin</p>
-              <p className="text-[11px] text-white/60">untuk {n} suara</p>
+              <p className="text-xs text-white/60">untuk {n} suara</p>
             </div>
           ))}
         </div>

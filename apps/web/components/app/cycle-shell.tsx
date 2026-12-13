@@ -17,7 +17,7 @@ import {
   UserRound,
   Vote,
 } from "lucide-react";
-import type { AppRole, SandboxRole } from "@sandira/shared/enums";
+import type { AppRole, CycleStatus, SandboxRole } from "@sandira/shared/enums";
 import { CYCLE_STATUSES, CYCLE_STATUS_LABELS, ROLE_LABELS } from "@sandira/shared/enums";
 import { errorMessage } from "@/lib/api/client";
 import { logout, SANDBOX_ROLES, useCycleSummary, useRefreshCycle, useRegions, useSession, useSwitchRole } from "@/lib/api/hooks";
@@ -48,16 +48,28 @@ export function useCycleCtx() {
   return ctx;
 }
 
-const TABS = [
+/** `from`: tahap paling awal menu ini berguna bagi warga. `staffOnly`: khusus pekerjaan petugas. */
+const TABS: Array<{ seg: string; label: string; icon: typeof Vote; from?: CycleStatus; staffOnly?: boolean }> = [
   { seg: "", label: "Ringkasan", icon: LayoutDashboard },
+  { seg: "/voting", label: "Pilih Usulan", icon: Vote, from: "VOTING" },
   { seg: "/usulan", label: "Daftar Usulan", icon: ClipboardList },
-  { seg: "/voting", label: "Pilih Usulan", icon: Vote },
-  { seg: "/v1", label: "Hasil Suara", icon: Lock },
-  { seg: "/v2/unggah", label: "Unggah Anggaran", icon: FileUp },
-  { seg: "/diff", label: "Bandingkan", icon: GitCompareArrows },
+  { seg: "/v1", label: "Hasil Suara", icon: Lock, from: "LOCKED" },
+  { seg: "/v2/unggah", label: "Unggah Anggaran", icon: FileUp, staffOnly: true },
+  { seg: "/diff", label: "Bandingkan", icon: GitCompareArrows, from: "DIFFED" },
+  { seg: "/laporan", label: "Laporan Resmi", icon: FileCheck2, from: "DIFFED" },
   { seg: "/audit", label: "Riwayat", icon: History },
-  { seg: "/laporan", label: "Berita Acara", icon: FileCheck2 },
 ];
+
+/** Warga & pengunjung hanya melihat menu yang sudah ada isinya; petugas tetap melihat semuanya. */
+function visibleTabs(role: AppRole, status: CycleStatus | undefined) {
+  if (role !== "WARGA" && role !== "PUBLIK") return TABS;
+  const now = status ? CYCLE_STATUSES.indexOf(status) : 0;
+  return TABS.filter((t) => {
+    if (t.staffOnly) return false;
+    if (t.seg === "/voting") return status === "VOTING";
+    return !t.from || CYCLE_STATUSES.indexOf(t.from) <= now;
+  });
+}
 
 export const ROLE_HINTS: Record<AppRole, string> = {
   PUBLIK: "Melihat urutan usulan, perbandingan anggaran, riwayat perubahan, dan mengecek keaslian laporan.",
@@ -121,19 +133,19 @@ export function RoleSwitcher({ role, cycleId, isSandbox }: { role: AppRole; cycl
         aria-expanded={open}
         aria-label={`Peran: ${ROLE_LABELS[role]}. ${isSandbox ? "Ganti peran" : "Menu akun"}`}
         onClick={() => setOpen((o) => !o)}
-        className="flex h-10 items-center gap-2.5 rounded-full border border-line-strong bg-white pr-3 pl-1.5 text-sm font-semibold transition hover:border-ink/40"
+        className="flex h-11 items-center gap-2.5 rounded-full border border-line-strong bg-white px-1.5 text-sm sm:pr-3 font-semibold transition hover:border-ink/40"
       >
         <span className="flex size-7 items-center justify-center rounded-full bg-sky text-white">
           <UserRound className="size-4" />
         </span>
         <span className="hidden sm:inline">{ROLE_LABELS[role]}</span>
-        <ChevronDown className="size-4 text-muted" />
+        <ChevronDown className="hidden size-4 text-muted sm:block" />
       </button>
       {open ? (
         <div role="menu" aria-label={isSandbox ? "Ganti peran" : "Menu akun"} className="absolute right-0 z-50 mt-2 w-[min(340px,calc(100vw-2rem))] animate-rise rounded-2xl border border-line bg-white p-2 shadow-lift">
           {isSandbox ? (
             <>
-              <p className="px-3 pt-2 pb-1 text-[11px] font-semibold tracking-[0.14em] text-muted uppercase">Ganti peran simulasi</p>
+              <p className="px-3 pt-2 pb-1 text-xs font-semibold tracking-[0.14em] text-muted uppercase">Ganti peran simulasi</p>
               {SANDBOX_ROLES.map((r) => (
                 <button
                   key={r}
@@ -176,7 +188,7 @@ function StatusRail({ cycle }: { cycle: CycleSummary }) {
         <li key={s} className="flex items-center gap-1.5">
           <span
             className={cx(
-              "rounded-md px-2 py-0.5 text-[11px] font-semibold",
+              "rounded-md px-2 py-0.5 text-xs font-semibold",
               i < current && "bg-sky-50 text-sky-700",
               i === current && "bg-ink text-white",
               i > current && "text-muted/60",
@@ -270,14 +282,14 @@ function ShellInner({ id, children }: { id: string; children: ReactNode }) {
               <span className="h-4 w-40 animate-pulse rounded bg-line" />
             )}
           </div>
-          <div className="flex items-center gap-3">
+          <div className="flex shrink-0 items-center gap-1 sm:gap-3">
             {cycle ? <StatusRail cycle={cycle} /> : null}
             {!loading ? <RoleSwitcher role={sessionRole} cycleId={id} isSandbox={ownSandbox} /> : null}
             <MenuButton tone="dark" />
           </div>
         </div>
-        <nav className="gutter flex gap-1 overflow-x-auto" aria-label="Menu siklus">
-          {TABS.map(({ seg, label, icon: Icon }) => {
+        <nav className="gutter flex gap-1 overflow-x-auto" aria-label="Menu halaman desa">
+          {visibleTabs(role, cycle?.status).map(({ seg, label, icon: Icon }) => {
             const href = `${base}${seg}`;
             const active = seg === "" ? pathname === base : pathname.startsWith(href);
             return (
@@ -286,7 +298,7 @@ function ShellInner({ id, children }: { id: string; children: ReactNode }) {
                 href={href}
                 aria-current={active ? "page" : undefined}
                 className={cx(
-                  "relative flex shrink-0 items-center gap-2 px-3 py-3 text-[13px] font-semibold transition",
+                  "relative flex min-h-12 shrink-0 items-center gap-2 px-3 py-3 text-base font-semibold transition",
                   active ? "text-ink" : "text-muted hover:text-ink",
                 )}
               >
@@ -300,9 +312,9 @@ function ShellInner({ id, children }: { id: string; children: ReactNode }) {
       </div>
 
       {boundElsewhere ? (
-        <div className="gutter flex items-center gap-3 border-b border-line bg-cloud py-2.5 text-[13px] text-muted print:hidden">
-          <p className="min-w-0 flex-1 truncate">
-            Anda melihat halaman desa ini sebagai warga umum. Sesi {isSandbox ? "simulasi" : "kartu suara"} Anda sedang terdaftar di desa lain.
+        <div className="gutter flex flex-col gap-1 border-b border-line bg-cloud py-2.5 sm:flex-row sm:items-center sm:gap-3 text-sm text-muted print:hidden">
+          <p className="min-w-0 flex-1">
+            {isSandbox ? "Latihan" : "Kartu kode"} Anda terdaftar di desa lain. Di sini Anda hanya bisa melihat-lihat.
           </p>
           {session.cycleId ? (
             <Link href={`/c/${session.cycleId}`} className="shrink-0 font-semibold text-sky-700 hover:underline">
@@ -313,10 +325,11 @@ function ShellInner({ id, children }: { id: string; children: ReactNode }) {
       ) : null}
 
       {ownSandbox ? (
-        <div className="gutter flex items-center gap-3 border-b border-sky/15 bg-sky-50 py-2.5 text-[13px] text-sky-900 print:hidden">
-          <span className="rounded-full bg-sky px-2 py-0.5 text-[11px] font-bold tracking-wider text-white uppercase">Simulasi</span>
-          <p className="min-w-0 flex-1 truncate">
-            <b>{name}</b>: {ROLE_HINTS[role]}
+        <div className="gutter flex items-center gap-3 border-b border-sky/15 bg-sky-50 py-2.5 text-sm text-sky-900 print:hidden">
+          <span className="rounded-full bg-sky px-2 py-0.5 text-xs font-bold tracking-wider text-white uppercase">Latihan</span>
+          <p className="min-w-0 flex-1">
+            <b>{name}</b>
+            <span className="hidden sm:inline">: {ROLE_HINTS[role]}</span>
           </p>
           <Link href="/sandbox" className="hidden shrink-0 font-semibold text-sky-700 hover:underline sm:block">
             Ulangi simulasi

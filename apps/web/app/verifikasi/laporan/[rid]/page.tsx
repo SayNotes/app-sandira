@@ -3,10 +3,7 @@ import { VerifyReportView } from "@/components/pages/verify";
 import { SiteFooter } from "@/components/site-footer";
 import { SiteHeader } from "@/components/site-header";
 
-export async function generateMetadata({ params }: { params: Promise<{ rid: string }> }): Promise<Metadata> {
-  const { rid } = await params;
-  return { title: "Hasil cek keaslian Berita Acara" };
-}
+export const metadata: Metadata = { title: "Hasil cek keaslian Berita Acara" };
 
 export default async function VerifyReportPage({ params, searchParams }: { params: Promise<{ rid: string }>; searchParams: Promise<{ h?: string | string[] }> }) {
   const { rid } = await params;

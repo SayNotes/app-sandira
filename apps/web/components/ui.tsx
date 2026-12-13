@@ -31,14 +31,14 @@ const VARIANTS: Record<Variant, string> = {
   light: "bg-white/15 text-white ring-1 ring-white/40 backdrop-blur hover:bg-white/25",
 };
 const SIZES: Record<Size, string> = {
-  sm: "h-9 px-3.5 text-[13px] gap-1.5",
-  md: "h-11 px-5 text-sm gap-2",
-  lg: "h-14 px-7 text-[15px] gap-2.5",
+  sm: "min-h-10 px-4 py-1.5 text-sm gap-1.5",
+  md: "min-h-12 px-5 py-2 text-base gap-2",
+  lg: "min-h-14 px-7 py-2.5 text-base gap-2.5",
 };
 
 export function buttonClass(variant: Variant = "primary", size: Size = "md", extra?: string) {
   return cx(
-    "inline-flex items-center justify-center rounded-full font-semibold whitespace-nowrap transition duration-200 disabled:cursor-not-allowed disabled:opacity-50 active:scale-[0.98]",
+    "inline-flex items-center justify-center rounded-full text-center leading-tight font-semibold transition duration-200 disabled:cursor-not-allowed disabled:opacity-50 active:scale-[0.98]",
     VARIANTS[variant],
     SIZES[size],
     extra,
@@ -69,7 +69,7 @@ export function Eyebrow({ children, tone = "light", className }: { children: Rea
   return (
     <span
       className={cx(
-        "inline-flex w-fit items-center gap-2 self-start rounded-full px-3 py-1 text-[11px] font-semibold tracking-[0.14em] uppercase",
+        "inline-flex w-fit items-center gap-2 self-start rounded-full px-3 py-1 text-xs font-semibold tracking-[0.14em] uppercase",
         tone === "light" ? "border border-line bg-white text-muted" : "border border-white/30 bg-white/10 text-white/85",
         className,
       )}
@@ -150,16 +150,16 @@ export function CycleBadge({ status, className }: { status: CycleStatus; classNa
 
 const inputBase =
   "w-full rounded-xl border border-line-strong bg-white text-ink placeholder:text-muted/70 outline-none transition focus:border-sky focus:ring-4 focus:ring-sky/15 disabled:bg-cloud";
-export const inputClass = `${inputBase} px-3.5 py-2.5 text-sm`;
+export const inputClass = `${inputBase} min-h-12 px-3.5 py-2.5 text-base`;
 /** Masukan besar (token, nomor laporan). */
 export const inputLargeClass = `${inputBase} h-14 px-4 text-lg`;
 
 export function Field({ label, hint, error, children, className }: { label: string; hint?: ReactNode; error?: string | null; children: ReactNode; className?: string }) {
   return (
     <label className={cx("flex flex-col gap-1.5", className)}>
-      <span className="text-[13px] font-semibold text-ink">{label}</span>
+      <span className="text-base font-semibold text-ink">{label}</span>
       {children}
-      {error ? <span className="text-xs font-medium text-scarlet-700">{error}</span> : hint ? <span className="text-xs text-muted">{hint}</span> : null}
+      {error ? <span className="text-sm font-medium text-scarlet-700">{error}</span> : hint ? <span className="text-sm text-muted">{hint}</span> : null}
     </label>
   );
 }

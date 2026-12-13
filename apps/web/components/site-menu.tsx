@@ -5,14 +5,15 @@ import { useEffect, useState } from "react";
 import { createPortal } from "react-dom";
 import { ArrowUpRight, X } from "lucide-react";
 import { LogoMark } from "./brand";
+import { TextSizeButton, TextSizePicker } from "./text-size";
 import { cx } from "./ui";
 
 const LINKS = [
   { href: "/", label: "Beranda", note: "Mengenal Sandira" },
+  { href: "/masuk", label: "Masuk & Pilih Usulan", note: "Pakai kartu kode warga atau akun petugas" },
   { href: "/sandbox", label: "Coba Simulasi", note: "Latihan langsung tanpa perlu akun" },
   { href: "/c/sukamaju-2026", label: "Contoh Desa Sukamaju", note: "Lihat anggaran tahun 2026" },
-  { href: "/masuk", label: "Masuk", note: "Pakai kode warga atau akun petugas" },
-  { href: "/verifikasi/laporan", label: "Cek Keaslian Laporan", note: "Pastikan dokumen Berita Acara asli" },
+  { href: "/verifikasi/laporan", label: "Cek Keaslian Laporan", note: "Pastikan laporan yang Anda terima asli" },
   { href: "/admin", label: "Halaman Pengurus Desa", note: "Kelola musyawarah & cetak kartu kode" },
 ];
 
@@ -37,6 +38,7 @@ export function MenuButton({ tone = "light" }: { tone?: "light" | "dark" }) {
 
   return (
     <>
+      <TextSizeButton tone={tone} />
       <button
         type="button"
         aria-label="Buka menu"
@@ -58,9 +60,9 @@ export function MenuButton({ tone = "light" }: { tone?: "light" | "dark" }) {
               role="dialog"
               aria-modal="true"
               aria-label="Menu utama"
-              className="fixed inset-0 z-[80] flex animate-fade flex-col bg-sky text-white"
+              className="fixed inset-0 z-[80] flex animate-fade flex-col overflow-y-auto bg-sky-700 text-white"
             >
-              <div className="gutter flex h-20 items-center justify-between">
+              <div className="gutter flex h-20 shrink-0 items-center justify-between">
                 <Link
                   href="/"
                   onClick={() => setOpen(false)}
@@ -105,7 +107,10 @@ export function MenuButton({ tone = "light" }: { tone?: "light" | "dark" }) {
                   ))}
                 </ul>
               </nav>
-              <p className="gutter pb-8 text-sm text-white/70">
+              <div className="gutter py-6">
+                <TextSizePicker />
+              </div>
+              <p className="gutter pb-8 text-sm text-white/80">
                 Sandira · Sanding &amp; Suara — Mengawal Usulan Warga Desa Secara Terbuka
               </p>
             </div>,
