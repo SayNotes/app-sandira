@@ -46,6 +46,28 @@ export function ProposalsView() {
 
   const newDraft = (): Draft => ({ id: null, code: "otomatis", title: "", description: "", category: "INFRASTRUKTUR", locationTag: "", estBudget: 0, proposer: "" });
 
+  const rowActions = (p: (typeof proposals)[number]) => (
+    <>
+      <button type="button" aria-label={`Ubah ${p.title}`} onClick={() => setEditing({ id: p.id, code: p.code, title: p.title, description: p.description ?? "", category: p.category, locationTag: p.locationTag, estBudget: p.estBudget, proposer: p.proposer ?? "" })} className="flex size-11 items-center justify-center rounded-full ring-1 ring-line hover:bg-white">
+        <Pencil className="size-4" />
+      </button>
+      <button
+        type="button"
+        aria-label={`Hapus ${p.title}`}
+        disabled={!!busy}
+        onClick={() => {
+          if (window.confirm(`Hapus usulan “${p.title}”?`)) void run("del", async () => {
+              await apiSend("DELETE", `/api/proposals/${p.id}`);
+              await refresh();
+            }, "Usulan dihapus.");
+        }}
+        className="flex size-11 items-center justify-center rounded-full text-scarlet-700 ring-1 ring-line hover:bg-scarlet-50"
+      >
+        <Trash2 className="size-4" />
+      </button>
+    </>
+  );
+
   return (
     <>
       <PageHeader
@@ -59,11 +81,11 @@ export function ProposalsView() {
           ) : null
         }
       >
-        <div className="mt-6 grid gap-4 md:grid-cols-[1fr_auto]">
+        <div className="mt-6 grid gap-4 lg:grid-cols-[1fr_auto] lg:items-center">
           <div className="flex flex-col gap-3 sm:flex-row">
             <label className="relative flex-1">
               <Search className="pointer-events-none absolute top-1/2 left-3.5 size-4 -translate-y-1/2 text-muted" />
-              <input value={query} onChange={(e) => setQuery(e.target.value)} placeholder="Cari nomor, nama kegiatan, lokasi (RT/RW), atau pengusul…" className={cx(inputClass, "pl-10")} />
+              <input value={query} onChange={(e) => setQuery(e.target.value)} placeholder="Cari kegiatan atau lokasi…" aria-label="Cari usulan berdasarkan nomor, nama kegiatan, lokasi, atau pengusul" className={cx(inputClass, "pl-10")} />
             </label>
             <select value={category} onChange={(e) => setCategory(e.target.value as Category | "ALL")} className={cx(inputClass, "sm:w-60")} aria-label="Pilih bidang kegiatan">
               <option value="ALL">Semua bidang kegiatan</option>
@@ -74,8 +96,8 @@ export function ProposalsView() {
               ))}
             </select>
           </div>
-          <div className="min-w-[260px] rounded-xl border border-line bg-cloud px-4 py-2.5">
-            <div className="flex items-baseline justify-between text-xs text-muted">
+          <div className="rounded-xl border border-line bg-cloud px-4 py-2.5">
+            <div className="flex items-baseline justify-between gap-4 text-xs text-muted">
               <span>Total perkiraan biaya dibanding dana desa</span>
               <span className="num font-semibold text-ink">{ratio.toFixed(0)}%</span>
             </div>
@@ -105,9 +127,48 @@ export function ProposalsView() {
             {proposals.length === 0 ? "Tambahkan usulan kegiatan hasil musyawarah warga. Minimal 2 usulan sebelum pemungutan suara dimulai." : "Coba gunakan kata pencarian lain atau pilih semua bidang kegiatan."}
           </EmptyState>
         ) : (
-          <Card className="overflow-hidden">
+          <>
+          {/* HP & tablet: kartu ringkas, tanpa perlu menggeser tabel ke samping */}
+          <ul className="grid gap-3 md:grid-cols-2 lg:hidden">
+            {list.map((p) => (
+              <li key={p.id}>
+                <Card className="flex h-full flex-col gap-3 p-4">
+                  <div className="flex items-start justify-between gap-3">
+                    <div className="min-w-0">
+                      <p className="flex flex-wrap items-center gap-x-2 text-xs text-muted">
+                        {showVotes ? <span className="num text-sm font-bold text-sky-700">#{p.rankOrder ?? "—"}</span> : null}
+                        <span className="font-mono">{p.code}</span>
+                      </p>
+                      <p className="mt-0.5 text-base leading-snug font-semibold">{p.title}</p>
+                    </div>
+                    {editable ? <div className="flex shrink-0 gap-1.5">{rowActions(p)}</div> : null}
+                  </div>
+                  {p.description ? <p className="line-clamp-3 text-sm leading-relaxed text-muted">{p.description}</p> : null}
+                  <p className="text-sm text-ink-soft">
+                    {p.locationTag} · {CATEGORY_LABELS[p.category]}
+                    {p.proposer ? <span className="block text-muted">Diusulkan oleh: {p.proposer}</span> : null}
+                  </p>
+                  <dl className="mt-auto grid grid-cols-2 gap-3 border-t border-line pt-3 text-sm">
+                    <div>
+                      <dt className="text-xs text-muted">Perkiraan biaya</dt>
+                      <dd className="num font-bold">{formatRupiah(p.estBudget)}</dd>
+                    </div>
+                    {showVotes ? (
+                      <div>
+                        <dt className="text-xs text-muted">Suara</dt>
+                        <dd className="num font-bold">
+                          {formatNumber(p.qvTotalVotes)} <span className="font-normal text-muted">({p.qvVoterCount} keluarga)</span>
+                        </dd>
+                      </div>
+                    ) : null}
+                  </dl>
+                </Card>
+              </li>
+            ))}
+          </ul>
+          <Card className="hidden overflow-hidden lg:block">
             <div className="overflow-x-auto">
-              <table className="w-full min-w-[900px] text-left text-sm">
+              <table className="w-full text-left text-sm">
                 <thead className="border-b border-line bg-cloud text-xs font-semibold tracking-wide text-muted uppercase">
                   <tr>
                     {showVotes ? <th className="px-5 py-3">Urutan</th> : null}
@@ -142,23 +203,7 @@ export function ProposalsView() {
                       {editable ? (
                         <td className="px-5 py-4">
                           <div className="flex justify-end gap-1.5">
-                            <button type="button" aria-label={`Ubah ${p.title}`} onClick={() => setEditing({ id: p.id, code: p.code, title: p.title, description: p.description ?? "", category: p.category, locationTag: p.locationTag, estBudget: p.estBudget, proposer: p.proposer ?? "" })} className="flex size-9 items-center justify-center rounded-full ring-1 ring-line hover:bg-white">
-                              <Pencil className="size-4" />
-                            </button>
-                            <button
-                              type="button"
-                              aria-label={`Hapus ${p.title}`}
-                              disabled={!!busy}
-                              onClick={() => {
-                                if (window.confirm(`Hapus usulan “${p.title}”?`)) void run("del", async () => {
-                                    await apiSend("DELETE", `/api/proposals/${p.id}`);
-                                    await refresh();
-                                  }, "Usulan dihapus.");
-                              }}
-                              className="flex size-9 items-center justify-center rounded-full text-scarlet-700 ring-1 ring-line hover:bg-scarlet-50"
-                            >
-                              <Trash2 className="size-4" />
-                            </button>
+                            {rowActions(p)}
                           </div>
                         </td>
                       ) : null}
@@ -168,6 +213,7 @@ export function ProposalsView() {
               </table>
             </div>
           </Card>
+          </>
         )}
         {cycle.status === "DRAFT" && can("voting.open") ? (
           <Notice
@@ -238,7 +284,7 @@ function ProposalDrawer({ draft, isNew, onClose, onSave, busy }: { draft: Draft 
   return (
     <Drawer open={!!draft} onClose={onClose} title={isNew ? "Tambah usulan kegiatan" : `Ubah usulan ${form.code}`}>
       <form
-        className="flex flex-col gap-5 p-6"
+        className="flex flex-col gap-5 p-4 sm:p-6"
         onSubmit={(e) => {
           e.preventDefault();
           onSave({ ...form, locationTag: form.locationTag.trim().toUpperCase() || "SELURUH WILAYAH" });
@@ -284,15 +330,15 @@ function ProposalDrawer({ draft, isNew, onClose, onSave, busy }: { draft: Draft 
             <input value={form.proposer} onChange={(e) => set("proposer", e.target.value)} placeholder="Warga RW 03 / Ibu-ibu PKK" className={inputClass} />
           </Field>
         </div>
-        <div className="flex items-center justify-between gap-3 border-t border-line pt-5">
+        <div className="flex flex-col gap-4 border-t border-line pt-5 sm:flex-row sm:items-center sm:justify-between">
           <p className="flex items-center gap-2 text-xs text-muted">
             <Lock className="size-3.5" /> Tidak bisa diubah lagi setelah pemungutan suara dibuka.
           </p>
-          <div className="flex gap-2">
+          <div className="grid shrink-0 grid-cols-[auto_1fr] gap-2 sm:flex">
             <Button variant="ghost" onClick={onClose}>
               Batal
             </Button>
-            <button type="submit" disabled={busy} className="inline-flex h-11 items-center gap-2 rounded-full bg-scarlet px-5 text-sm font-semibold text-white hover:bg-scarlet-600 disabled:opacity-50">
+            <button type="submit" disabled={busy} className="inline-flex min-h-12 items-center justify-center gap-2 rounded-full bg-scarlet px-5 text-sm font-semibold text-white hover:bg-scarlet-600 disabled:opacity-50">
               Simpan usulan
             </button>
           </div>

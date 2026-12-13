@@ -147,7 +147,7 @@ export function DiffView() {
               <p className="num mt-2 text-4xl font-bold tracking-tight text-scarlet">{formatRupiahShort(summary.injectedTotal)}</p>
               <p className="mt-1 text-sm text-muted">{summary.counts.INJECTED} kegiatan masuk anggaran akhir tanpa ada di daftar usulan warga.</p>
             </div>
-            <button type="button" onClick={() => setParam("status", "INJECTED")} className="self-start text-sm font-semibold text-inject hover:underline">
+            <button type="button" onClick={() => setParam("status", "INJECTED")} className="min-h-11 self-start text-sm font-semibold text-inject hover:underline">
               Lihat kegiatan baru →
             </button>
           </Card>
@@ -178,7 +178,7 @@ export function DiffView() {
 
         <CategoryChart items={data.categoryBreakdown} />
 
-        <div className="flex gap-2 overflow-x-auto pb-1" role="tablist" aria-label="Saring status">
+        <div className="no-scrollbar -mx-5 flex gap-2 overflow-x-auto px-5 py-1 md:-mx-8 md:px-8 xl:mx-0 xl:px-0" role="tablist" aria-label="Saring status">
           {FILTERS.map((f) => {
             const active = filter === f.key;
             const n = countFor(f.key);
@@ -190,7 +190,7 @@ export function DiffView() {
                 type="button"
                 onClick={() => setParam("status", f.key === "ALL" ? null : f.key)}
                 className={cx(
-                  "flex shrink-0 items-center gap-2 rounded-full px-4 py-2 text-sm font-semibold ring-1 transition",
+                  "flex min-h-11 shrink-0 items-center gap-2 rounded-full px-4 py-2 text-sm font-semibold ring-1 transition",
                   active ? "bg-ink text-white ring-ink" : "bg-white text-ink ring-line hover:ring-ink/30",
                 )}
               >
@@ -230,21 +230,21 @@ function ScoreCard({ data }: { data: DiffViewData }) {
   const r = 52;
   const c = 2 * Math.PI * r;
   return (
-    <Card className="relative flex flex-col gap-6 overflow-hidden border-0 bg-ink p-6 text-white sm:flex-row sm:items-center lg:col-span-5">
-      <svg viewBox="0 0 120 120" className="size-36 shrink-0 -rotate-90" aria-hidden>
+    <Card className="relative grid grid-cols-[auto_minmax(0,1fr)] items-center gap-x-4 gap-y-3 overflow-hidden border-0 bg-ink p-5 text-white sm:gap-x-6 sm:p-6 lg:col-span-5">
+      <svg viewBox="0 0 120 120" className="size-20 shrink-0 sm:row-span-2 sm:size-36 lg:size-24 xl:size-36 -rotate-90" aria-hidden>
         <circle cx="60" cy="60" r={r} fill="none" stroke="rgb(255 255 255 / 0.1)" strokeWidth="12" />
         <circle cx="60" cy="60" r={r} fill="none" stroke="#2C99D6" strokeWidth="12" strokeLinecap="round" strokeDasharray={`${(s.alignmentScore / 100) * c} ${c}`} className="transition-[stroke-dasharray] duration-700" />
       </svg>
-      <div>
-        <p className="flex items-center gap-2 text-xs font-semibold tracking-wider text-white/60 uppercase">
+      <div className="sm:self-end">
+        <p className="flex flex-wrap items-center gap-x-2 gap-y-1 text-xs font-semibold tracking-wider text-white/60 uppercase">
           Kesesuaian dengan Usulan Warga
           {s.isProvisional ? <span className="rounded-full bg-warn px-2 py-0.5 text-xs text-white normal-case">sementara</span> : null}
         </p>
-        <p className="num mt-1 text-5xl font-bold tracking-tight">{formatPct(s.alignmentScore)}</p>
-        <p className="mt-2 max-w-sm text-sm leading-relaxed text-white/65">
-          Seberapa banyak dari {s.topCount} usulan utama pilihan warga yang benar-benar masuk ke anggaran akhir desa. Disetujui penuh dihitung utuh, berubah biaya dihitung setengah, dan dicoret dihitung nol.
-        </p>
+        <p className="num mt-1 text-4xl font-bold tracking-tight sm:text-5xl">{formatPct(s.alignmentScore)}</p>
       </div>
+      <p className="col-span-2 max-w-sm text-sm leading-relaxed text-white/65 sm:col-span-1 sm:col-start-2 sm:self-start">
+          Seberapa banyak dari {s.topCount} usulan utama pilihan warga yang benar-benar masuk ke anggaran akhir desa. Disetujui penuh dihitung utuh, berubah biaya dihitung setengah, dan dicoret dihitung nol.
+      </p>
     </Card>
   );
 }
@@ -258,7 +258,7 @@ function CategoryChart({ items }: { items: CategoryBreakdown[] }) {
   })).filter((d) => d.v1 + d.v2 > 0);
   const max = Math.max(1, ...data.flatMap((d) => [d.v1, d.v2]));
   return (
-    <Card className="p-6">
+    <Card className="p-5 sm:p-6">
       <div className="flex flex-col justify-between gap-2 sm:flex-row sm:items-center">
         <p className="font-bold">Perbandingan dana per bidang kegiatan</p>
         <p className="flex items-center gap-4 text-xs text-muted">
@@ -268,8 +268,8 @@ function CategoryChart({ items }: { items: CategoryBreakdown[] }) {
       </div>
       <div className="mt-5 grid grid-cols-1 gap-x-10 gap-y-4 md:grid-cols-2">
         {data.map((d) => (
-          <div key={d.cat} className="grid grid-cols-[6.5rem_minmax(0,1fr)] items-center gap-3 text-sm sm:grid-cols-[9rem_minmax(0,1fr)]">
-            <span className="truncate text-muted" title={CATEGORY_LABELS[d.cat]}>{CATEGORY_LABELS[d.cat]}</span>
+          <div key={d.cat} className="grid grid-cols-1 items-center gap-x-3 gap-y-1.5 text-sm sm:grid-cols-[9rem_minmax(0,1fr)]">
+            <span className="text-muted max-sm:font-medium max-sm:text-ink sm:truncate" title={CATEGORY_LABELS[d.cat]}>{CATEGORY_LABELS[d.cat]}</span>
             <div className="flex flex-col gap-1">
               {[
                 { value: d.v1, bar: "bg-sky" },
@@ -298,21 +298,22 @@ function DiffRowItem({ row, onOpen }: { row: Row; onOpen: () => void }) {
   const style = DIFF_STYLE[row.status];
   return (
     <li>
-      <button type="button" onClick={onOpen} className="group grid w-full grid-cols-1 text-left transition hover:bg-cloud/80 md:grid-cols-[minmax(0,1fr)_13rem_minmax(0,1fr)]">
-        <div className={cx("relative border-l-4 px-5 py-4", a ? "border-transparent" : "border-transparent")}>
-          <span className={cx("absolute inset-y-0 left-0 w-1", style.bar)} aria-hidden />
+      <button type="button" onClick={onOpen} className="group relative grid w-full grid-cols-1 text-left transition hover:bg-cloud/80 md:grid-cols-[minmax(0,1fr)_13rem_minmax(0,1fr)]">
+        <span className={cx("absolute inset-y-0 left-0 w-1", style.bar)} aria-hidden />
+        <div className="px-5 pt-4 pb-3 md:pl-6 md:py-4">
+          <p className="mb-0.5 text-xs font-semibold text-sky-700 md:hidden">Usulan warga{a ? ` · urutan #${a.rank}` : ""}</p>
           {a ? (
             <div className="flex gap-3">
-              <span className="num w-8 shrink-0 pt-0.5 font-mono text-xs text-muted">#{a.rank}</span>
+              <span className="num hidden w-8 shrink-0 pt-0.5 font-mono text-xs text-muted md:block">#{a.rank}</span>
               <div className="min-w-0">
                 <p className={cx("font-semibold", row.status === "DROPPED" && "text-scarlet-700 line-through decoration-scarlet/40")}>{a.title}</p>
                 <p className="num mt-0.5 text-xs text-muted">
-                  {a.code} · {a.location} · {formatRupiah(a.budget)} · {a.votes} suara
+                  {a.code} · {a.location} · {formatRupiah(a.budget)} · <span className="whitespace-nowrap">{a.votes} suara</span>
                 </p>
               </div>
             </div>
           ) : (
-            <p className="pl-11 text-xs text-muted/70 italic">Tidak ada di daftar usulan warga</p>
+            <p className="text-sm text-muted italic md:pl-11 md:text-xs">Tidak ada di daftar usulan warga</p>
           )}
         </div>
         <div className="flex flex-row flex-wrap items-center gap-2 px-5 pb-3 md:flex-col md:justify-center md:px-3 md:py-4">
@@ -329,9 +330,10 @@ function DiffRowItem({ row, onOpen }: { row: Row; onOpen: () => void }) {
           </span>
         </div>
         <div className="px-5 pb-4 md:py-4">
+          <p className="mb-0.5 text-xs font-semibold text-ink-soft md:hidden">Anggaran akhir desa{b ? ` · baris ${b.sourceRow}` : ""}</p>
           {b ? (
             <div className="flex gap-3">
-              <span className="num w-14 shrink-0 pt-0.5 text-xs text-muted">Baris {b.sourceRow}</span>
+              <span className="num hidden w-14 shrink-0 pt-0.5 text-xs text-muted md:block">Baris {b.sourceRow}</span>
               <div className="min-w-0">
                 <p className={cx("font-semibold", row.status === "INJECTED" && "text-inject")}>{b.title}</p>
                 <p className="num mt-0.5 text-xs text-muted">
@@ -341,7 +343,7 @@ function DiffRowItem({ row, onOpen }: { row: Row; onOpen: () => void }) {
               </div>
             </div>
           ) : (
-            <p className="text-xs text-muted/70 italic md:pl-13">Tidak masuk ke anggaran akhir desa</p>
+            <p className="text-sm text-muted italic md:pl-13 md:text-xs">Tidak masuk ke anggaran akhir desa</p>
           )}
           <div className="mt-2 flex flex-wrap gap-1.5 md:pl-13">
             {row.reviewState === "PENDING" ? (
@@ -413,8 +415,8 @@ function RowDrawer({ row, rows, onClose }: { row: Row | null; rows: Row[]; onClo
   };
 
   return (
-    <Drawer open onClose={onClose} width="max-w-2xl" title={<span className="flex items-center gap-3"><StatusChip status={row.status} deltaPct={row.deltaPct} /> <span className="truncate">{a?.title ?? b?.title}</span></span>}>
-      <div className="flex flex-col gap-6 p-6">
+    <Drawer open onClose={onClose} width="max-w-2xl" title={<span className="flex flex-col items-start gap-1.5 sm:flex-row sm:items-center sm:gap-3"><StatusChip status={row.status} deltaPct={row.deltaPct} /> <span className="line-clamp-2 leading-snug">{a?.title ?? b?.title}</span></span>}>
+      <div className="flex flex-col gap-4 p-4 sm:gap-6 sm:p-6">
         <div className="grid gap-3 sm:grid-cols-2">
           <div className="rounded-2xl border border-line bg-white p-4">
             <p className="text-xs font-semibold tracking-wider text-sky-700 uppercase">Usulan Warga</p>
@@ -464,7 +466,7 @@ function RowDrawer({ row, rows, onClose }: { row: Row | null; rows: Row[]; onClo
         {/* pencocokan */}
         {row.v1 && row.v2 ? (
           <section className="rounded-2xl border border-line bg-white p-4">
-            <div className="flex items-center justify-between">
+            <div className="flex flex-wrap items-center justify-between gap-x-3 gap-y-1">
               <p className="font-bold">Pemeriksaan kesamaan kegiatan</p>
               <span className="text-xs text-muted">
                 {row.matchMethod === "CODE" ? "Nomor usulan sama persis" : row.matchMethod === "MANUAL" ? "Dipasangkan langsung oleh BPD" : `Kemiripan nama kegiatan ${Math.round((row.confidence ?? 0) * 100)}%`}
@@ -479,7 +481,7 @@ function RowDrawer({ row, rows, onClose }: { row: Row | null; rows: Row[]; onClo
               <div className="mt-4 flex flex-col gap-3">
                 <Notice tone="warn" title="Perlu diperiksa Pengawas Desa (BPD).">Nama kegiatan di usulan warga dan di anggaran desa cukup mirip (55%–80%), tetapi belum tentu sama. Nilai kesesuaian masih sementara sampai BPD memastikan.</Notice>
                 {canReview ? (
-                  <div className="flex gap-2">
+                  <div className="flex flex-col gap-2 sm:flex-row">
                     <Button variant="sky" size="sm" disabled={!!busy} onClick={() => run("confirm", () => mutate(() => apiSend("POST", `/api/diff/${row.id}/review`, { decision: "CONFIRM" })), "Kegiatan dipastikan sama oleh BPD.")}>
                       <Check className="size-4" /> Ya, ini kegiatan yang sama
                     </Button>
@@ -520,7 +522,7 @@ function RowDrawer({ row, rows, onClose }: { row: Row | null; rows: Row[]; onClo
         {/* alasan resmi */}
         {requiresOfficialReason(row.status) ? (
           <section className="rounded-2xl border border-line bg-white p-4">
-            <div className="flex items-center justify-between">
+            <div className="flex flex-wrap items-center justify-between gap-x-3 gap-y-1">
               <p className="font-bold">Penjelasan resmi perangkat desa</p>
               {reason ? <span className="text-xs text-muted">perubahan ke-{reason.version}</span> : <span className="rounded-full bg-scarlet-50 px-2 py-0.5 text-xs font-semibold text-scarlet-700">Belum Ada Penjelasan</span>}
             </div>
@@ -574,9 +576,9 @@ function RowDrawer({ row, rows, onClose }: { row: Row | null; rows: Row[]; onClo
                   <textarea rows={4} value={note} maxLength={MAX_REASON_NOTE_LENGTH} onChange={(e) => setNote(e.target.value)} placeholder="Contoh: Dana Desa tahun 2026 berkurang 12%, sehingga perbaikan jalan dibagi menjadi dua tahap. Sisa sepanjang 150 meter akan dilanjutkan tahun depan." className={inputClass} />
                 </Field>
                 <Field label="Tautan dokumen musyawarah (tidak wajib)" hint="Awali alamat tautan dengan https://" error={link.trim() && !link.trim().startsWith("https://") ? "Tautan harus diawali https://." : null}>
-                  <input type="url" value={link} onChange={(e) => setLink(e.target.value)} placeholder="https://…/berita-acara-musdes.pdf" className={inputClass} />
+                  <input type="url" value={link} onChange={(e) => setLink(e.target.value)} placeholder="https://…" className={inputClass} />
                 </Field>
-                <Button type="submit" variant="primary" disabled={!!busy || note.trim().length < MIN_REASON_NOTE_LENGTH || (link.trim() !== "" && !link.trim().startsWith("https://"))} className="self-start">
+                <Button type="submit" variant="primary" disabled={!!busy || note.trim().length < MIN_REASON_NOTE_LENGTH || (link.trim() !== "" && !link.trim().startsWith("https://"))} className="sm:self-start">
                   {reason ? "Simpan perbaikan penjelasan" : "Simpan penjelasan"}
                 </Button>
               </form>
@@ -598,7 +600,7 @@ function RowDrawer({ row, rows, onClose }: { row: Row | null; rows: Row[]; onClo
                 {c.answer ? (
                   <p className="mt-2 border-l-2 border-sky pl-3"><b>Perangkat Desa:</b> {c.answer}</p>
                 ) : can("clarify.answer") ? (
-                  <form className="mt-2 flex gap-2" onSubmit={(e) => { e.preventDefault(); void run("answer", () => mutate(() => apiSend("PATCH", `/api/clarifications/${c.id}`, { answer: (answers[c.id] ?? "").trim(), status: "ANSWERED" })), "Jawaban berhasil dikirim."); }}>
+                  <form className="mt-2 flex flex-col gap-2 sm:flex-row" onSubmit={(e) => { e.preventDefault(); void run("answer", () => mutate(() => apiSend("PATCH", `/api/clarifications/${c.id}`, { answer: (answers[c.id] ?? "").trim(), status: "ANSWERED" })), "Jawaban berhasil dikirim."); }}>
                     <input value={answers[c.id] ?? ""} onChange={(e) => setAnswers({ ...answers, [c.id]: e.target.value })} placeholder="Tulis jawaban untuk warga…" className={inputClass} />
                     <Button type="submit" variant="dark" size="sm" disabled={!!busy || (answers[c.id] ?? "").trim().length < 10}>Jawab</Button>
                   </form>
@@ -611,7 +613,7 @@ function RowDrawer({ row, rows, onClose }: { row: Row | null; rows: Row[]; onClo
           {can("clarify.ask") && (cycle.status === "DIFFED" || cycle.status === "PUBLISHED") ? (
             <form className="mt-3 flex flex-col gap-2" onSubmit={(e) => { e.preventDefault(); void run("ask", async () => { await mutate(() => apiSend("POST", `/api/diff/${row.id}/clarifications`, { question: question.trim() })); setQuestion(""); }, "Pertanyaan terkirim ke perangkat desa."); }}>
               <textarea rows={2} value={question} onChange={(e) => setQuestion(e.target.value)} placeholder="Tulis pertanyaan Anda, misalnya: Mengapa usulan ini dicoret? Apakah akan diajukan lagi tahun depan?" className={inputClass} />
-              <Button type="submit" variant="sky" size="sm" disabled={!!busy || question.trim().length < 10} className="self-start">Kirim pertanyaan</Button>
+              <Button type="submit" variant="sky" size="sm" disabled={!!busy || question.trim().length < 10} className="sm:self-start">Kirim pertanyaan</Button>
             </form>
           ) : null}
         </section>

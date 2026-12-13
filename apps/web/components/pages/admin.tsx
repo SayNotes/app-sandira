@@ -205,7 +205,7 @@ function TaskSection({
                       <p className="mt-1 text-sm text-muted">{t.desc}</p>
                     </div>
                   </div>
-                  <ButtonLink href={t.href} onClick={t.href.startsWith("#") ? () => onPickCycle(t.cycleId) : undefined} variant="outline" size="sm" className="mt-auto self-start">
+                  <ButtonLink href={t.href} onClick={t.href.startsWith("#") ? () => onPickCycle(t.cycleId) : undefined} variant="outline" size="sm" className="mt-auto sm:self-start">
                     {t.cta} <ArrowRight className="size-3.5" />
                   </ButtonLink>
                 </Card>
@@ -313,7 +313,7 @@ function CycleRow({ cycle, stats, busy, run, refresh }: { cycle: PublicCycleItem
           ))}
         </div>
         {stats ? <CycleFigures cycle={cycle} stats={stats} /> : null}
-        <div className="flex flex-wrap items-center gap-2">
+        <div className="grid gap-2 sm:flex sm:flex-wrap sm:items-center">
           {action.href !== undefined ? (
             <ButtonLink href={action.href} variant="outline" size="sm">
               {action.label} <ArrowRight className="size-3.5" />
@@ -399,7 +399,7 @@ function CreateCycleForm({ regions, onCreate, busy }: { regions: RegionDto[]; on
                   <option value="KELURAHAN">Kelurahan</option>
                 </select>
               </Field>
-              <Field label="Nama desa / kelurahan">
+              <Field label="Nama wilayah">
                 <input required minLength={3} value={form.name} onChange={(e) => set("name", e.target.value)} placeholder="Mekarsari" className={inputClass} />
               </Field>
             </div>

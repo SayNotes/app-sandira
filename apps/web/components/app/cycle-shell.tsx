@@ -250,6 +250,14 @@ function ShellInner({ id, children }: { id: string; children: ReactNode }) {
   const pathname = usePathname();
   const base = `/c/${id}`;
   const cycle = cycleQ.data ?? null;
+  // Di HP tab tidak muat semua: geser deretannya supaya tab yang sedang dibuka selalu terlihat.
+  const navRef = useRef<HTMLElement>(null);
+  const tabsReady = !!cycle && !loading;
+  useEffect(() => {
+    const nav = navRef.current;
+    const tab = nav?.querySelector<HTMLElement>("[aria-current='page']");
+    if (nav && tab) nav.scrollTo({ left: tab.offsetLeft - (nav.clientWidth - tab.offsetWidth) / 2 });
+  }, [pathname, sessionRole, tabsReady]);
   const name = session.userName ?? ROLE_LABELS[sessionRole];
   const ownSandbox = isSandbox && session.cycleId === id;
   // Sesi sandbox & token warga terikat ke satu siklus; di siklus lain mereka hanya publik.
@@ -259,23 +267,24 @@ function ShellInner({ id, children }: { id: string; children: ReactNode }) {
   return (
     <div className="app-shell flex min-h-svh flex-col">
       <div className="sticky top-0 z-40 border-b border-line bg-white/90 backdrop-blur-xl print:hidden">
-        <div className="gutter flex h-16 items-center justify-between gap-4">
-          <div className="flex min-w-0 items-center gap-4">
+        <div className="gutter flex h-16 items-center justify-between gap-2 sm:gap-4">
+          <div className="flex min-w-0 items-center gap-2.5 sm:gap-4">
             <Link href="/" className="flex shrink-0 items-center gap-2.5 font-bold tracking-tight">
               <LogoMark /> <span className="hidden sm:inline">Sandira</span>
             </Link>
-            <span className="h-6 w-px bg-line" />
+            <span className="hidden h-6 w-px bg-line sm:block" />
             {cycle ? (
               <div className="flex min-w-0 items-center gap-3">
                 <div className="min-w-0">
                   <p className="truncate text-sm leading-tight font-bold">
-                    {cycle.region.name} <span className="font-medium text-muted">· {cycle.year}</span>
+                    {cycle.region.name} <span className="hidden font-medium text-muted sm:inline">· {cycle.year}</span>
                   </p>
                   <p className="truncate text-xs text-muted">
+                    <span className="sm:hidden">{cycle.year} · </span>
                     {[cycle.region.district, cycle.region.regency].filter(Boolean).join(", ")}
                   </p>
                 </div>
-                <span className="hidden md:block">
+                <span className="hidden lg:block">
                   <CycleBadge status={cycle.status} />
                 </span>
               </div>
@@ -283,13 +292,13 @@ function ShellInner({ id, children }: { id: string; children: ReactNode }) {
               <span className="h-4 w-40 animate-pulse rounded bg-line" />
             )}
           </div>
-          <div className="flex shrink-0 items-center gap-1 sm:gap-3">
+          <div className="flex shrink-0 items-center sm:gap-3">
             {cycle ? <StatusRail cycle={cycle} /> : null}
             {!loading ? <RoleSwitcher role={sessionRole} cycleId={id} isSandbox={ownSandbox} /> : null}
             <MenuButton tone="dark" />
           </div>
         </div>
-        <nav className="gutter flex gap-1 overflow-x-auto" aria-label="Menu halaman desa">
+        <nav ref={navRef} className="gutter no-scrollbar flex overflow-x-auto max-lg:[mask-image:linear-gradient(to_right,#000_calc(100%-1.75rem),transparent)] sm:gap-1" aria-label="Menu halaman desa">
           {visibleTabs(role, cycle?.status).map(({ seg, label, icon: Icon }) => {
             const href = `${base}${seg}`;
             const active = seg === "" ? pathname === base : pathname.startsWith(href);
@@ -299,13 +308,13 @@ function ShellInner({ id, children }: { id: string; children: ReactNode }) {
                 href={href}
                 aria-current={active ? "page" : undefined}
                 className={cx(
-                  "relative flex min-h-12 shrink-0 items-center gap-2 px-3 py-3 text-base font-semibold transition",
+                  "relative flex min-h-12 shrink-0 items-center gap-2 px-3 py-3 text-base font-semibold transition first:-ml-3",
                   active ? "text-ink" : "text-muted hover:text-ink",
                 )}
               >
                 <Icon className={cx("size-4", active ? "text-sky" : "")} />
                 {label}
-                {active ? <span className="absolute inset-x-2 bottom-0 h-[2.5px] rounded-full bg-sky" /> : null}
+                {active ? <span className="absolute inset-x-3 bottom-0 h-[2.5px] rounded-full bg-sky" /> : null}
               </Link>
             );
           })}

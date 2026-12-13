@@ -93,7 +93,7 @@ export function AuditView() {
         <div className="flex flex-col gap-4 xl:sticky xl:top-[150px] xl:col-span-4 xl:self-start">
           <Card className={cx("overflow-hidden border-0 p-6 text-white", result && !result.valid ? "bg-scarlet-700" : "bg-ink")}>
             <div className="flex items-center gap-3">
-              <span className={cx("flex size-11 items-center justify-center rounded-xl", result && !result.valid ? "bg-white/15" : "bg-sky")}>
+              <span className={cx("flex size-11 shrink-0 items-center justify-center rounded-xl", result && !result.valid ? "bg-white/15" : "bg-sky")}>
                 {result && !result.valid ? <ShieldAlert className="size-6" /> : <ShieldCheck className="size-6" />}
               </span>
               <div>
@@ -156,7 +156,7 @@ export function AuditView() {
                 </option>
               ))}
             </select>
-            <input value={query} onChange={(e) => setQuery(e.target.value)} placeholder="Cari nomor catatan, kegiatan, atau kode segel…" className={inputClass} />
+            <input value={query} onChange={(e) => setQuery(e.target.value)} placeholder="Cari catatan…" aria-label="Cari nomor catatan, kegiatan, atau kode segel" className={inputClass} />
           </div>
 
           <ol className="relative flex flex-col">
@@ -164,7 +164,7 @@ export function AuditView() {
               const broken = brokenSeq !== null && e.seq >= brokenSeq;
               const origin = brokenSeq === e.seq;
               return (
-                <li key={e.seq} className="relative flex gap-4 pb-4">
+                <li key={e.seq} className="relative flex gap-3 pb-4 sm:gap-4">
                   <div className="flex w-10 shrink-0 flex-col items-center">
                     <span
                       className={cx(
@@ -179,8 +179,8 @@ export function AuditView() {
                   <Card className={cx("min-w-0 flex-1 p-4 md:p-5", origin && "border-scarlet ring-4 ring-scarlet/10")}>
                     <div className="flex flex-col justify-between gap-2 md:flex-row md:items-start">
                       <div className="min-w-0">
-                        <p className="flex items-center gap-2 font-semibold">
-                          <span className={cx("size-2 rounded-full", ACTION_DOT[e.action] ?? "bg-line-strong")} />
+                        <p className="flex items-start gap-2 leading-snug font-semibold">
+                          <span className={cx("mt-1.5 size-2 shrink-0 rounded-full", ACTION_DOT[e.action] ?? "bg-line-strong")} />
                           {AUDIT_LABELS[e.action]}
                         </p>
                         <p className="mt-0.5 text-xs text-muted">
@@ -190,18 +190,18 @@ export function AuditView() {
                       {origin ? <span className="self-start rounded-full bg-scarlet px-2.5 py-1 text-xs font-bold text-white">data diubah!</span> : broken ? <span className="self-start rounded-full bg-scarlet-50 px-2.5 py-1 text-xs font-semibold text-scarlet-700">ikut terdampak</span> : null}
                     </div>
                     <div className="mt-3 grid gap-2 text-xs md:grid-cols-2">
-                      <div className="flex min-w-0 items-center gap-2 rounded-lg bg-cloud px-2.5 py-1.5">
+                      <div className="flex min-w-0 flex-wrap items-center gap-x-2 rounded-lg bg-cloud px-2.5 py-1.5">
                         <Link2 className="size-3.5 shrink-0 text-muted" />
                         <span className="text-muted">segel sebelumnya</span>
                         <span className="truncate font-mono">{shortHash(e.prevHash, 12, 6)}</span>
                       </div>
-                      <div className={cx("flex min-w-0 items-center gap-2 rounded-lg px-2.5 py-1.5", broken ? "bg-scarlet-50 text-scarlet-700" : "bg-sky-50 text-sky-800")}>
+                      <div className={cx("flex min-w-0 flex-wrap items-center gap-x-2 rounded-lg px-2.5 py-1.5", broken ? "bg-scarlet-50 text-scarlet-700" : "bg-sky-50 text-sky-800")}>
                         <span className="opacity-70">kode segel ini</span>
                         <span className="truncate font-mono">{shortHash(e.hash, 12, 6)}</span>
                       </div>
                     </div>
                     <details className="mt-3 text-xs">
-                      <summary className="cursor-pointer font-semibold text-muted hover:text-ink">
+                      <summary className="cursor-pointer py-1.5 font-semibold text-muted hover:text-ink">
                         Lihat rincian data sistem
                       </summary>
                       <pre className="mt-2 overflow-x-auto rounded-xl bg-ink p-3 font-mono text-xs leading-relaxed text-sky-100">{JSON.stringify(e.payload, null, 2)}</pre>

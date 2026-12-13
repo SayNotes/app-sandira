@@ -65,7 +65,7 @@ export function UploadView() {
     if (!caseSlug) return;
     const res = await fetch(`/templates/${caseSlug}-v2.csv`);
     if (!res.ok) {
-      setError("File contoh tidak ditemukan. Silakan unduh contoh tabel di sebelah kanan.");
+      setError("File contoh tidak ditemukan. Silakan unduh contoh tabel di bagian petunjuk.");
       return;
     }
     let csv = await res.text();
@@ -114,10 +114,10 @@ export function UploadView() {
         kicker="Anggaran Akhir Desa"
         title="Unggah dokumen anggaran akhir (APBDes)"
       >
-        <ol className="mt-6 grid gap-2 sm:grid-cols-3">
+        <ol className="mt-5 grid grid-cols-3 gap-2 md:mt-6">
           {["Pilih file tabel", "Pasangkan judul kolom", "Periksa & simpan"].map((s, i) => (
-            <li key={s} className={cx("flex items-center gap-3 rounded-xl border px-4 py-3 text-sm font-semibold", step === i + 1 ? "border-sky bg-sky-50 text-sky-800" : step > i + 1 ? "border-line bg-white text-ink" : "border-dashed border-line-strong text-muted")}>
-              <span className={cx("num flex size-6 items-center justify-center rounded-full text-xs", step > i + 1 ? "bg-sky text-white" : step === i + 1 ? "bg-ink text-white" : "bg-cloud")}>{step > i + 1 ? "✓" : i + 1}</span>
+            <li key={s} className={cx("flex flex-col items-center gap-1.5 rounded-xl border px-2 py-2.5 text-center text-xs leading-snug font-semibold sm:flex-row sm:gap-3 sm:px-4 sm:py-3 sm:text-left sm:text-sm", step === i + 1 ? "border-sky bg-sky-50 text-sky-800" : step > i + 1 ? "border-line bg-white text-ink" : "border-dashed border-line-strong text-muted")}>
+              <span className={cx("num flex size-6 shrink-0 items-center justify-center rounded-full text-xs", step > i + 1 ? "bg-sky text-white" : step === i + 1 ? "bg-ink text-white" : "bg-cloud")}>{step > i + 1 ? "✓" : i + 1}</span>
               {s}
             </li>
           ))}
@@ -153,7 +153,7 @@ export function UploadView() {
                 if (f && allowed) void send(f);
               }}
               className={cx(
-                "flex flex-col items-center justify-center gap-4 rounded-[var(--radius-card)] border-2 border-dashed px-6 py-12 text-center transition",
+                "flex flex-col items-center justify-center gap-4 rounded-[var(--radius-card)] border-2 border-dashed px-5 py-8 text-center transition sm:px-6 sm:py-12",
                 drag ? "border-sky bg-sky-50" : "border-line-strong bg-white",
                 !allowed && "opacity-60",
               )}
@@ -162,10 +162,17 @@ export function UploadView() {
                 {loading ? <Loader2 className="size-7 animate-spin" /> : <UploadCloud className="size-7" />}
               </span>
               <div>
-                <p className="text-lg font-bold">{file ? file.name : "Tarik file tabel anggaran desa ke kotak ini"}</p>
-                <p className="mt-1 text-sm text-muted">{file ? `${(file.size / 1024).toFixed(1)} KB · sedang diperiksa` : "atau klik tombol di bawah untuk memilih file Excel (.xlsx) atau CSV dari perangkat Anda (maksimal 2 MB)."}</p>
+                <p className="text-lg font-bold">{file ? (
+                    <span className="break-all">{file.name}</span>
+                  ) : (
+                    <>
+                      <span className="lg:hidden">Pilih file tabel anggaran desa</span>
+                      <span className="hidden lg:inline">Tarik file tabel anggaran desa ke kotak ini</span>
+                    </>
+                  )}</p>
+                <p className="mt-1 text-sm text-muted">{file ? `${(file.size / 1024).toFixed(1)} KB · sedang diperiksa` : "Tekan tombol di bawah untuk memilih file Excel (.xlsx) atau CSV dari perangkat Anda (maksimal 2 MB)."}</p>
               </div>
-              <div className="flex flex-wrap justify-center gap-2">
+              <div className="grid w-full gap-2 sm:flex sm:w-auto sm:flex-wrap sm:justify-center">
                 <Button variant="dark" disabled={!allowed || loading} onClick={() => inputRef.current?.click()}>
                   <FileSpreadsheet className="size-4" /> Pilih file dari perangkat
                 </Button>
@@ -193,7 +200,7 @@ export function UploadView() {
               />
               {error ? <p className="rounded-xl bg-scarlet-50 px-4 py-2 text-sm font-medium text-scarlet-700">{error}</p> : null}
               {caseSlug && statusOk ? (
-                <button type="button" disabled={!!busy} onClick={() => void commitSample()} className="text-sm font-semibold text-sky-700 hover:underline disabled:opacity-50">
+                <button type="button" disabled={!!busy} onClick={() => void commitSample()} className="min-h-11 text-sm font-semibold text-sky-700 hover:underline disabled:opacity-50">
                   {busy === "sample" ? "Memproses…" : "Langsung pakai contoh anggaran desa tanpa memilih file"}
                 </button>
               ) : null}
@@ -207,12 +214,12 @@ export function UploadView() {
               <br />
               lokasi,pagu,jenis,sumber_dana
             </div>
-            <div className="flex flex-wrap gap-2">
-              <a href="/templates/v2-template.csv" download className="inline-flex items-center gap-1.5 rounded-full border border-line-strong px-3 py-1.5 text-xs font-semibold hover:border-ink/40">
-                <Download className="size-3.5" /> Contoh Tabel CSV
+            <div className="grid grid-cols-1 gap-2 min-[360px]:grid-cols-2 sm:flex sm:flex-wrap">
+              <a href="/templates/v2-template.csv" download className="inline-flex min-h-11 items-center justify-center gap-1.5 rounded-full border border-line-strong px-3 py-1.5 text-xs font-semibold hover:border-ink/40">
+                <Download className="size-3.5" /> Contoh CSV
               </a>
-              <a href="/templates/v2-template.xlsx" download className="inline-flex items-center gap-1.5 rounded-full border border-line-strong px-3 py-1.5 text-xs font-semibold hover:border-ink/40">
-                <Download className="size-3.5" /> Contoh Tabel Excel
+              <a href="/templates/v2-template.xlsx" download className="inline-flex min-h-11 items-center justify-center gap-1.5 rounded-full border border-line-strong px-3 py-1.5 text-xs font-semibold hover:border-ink/40">
+                <Download className="size-3.5" /> Contoh Excel
               </a>
             </div>
             <p className="text-xs text-muted">Tanda rumus pada sel tabel dibersihkan otomatis agar file tetap aman saat dibuka di Excel.</p>
@@ -221,8 +228,8 @@ export function UploadView() {
 
         {preview ? (
           <>
-            <Card className="p-6">
-              <div className="flex flex-col justify-between gap-2 md:flex-row md:items-end">
+            <Card className="p-5 sm:p-6">
+              <div className="flex flex-col justify-between gap-3 md:flex-row md:items-end">
                 <div>
                   <p className="text-lg font-bold">Pasangkan judul kolom</p>
                   <p className="text-sm text-muted">Sistem sudah menebak kolom dari tabel Anda secara otomatis. Ubah bila kurang tepat, lalu klik Terapkan.</p>
@@ -263,16 +270,37 @@ export function UploadView() {
                   </p>
                 </div>
                 {preview.errors.length === 0 ? (
-                  <span className="inline-flex items-center gap-2 rounded-full bg-ok-50 px-3 py-1.5 text-sm font-semibold text-ok">
+                  <span className="inline-flex items-center gap-2 self-start rounded-2xl bg-ok-50 px-3 py-1.5 text-sm font-semibold text-ok">
                     <CheckCircle2 className="size-4" /> Siap disimpan
                   </span>
                 ) : (
-                  <span className="inline-flex items-center gap-2 rounded-full bg-scarlet-50 px-3 py-1.5 text-sm font-semibold text-scarlet-700">
+                  <span className="inline-flex items-center gap-2 self-start rounded-2xl bg-scarlet-50 px-3 py-1.5 text-sm font-semibold text-scarlet-700">
                     <AlertTriangle className="size-4" /> Perbaiki baris bertanda merah terlebih dahulu
                   </span>
                 )}
               </div>
-              <div className="overflow-x-auto">
+              <ul className="divide-y divide-line lg:hidden">
+                {preview.previewRows.map((r) => (
+                  <li key={r.sourceRow} className={cx("px-5 py-4", errorRows.has(r.sourceRow) && "bg-scarlet-50/60")}>
+                    <p className="num text-xs text-muted">Baris {r.sourceRow}</p>
+                    <dl className="mt-1.5 grid gap-1.5 text-sm">
+                      {mappedHeaders.map(({ field, header }) => {
+                        const bad = errorCells.has(`${r.sourceRow}::${header}`);
+                        const val = r.raw[header!] ?? "";
+                        return (
+                          <div key={field.key} className={cx("grid grid-cols-[7.5rem_minmax(0,1fr)] gap-3", bad && "-mx-2 rounded-lg px-2 py-1 font-semibold text-scarlet-700 ring-2 ring-scarlet/40")}>
+                            <dt className={cx(!bad && "text-muted")}>{field.label.replace(/\s*\(.*\)/, "")}</dt>
+                            <dd className={cx("break-words", field.key === "title" && "font-semibold", field.key === "budget" && "num")}>
+                              {val === "" ? <span className="text-muted">kosong</span> : field.key === "budget" && /^\d+$/.test(val) ? formatRupiah(Number(val)) : val}
+                            </dd>
+                          </div>
+                        );
+                      })}
+                    </dl>
+                  </li>
+                ))}
+              </ul>
+              <div className="hidden overflow-x-auto lg:block">
                 <table className="w-full min-w-[900px] text-left text-sm">
                   <thead className="bg-cloud text-xs font-semibold tracking-wide text-muted uppercase">
                     <tr>
@@ -311,7 +339,7 @@ export function UploadView() {
                       <ul className="mt-2 flex flex-col gap-1.5 text-sm">
                         {preview.errors.slice(0, 12).map((e, i) => (
                           <li key={i} className="flex gap-2">
-                            <span className="num font-mono text-xs text-muted">baris {e.row}</span> {e.message}
+                            <span className="num shrink-0 pt-0.5 font-mono text-xs whitespace-nowrap text-muted">baris {e.row}</span> {e.message}
                           </li>
                         ))}
                       </ul>
@@ -323,7 +351,7 @@ export function UploadView() {
                       <ul className="mt-2 flex flex-col gap-1.5 text-sm text-ink-soft">
                         {preview.warnings.slice(0, 12).map((w, i) => (
                           <li key={i} className="flex gap-2">
-                            <span className="num font-mono text-xs text-muted">baris {w.row}</span> {w.message}
+                            <span className="num shrink-0 pt-0.5 font-mono text-xs whitespace-nowrap text-muted">baris {w.row}</span> {w.message}
                           </li>
                         ))}
                       </ul>
@@ -351,7 +379,7 @@ export function UploadView() {
               </Card>
             ) : null}
 
-            <div className="flex flex-col items-start justify-between gap-4 rounded-[var(--radius-card)] bg-ink p-6 text-white md:flex-row md:items-center">
+            <div className="flex flex-col items-start justify-between gap-4 rounded-[var(--radius-card)] bg-ink p-5 text-white sm:p-6 md:flex-row md:items-center">
               <div>
                 <p className="text-lg font-bold">Simpan Anggaran Akhir &amp; Bandingkan</p>
                 <p className="text-sm text-white/65">
@@ -359,7 +387,7 @@ export function UploadView() {
                 </p>
                 <p className="mt-2 font-mono text-xs break-all text-sky-200">{preview.fileName}</p>
               </div>
-              <Button variant="primary" size="lg" disabled={!allowed || preview.errors.length > 0 || preview.rowCount === 0 || !mapping.title || !mapping.budget || !!busy} onClick={() => void confirm()}>
+              <Button variant="primary" size="lg" className="max-md:w-full" disabled={!allowed || preview.errors.length > 0 || preview.rowCount === 0 || !mapping.title || !mapping.budget || !!busy} onClick={() => void confirm()}>
                 {busy === "import" ? <Loader2 className="size-4 animate-spin" /> : null} Simpan &amp; lihat perbandingan <ArrowRight className="size-4" />
               </Button>
             </div>

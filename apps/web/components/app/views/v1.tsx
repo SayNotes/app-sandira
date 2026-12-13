@@ -66,7 +66,7 @@ export function V1View() {
               </div>
               <p className="mt-6 text-xs font-semibold tracking-[0.16em] text-white/55 uppercase">Kode Segel Keaslian</p>
               <p className="mt-2 font-mono text-lg leading-relaxed break-all text-sky-200 md:text-xl">{v1.v1Hash}</p>
-              <dl className="mt-6 grid grid-cols-3 gap-4 border-t border-white/10 pt-5 text-sm">
+              <dl className="mt-6 grid grid-cols-3 gap-3 border-t border-white/10 sm:gap-4 pt-5 text-sm">
                 <div>
                   <dt className="text-white/55">Jumlah usulan</dt>
                   <dd className="num text-xl font-bold">{ranked.length}</dd>
@@ -80,7 +80,7 @@ export function V1View() {
                   <dd className="num text-xl font-bold">{cycle.creditQuota} poin</dd>
                 </div>
               </dl>
-              <div className="mt-6 flex flex-wrap gap-2">
+              <div className="mt-6 grid gap-2 sm:flex sm:flex-wrap">
                 <Button variant="sky" size="sm" disabled={!!busy} onClick={() => run("rehash", recompute)}>
                   <ShieldCheck className="size-4" /> Cek keaslian segel
                 </Button>
@@ -92,7 +92,7 @@ export function V1View() {
                 </Button>
               </div>
               {check ? (
-                <p className={cx("mt-4 flex items-center gap-2 text-sm font-semibold", check === "ok" ? "text-sky-200" : "text-scarlet")}>
+                <p className={cx("mt-4 flex items-start gap-2 text-sm font-semibold", check === "ok" ? "text-sky-200" : "text-scarlet")}>
                   {check === "ok" ? <CheckCircle2 className="size-4" /> : <ShieldAlert className="size-4" />}
                   {check === "ok" ? "Data berhasil diperiksa ulang langsung di perangkat Anda dan kode segelnya cocok. Hasil suara warga terbukti asli dan belum berubah." : "Perhatian: Kode segel tidak cocok! Ada perubahan pada data hasil suara."}
                 </p>
@@ -120,7 +120,7 @@ export function V1View() {
               >
                 <input value={receipt} onChange={(e) => setReceipt(e.target.value)} aria-label="Kode bukti pilihan" placeholder="Tempel kode bukti di sini…" className={cx(inputClass, "font-mono text-xs")} />
                 <div className="flex gap-2">
-                  <Button variant="dark" size="sm" type="submit" disabled={receipt.trim().length !== 64 || busy === "receipt"}>
+                  <Button variant="dark" size="sm" type="submit" className="max-sm:flex-1" disabled={receipt.trim().length !== 64 || busy === "receipt"}>
                     Cek sekarang
                   </Button>
                 </div>
@@ -146,8 +146,8 @@ export function V1View() {
                 <div>
                   <p className="text-lg font-bold">Siap mengunci {ranked.length} usulan dari {formatNumber(ballots)} keluarga pemilih?</p>
                   <p className="mt-1 text-sm text-muted">Pemungutan suara akan ditutup secara permanen. Urutan usulan, jumlah suara, dan daftar tanda terima warga akan disegel agar tidak bisa diubah lagi.</p>
-                  <label className="mt-4 flex items-center gap-2.5 text-sm font-medium">
-                    <input type="checkbox" checked={agree} onChange={(e) => setAgree(e.target.checked)} className="size-4 accent-[#2C99D6]" />
+                  <label className="mt-4 flex items-start gap-3 text-sm font-medium">
+                    <input type="checkbox" checked={agree} onChange={(e) => setAgree(e.target.checked)} className="mt-0.5 size-5 shrink-0 accent-sky" />
                     Saya mengerti hasil suara warga tidak bisa diubah lagi setelah dikunci.
                   </label>
                 </div>
@@ -171,12 +171,30 @@ export function V1View() {
         )}
 
         <Card className="overflow-hidden">
-          <div className="flex flex-wrap items-center gap-2 justify-between border-b border-line px-5 py-4">
+          <div className="flex flex-wrap items-center gap-2 justify-between border-b border-line px-4 py-4 lg:px-5">
             <p className="font-bold">{locked ? "Urutan Resmi Hasil Pilihan Warga" : "Urutan Sementara Sebelum Dikunci"}</p>
             {cycle.v1Hash ? <HashBadge hash={cycle.v1Hash} label="Segel Suara" /> : null}
           </div>
-          <div className="overflow-x-auto">
-            <table className="w-full min-w-[820px] text-left text-sm">
+          <ol className="divide-y divide-line lg:hidden">
+            {ranked.map((p) => (
+              <li key={p.key} className={cx("flex gap-3 px-4 py-4", p.rank <= 10 && "bg-sky-50/40")}>
+                <span className="num w-8 shrink-0 text-base font-bold text-sky-700">#{p.rank}</span>
+                <div className="min-w-0 flex-1">
+                  <p className="leading-snug font-semibold">{p.title}</p>
+                  <p className="mt-1 text-xs text-muted">
+                    {p.location} · {CATEGORY_LABELS[p.category]}
+                  </p>
+                  <p className="num mt-0.5 text-xs text-muted">{formatRupiah(p.estBudget)}</p>
+                </div>
+                <p className="num shrink-0 text-right text-xs text-muted">
+                  <span className="block text-base font-bold text-ink">{p.votes} suara</span>
+                  {p.voters} keluarga
+                </p>
+              </li>
+            ))}
+          </ol>
+          <div className="hidden overflow-x-auto lg:block">
+            <table className="w-full text-left text-sm">
               <thead className="bg-cloud text-xs font-semibold tracking-wide text-muted uppercase">
                 <tr>
                   <th className="px-5 py-3">Urutan</th>

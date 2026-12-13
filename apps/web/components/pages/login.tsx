@@ -103,7 +103,7 @@ export function LoginView({ initialToken, initialCycle = null, next, needsAdmin 
         </div>
       </aside>
 
-      <main className="gutter flex flex-col justify-center py-10 lg:col-span-5 lg:px-12 xl:px-16">
+      <main className="gutter flex flex-col justify-start py-6 sm:justify-center sm:py-10 lg:col-span-5 lg:px-12 xl:px-16">
         <div className="mb-8 flex items-center justify-between gap-4">
           <Link href="/" className="flex min-h-11 items-center gap-2 text-base font-semibold text-muted hover:text-ink">
             <ArrowLeft className="size-5" /> Kembali ke beranda
@@ -201,11 +201,11 @@ export function LoginView({ initialToken, initialCycle = null, next, needsAdmin 
           {mode === "token" ? (
             <>
               <p className="mt-1 text-xs text-muted">Tekan salah satu kode contoh di bawah ini untuk mengisi otomatis.</p>
-              <div className="mt-3 flex flex-wrap gap-2">
+              <div className="mt-3 grid grid-cols-2 gap-2 sm:flex sm:flex-wrap">
                 {Object.values(DEMO_VOTER_TOKENS)
                   .flat()
                   .map((t) => (
-                    <button key={t} type="button" onClick={() => applyToken(t)} className="min-h-11 rounded-lg bg-cloud px-3 py-1.5 font-mono text-sm font-semibold ring-1 ring-line hover:ring-sky">
+                    <button key={t} type="button" onClick={() => applyToken(t)} className="min-h-11 rounded-lg bg-cloud px-1 py-1.5 font-mono text-xs font-semibold whitespace-nowrap sm:px-3 sm:text-sm ring-1 ring-line hover:ring-sky">
                       {t}
                     </button>
                   ))}
@@ -223,7 +223,7 @@ export function LoginView({ initialToken, initialCycle = null, next, needsAdmin 
                       setEmail(a.email);
                       setPassword(a.passwordPlain);
                     }}
-                    className="flex items-center justify-between rounded-xl bg-cloud px-3 py-2 text-left text-xs ring-1 ring-line hover:ring-sky"
+                    className="flex min-h-11 flex-col justify-between gap-x-3 rounded-xl sm:flex-row sm:items-center bg-cloud px-3 py-2 text-left text-xs ring-1 ring-line hover:ring-sky"
                   >
                     <span className="font-mono font-semibold">{a.email}</span>
                     <span className="text-muted">{ROLE_LABELS[a.role]}</span>
