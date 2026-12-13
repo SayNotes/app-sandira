@@ -38,7 +38,7 @@ function resolveVoterTokenHash(session: SessionIdentity, cycleId: string): strin
   }
   throw new SandiraError(
     "TOKEN_INVALID",
-    "Sesi pemilih tidak memiliki token KK yang aktif untuk siklus ini.",
+    "Anda belum masuk menggunakan kartu suara keluarga untuk desa ini.",
   );
 }
 
@@ -115,7 +115,7 @@ export async function castQuadraticVote(
   if (cycle.status !== "VOTING") {
     throw new SandiraError(
       "CYCLE_INVALID_STATUS",
-      "Pemungutan suara hanya dapat dilakukan saat siklus berstatus VOTING.",
+      "Pemungutan suara saat ini belum dibuka atau sudah selesai.",
     );
   }
 
@@ -315,7 +315,7 @@ export async function lockCycleCommitV1(cycleId: string, session: SessionIdentit
   if (cycle.status !== "VOTING") {
     throw new SandiraError(
       "CYCLE_INVALID_STATUS",
-      "Siklus harus berstatus VOTING untuk dikunci menjadi Commit V1.",
+      "Hasil suara hanya bisa dikunci saat tahap warga memilih masih berjalan.",
     );
   }
 
@@ -333,7 +333,7 @@ export async function lockCycleCommitV1(cycleId: string, session: SessionIdentit
   if (subs.length < 1) {
     throw new SandiraError(
       "VALIDATION_ERROR",
-      "Minimal harus terdapat 1 surat suara warga sebelum Commit V1 dapat dikunci.",
+      "Minimal harus ada 1 keluarga yang sudah memilih sebelum hasil suara dikunci.",
     );
   }
 
@@ -425,7 +425,7 @@ export async function getCommitV1SnapshotData(cycleId: string) {
   if (!cycle.v1Hash || !cycle.v1LockedAt) {
     throw new SandiraError(
       "CYCLE_INVALID_STATUS",
-      "Commit V1 belum dikunci pada siklus anggaran ini.",
+      "Hasil suara warga belum dikunci untuk tahun anggaran ini.",
     );
   }
 
@@ -523,7 +523,7 @@ export async function verifyReceiptInCommitV1(cycleId: string, receiptHash: stri
     v1Hash,
     lockedAt,
     message: included
-      ? "Bukti suara Anda terverifikasi termasuk di dalam snapshot Commit V1 yang terkunci."
-      : "Bukti suara tidak ditemukan pada snapshot Commit V1 siklus ini.",
+      ? "Tercatat! Suara keluarga Anda sudah masuk dalam hasil suara resmi yang dikunci."
+      : "Kode tanda terima ini tidak ditemukan dalam daftar hasil suara tahun anggaran ini.",
   };
 }

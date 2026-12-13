@@ -4,7 +4,7 @@ import { AdminView } from "@/components/pages/admin";
 import { SiteFooter } from "@/components/site-footer";
 import { SiteHeader } from "@/components/site-header";
 
-export const metadata: Metadata = { title: "Panel Admin" };
+export const metadata: Metadata = { title: "Halaman Pengurus Desa" };
 
 export default function AdminPage() {
   return (

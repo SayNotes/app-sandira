@@ -88,24 +88,24 @@ export function VoterTokenCardsPdfDocument({
   tokens: ReadonlyArray<{ label: string; token: string }>;
 }) {
   return (
-    <Document title={`Kartu Token Pemilih KK - ${regionName} ${year}`}>
+    <Document title={`Kartu Suara Keluarga - ${regionName} ${year}`}>
       <Page size="A4" style={styles.page}>
         <Text style={styles.heading}>
-          Kartu Token Pemilih Quadratic Voting — {regionName} ({year})
+          Kartu Suara Keluarga (Musyawarah Warga) — {regionName} ({year})
         </Text>
         <Text style={styles.subheading}>
-          1 Kartu = 1 Kartu Keluarga (100 Kredit Suara). Sandira tidak menyimpan NIK/Nomor KK; simpan kode ini secara rahasia.
+          1 Kartu = 1 Keluarga (100 Poin Suara). Sandira tidak mencatat nama maupun NIK/Nomor KK Anda; mohon simpan kartu ini baik-baik.
         </Text>
         <View style={styles.grid}>
           {tokens.map((t) => (
             <View key={t.token} style={styles.card} wrap={false}>
               <View style={styles.cardLeft}>
-                <Text style={styles.badge}>SANDIRA · DISTRIBUSI {t.label}</Text>
+                <Text style={styles.badge}>SANDIRA · WILAYAH {t.label}</Text>
                 <Text style={styles.regionText}>
-                  {regionName} · TA {year}
+                  {regionName} · Tahun {year}
                 </Text>
                 <Text style={styles.tokenCode}>{t.token}</Text>
-                <Text style={styles.hint}>Masuk di: {loginUrl}</Text>
+                <Text style={styles.hint}>Pindai QR atau buka: {loginUrl}</Text>
               </View>
               <Image src={qrDataUrl} style={styles.qr} />
             </View>

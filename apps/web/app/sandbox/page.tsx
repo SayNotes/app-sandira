@@ -5,8 +5,8 @@ import { SiteFooter } from "@/components/site-footer";
 import { SiteHeader } from "@/components/site-header";
 
 export const metadata: Metadata = {
-  title: "Sandbox 1-Klik",
-  description: "Coba seluruh alur Sandira sebagai warga, perangkat desa, atau auditor tanpa membuat akun.",
+  title: "Coba simulasi",
+  description: "Coba langsung seluruh tahapan Sandira sebagai warga, perangkat desa, atau pengawas desa (BPD) tanpa perlu membuat akun.",
 };
 
 const SLUGS: readonly CaseSlug[] = ["sukamaju-2026", "tembalang-2026", "wanasari-2026"];

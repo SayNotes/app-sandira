@@ -71,14 +71,14 @@ export async function generateBeritaAcaraReport(
   if (cycle.status !== "DIFFED" && cycle.status !== "PUBLISHED") {
     throw new SandiraError(
       "CYCLE_INVALID_STATUS",
-      "Berita Acara Telaah Diff hanya dapat diterbitkan setelah perbandingan V1 vs V2 dijalankan (DIFFED).",
+      "Berita Acara baru bisa dibuat setelah anggaran akhir desa diunggah dan dibandingkan dengan usulan warga.",
     );
   }
 
   if (!cycle.v1Hash || !cycle.v2Hash) {
     throw new SandiraError(
       "CYCLE_INVALID_STATUS",
-      "Hash Commit V1 atau Commit V2 belum tersedia.",
+      "Hasil suara warga atau dokumen anggaran akhir belum tersedia.",
     );
   }
 
@@ -271,7 +271,7 @@ export async function verifyBeritaAcaraReport(
   if (!report) {
     return {
       outcome: "INVALID" as ReportVerificationOutcome,
-      reason: "Nomor ID laporan tidak terdaftar pada server Sandira.",
+      reason: "Nomor laporan ini tidak terdaftar di sistem resmi Sandira.",
       report: null,
       subsequentEntries: [],
       latestReportId: null,
@@ -286,7 +286,7 @@ export async function verifyBeritaAcaraReport(
       return {
         outcome: "INVALID" as ReportVerificationOutcome,
         reason:
-          "Parameter sidik jari QR (h) tidak cocok dengan hash laporan yang tersimpan. Cetakan dokumen kemungkinan telah dimodifikasi.",
+          "Kode segel pada QR tidak cocok dengan laporan resmi yang tersimpan. Cetakan dokumen ini kemungkinan telah diubah.",
         report: {
           id: report.id,
           cycleId: report.cycleId,
@@ -328,7 +328,7 @@ export async function verifyBeritaAcaraReport(
       outcome: "INVALID" as ReportVerificationOutcome,
       reason: !cycleIntegrity.chain.valid
         ? cycleIntegrity.chain.reason
-        : "Data Commit V1 di database tidak lagi cocok dengan v1_hash terkunci.",
+        : "Data hasil suara warga tidak lagi cocok dengan kode segel yang dikunci.",
       report: null,
       subsequentEntries: [],
       latestReportId: null,
@@ -400,8 +400,8 @@ export async function verifyBeritaAcaraReport(
     outcome,
     reason:
       outcome === "VALID_INTACT"
-        ? "Laporan Berita Acara asli, tanda tangan hash cocok, dan seluruh rantai data utuh tanpa perubahan."
-        : `Laporan asli saat diterbitkan, namun terdapat ${afterEntries.length} aktivitas audit baru setelahnya.`,
+        ? "Berita Acara ini asli, kode segelnya cocok, dan seluruh catatan musyawarah tetap utuh tanpa perubahan."
+        : `Berita Acara ini asli saat diterbitkan, namun setelahnya ada ${afterEntries.length} catatan perubahan baru.`,
     report: {
       id: report.id,
       cycleId: report.cycleId,
@@ -438,7 +438,7 @@ export async function publishCycleFinal(cycleId: string, session: SessionIdentit
   if (cycle.status !== "DIFFED") {
     throw new SandiraError(
       "CYCLE_INVALID_STATUS",
-      "Siklus harus berada pada status DIFFED sebelum dipublikasikan final.",
+      "Anggaran desa harus dibandingkan dengan usulan warga terlebih dahulu sebelum Berita Acara diterbitkan.",
     );
   }
 
@@ -456,7 +456,7 @@ export async function publishCycleFinal(cycleId: string, session: SessionIdentit
   if (Number(pendingRow?.total ?? 0) > 0) {
     throw new SandiraError(
       "VALIDATION_ERROR",
-      `Masih terdapat ${pendingRow?.total} pasangan berstatus "Perlu Konfirmasi Auditor". Selesaikan konfirmasi terlebih dahulu.`,
+      `Masih ada ${pendingRow?.total} kegiatan mirip yang menunggu pemeriksaan Pengawas Desa (BPD). Selesaikan pemeriksaan terlebih dahulu.`,
     );
   }
 

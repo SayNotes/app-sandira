@@ -17,11 +17,11 @@ type PreviewResponse = V2Preview;
 
 const FIELDS: Array<{ key: keyof ColumnMapping; label: string; required?: boolean }> = [
   { key: "title", label: "Nama kegiatan", required: true },
-  { key: "budget", label: "Pagu anggaran (Rp)", required: true },
-  { key: "refCode", label: "Kode usulan" },
-  { key: "category", label: "Bidang / kategori" },
+  { key: "budget", label: "Nilai anggaran (Rp)", required: true },
+  { key: "refCode", label: "Nomor usulan" },
+  { key: "category", label: "Bidang kegiatan" },
   { key: "location", label: "Lokasi" },
-  { key: "kind", label: "Jenis (USULAN/RUTIN/WAJIB)" },
+  { key: "kind", label: "Jenis (Usulan/Rutin/Wajib)" },
   { key: "fundingSource", label: "Sumber dana" },
 ];
 
@@ -65,7 +65,7 @@ export function UploadView() {
     if (!caseSlug) return;
     const res = await fetch(`/templates/${caseSlug}-v2.csv`);
     if (!res.ok) {
-      setError("Berkas sampel tidak ditemukan. Gunakan template CSV di samping.");
+      setError("File contoh tidak ditemukan. Silakan unduh contoh tabel di sebelah kanan.");
       return;
     }
     let csv = await res.text();
@@ -96,13 +96,13 @@ export function UploadView() {
         const result = await apiSend<V2CommitResult>("POST", `/api/cycles/${id}/upload-v2`, { uploadKey: preview.uploadKey, mapping });
         return result;
       },
-      "Commit V2 tersimpan dan perbandingan selesai dihitung.",
+      "Dokumen anggaran akhir tersimpan dan selesai dibandingkan dengan usulan warga.",
     );
     if (done) await afterCommit();
   };
 
   const commitSample = async () => {
-    const done = await run("sample", () => apiSend<V2CommitResult>("POST", `/api/cycles/${id}/upload-v2`, { sample: true }), "Draf sampel di-commit sebagai V2 dan perbandingan dihitung.");
+    const done = await run("sample", () => apiSend<V2CommitResult>("POST", `/api/cycles/${id}/upload-v2`, { sample: true }), "Contoh anggaran akhir desa disimpan dan selesai dibandingkan.");
     if (done) await afterCommit();
   };
 
@@ -111,11 +111,11 @@ export function UploadView() {
   return (
     <>
       <PageHeader
-        kicker={<><span>Commit V2</span><span className="rounded bg-cloud px-1.5 font-mono text-[10px] text-muted">F-10</span></>}
-        title="Unggah APBDes final"
+        kicker="Anggaran Akhir Desa"
+        title="Unggah dokumen anggaran akhir (APBDes)"
       >
         <ol className="mt-6 grid gap-2 sm:grid-cols-3">
-          {["Pilih berkas", "Cocokkan kolom", "Pratinjau & konfirmasi"].map((s, i) => (
+          {["Pilih file tabel", "Pasangkan judul kolom", "Periksa & simpan"].map((s, i) => (
             <li key={s} className={cx("flex items-center gap-3 rounded-xl border px-4 py-3 text-sm font-semibold", step === i + 1 ? "border-sky bg-sky-50 text-sky-800" : step > i + 1 ? "border-line bg-white text-ink" : "border-dashed border-line-strong text-muted")}>
               <span className={cx("num flex size-6 items-center justify-center rounded-full text-xs", step > i + 1 ? "bg-sky text-white" : step === i + 1 ? "bg-ink text-white" : "bg-cloud")}>{step > i + 1 ? "✓" : i + 1}</span>
               {s}
@@ -126,15 +126,15 @@ export function UploadView() {
 
       <div className="gutter flex flex-col gap-6 py-6">
         {!statusOk ? (
-          <Notice tone="lock" title={cycle.status === "PUBLISHED" ? "Berita Acara sudah terbit." : "Commit V1 belum dikunci."}>
-            {cycle.status === "PUBLISHED" ? "Siklus sudah diterbitkan sehingga V2 tidak bisa diganti lagi." : "APBDes final baru bisa diunggah setelah hasil voting dikunci."}
+          <Notice tone="lock" title={cycle.status === "PUBLISHED" ? "Berita Acara resmi sudah diterbitkan." : "Hasil suara warga belum dikunci."}>
+            {cycle.status === "PUBLISHED" ? "Laporan sudah selesai diterbitkan sehingga dokumen anggaran akhir tidak bisa diganti lagi." : "Dokumen anggaran akhir baru bisa diunggah setelah hasil pemungutan suara warga dikunci."}
           </Notice>
         ) : (
-          <RoleGate role={role} capability="v2.upload" what="Mengunggah APBDes final" isSandbox={isSandbox} cycleId={id} />
+          <RoleGate role={role} capability="v2.upload" what="Mengunggah dokumen anggaran akhir" isSandbox={isSandbox} cycleId={id} />
         )}
         {cycle.v2Hash && statusOk ? (
-          <Notice tone="info" title={`Revisi V2 aktif: #${cycle.v2Revision}.`} action={<HashBadge hash={cycle.v2Hash} label="V2" />}>
-            Mengunggah lagi akan membuat revisi baru, menghitung ulang perbandingan, dan mengosongkan alasan pada revisi lama.
+          <Notice tone="info" title={`Perbaikan anggaran ke-${cycle.v2Revision} sedang digunakan.`} action={<HashBadge hash={cycle.v2Hash} label="Segel Anggaran" />}>
+            Mengunggah file baru akan membuat versi perbaikan berikutnya, menghitung ulang perbandingan, dan mengosongkan penjelasan lama agar disesuaikan kembali.
           </Notice>
         ) : null}
 
@@ -162,20 +162,20 @@ export function UploadView() {
                 {loading ? <Loader2 className="size-7 animate-spin" /> : <UploadCloud className="size-7" />}
               </span>
               <div>
-                <p className="text-lg font-bold">{file ? file.name : "Seret berkas APBDes ke sini"}</p>
-                <p className="mt-1 text-sm text-muted">{file ? `${(file.size / 1024).toFixed(1)} KB · diproses di server` : "atau pilih dari komputer. Format .csv / .xlsx, maks. 2 MB, 1.000 baris."}</p>
+                <p className="text-lg font-bold">{file ? file.name : "Tarik file tabel anggaran desa ke kotak ini"}</p>
+                <p className="mt-1 text-sm text-muted">{file ? `${(file.size / 1024).toFixed(1)} KB · sedang diperiksa` : "atau klik tombol di bawah untuk memilih file Excel (.xlsx) atau CSV dari perangkat Anda (maksimal 2 MB)."}</p>
               </div>
               <div className="flex flex-wrap justify-center gap-2">
                 <Button variant="dark" disabled={!allowed || loading} onClick={() => inputRef.current?.click()}>
-                  <FileSpreadsheet className="size-4" /> Pilih berkas
+                  <FileSpreadsheet className="size-4" /> Pilih file dari perangkat
                 </Button>
                 {caseSlug ? (
                   <>
                     <Button variant="outline" disabled={!allowed || loading} onClick={() => void loadSample(false)}>
-                      <Wand2 className="size-4" /> Muat draf sampel
+                      <Wand2 className="size-4" /> Pakai contoh anggaran
                     </Button>
                     <Button variant="ghost" disabled={!allowed || loading} onClick={() => void loadSample(true)}>
-                      <FileWarning className="size-4" /> Sampel bergalat
+                      <FileWarning className="size-4" /> Contoh file salah (latihan)
                     </Button>
                   </>
                 ) : null}
@@ -194,14 +194,14 @@ export function UploadView() {
               {error ? <p className="rounded-xl bg-scarlet-50 px-4 py-2 text-sm font-medium text-scarlet-700">{error}</p> : null}
               {caseSlug && statusOk ? (
                 <button type="button" disabled={!!busy} onClick={() => void commitSample()} className="text-sm font-semibold text-sky-700 hover:underline disabled:opacity-50">
-                  {busy === "sample" ? "Memproses…" : "Lewati: commit draf sampel langsung"}
+                  {busy === "sample" ? "Memproses…" : "Langsung pakai contoh anggaran desa tanpa memilih file"}
                 </button>
               ) : null}
             </div>
           </div>
           <Card className="flex flex-col gap-4 p-6 xl:col-span-4">
-            <p className="font-bold">Format yang dikenali</p>
-            <p className="text-sm text-muted">Nama kolom fleksibel: “uraian kegiatan”, “nama_kegiatan”, “pagu”, “jumlah (Rp)”, dan sebagainya dikenali otomatis. Angka boleh memakai titik ribuan.</p>
+            <p className="font-bold">Petunjuk pengisian tabel</p>
+            <p className="text-sm text-muted">Judul kolom tidak harus persis sama: kata seperti “uraian kegiatan”, “nama kegiatan”, “anggaran”, atau “jumlah (Rp)” dikenali otomatis. Angka rupiah boleh memakai titik ribuan.</p>
             <div className="rounded-xl bg-cloud p-3 font-mono text-[11px] leading-relaxed text-ink-soft">
               kode_usulan,nama_kegiatan,bidang,
               <br />
@@ -209,13 +209,13 @@ export function UploadView() {
             </div>
             <div className="flex flex-wrap gap-2">
               <a href="/templates/v2-template.csv" download className="inline-flex items-center gap-1.5 rounded-full border border-line-strong px-3 py-1.5 text-xs font-semibold hover:border-ink/40">
-                <Download className="size-3.5" /> Template CSV
+                <Download className="size-3.5" /> Contoh Tabel CSV
               </a>
               <a href="/templates/v2-template.xlsx" download className="inline-flex items-center gap-1.5 rounded-full border border-line-strong px-3 py-1.5 text-xs font-semibold hover:border-ink/40">
-                <Download className="size-3.5" /> Template Excel
+                <Download className="size-3.5" /> Contoh Tabel Excel
               </a>
             </div>
-            <p className="text-xs text-muted">Sel yang diawali =, +, − atau @ dinetralkan untuk mencegah formula injection.</p>
+            <p className="text-xs text-muted">Tanda rumus pada sel tabel dibersihkan otomatis agar file tetap aman saat dibuka di Excel.</p>
           </Card>
         </div>
 
@@ -224,22 +224,22 @@ export function UploadView() {
             <Card className="p-6">
               <div className="flex flex-col justify-between gap-2 md:flex-row md:items-end">
                 <div>
-                  <p className="text-lg font-bold">Cocokkan kolom</p>
-                  <p className="text-sm text-muted">Tebakan otomatis dari judul kolom. Ubah bila keliru, lalu terapkan.</p>
+                  <p className="text-lg font-bold">Pasangkan judul kolom</p>
+                  <p className="text-sm text-muted">Sistem sudah menebak kolom dari tabel Anda secara otomatis. Ubah bila kurang tepat, lalu klik Terapkan.</p>
                 </div>
                 <Button variant="outline" size="sm" disabled={loading || !file} onClick={() => file && send(file, mapping)}>
-                  Terapkan pemetaan
+                  Terapkan pilihan kolom
                 </Button>
               </div>
               <div className="mt-5 grid gap-4 sm:grid-cols-2 lg:grid-cols-4 xl:grid-cols-7">
                 {FIELDS.map((f) => (
-                  <Field key={f.key} label={`${f.label}${f.required ? " *" : ""}`} hint={preview.detectedMapping[f.key] ? "terdeteksi otomatis" : undefined}>
+                  <Field key={f.key} label={`${f.label}${f.required ? " *" : ""}`} hint={preview.detectedMapping[f.key] ? "dikenali otomatis" : undefined}>
                     <select
                       value={mapping[f.key] ?? ""}
                       onChange={(e) => setMapping({ ...mapping, [f.key]: e.target.value || null })}
                       className={cx(inputClass, f.required && !mapping[f.key] && "ring-2 ring-scarlet/50")}
                     >
-                      <option value="">(tidak ada)</option>
+                      <option value="">(tidak dipakai)</option>
                       {preview.headers.map((h) => (
                         <option key={h} value={h}>
                           {h}
@@ -255,20 +255,20 @@ export function UploadView() {
               <div className="flex flex-col justify-between gap-3 border-b border-line px-5 py-4 md:flex-row md:items-center">
                 <div>
                   <p className="font-bold">
-                    {preview.rowCount > preview.previewRows.length ? `Pratinjau ${preview.previewRows.length} baris pertama` : `Pratinjau ${preview.previewRows.length} baris`}
+                    {preview.rowCount > preview.previewRows.length ? `Tampilan ${preview.previewRows.length} baris pertama` : `Tampilan ${preview.previewRows.length} baris anggaran`}
                   </p>
                   <p className="text-sm text-muted">
-                    {preview.rowCount} baris terbaca · {preview.errors.length} galat · {preview.warnings.length} catatan
-                    {preview.skippedRows.length > 0 ? ` · ${preview.skippedRows.length} baris ringkasan (TOTAL) dilewati` : ""}
+                    {preview.rowCount} baris terbaca · {preview.errors.length} perlu diperbaiki · {preview.warnings.length} catatan
+                    {preview.skippedRows.length > 0 ? ` · ${preview.skippedRows.length} baris jumlah total dilewati otomatis` : ""}
                   </p>
                 </div>
                 {preview.errors.length === 0 ? (
                   <span className="inline-flex items-center gap-2 rounded-full bg-ok-50 px-3 py-1.5 text-sm font-semibold text-ok">
-                    <CheckCircle2 className="size-4" /> Siap diimpor
+                    <CheckCircle2 className="size-4" /> Siap disimpan
                   </span>
                 ) : (
                   <span className="inline-flex items-center gap-2 rounded-full bg-scarlet-50 px-3 py-1.5 text-sm font-semibold text-scarlet-700">
-                    <AlertTriangle className="size-4" /> Impor ditahan sampai galat diperbaiki
+                    <AlertTriangle className="size-4" /> Perbaiki baris bertanda merah terlebih dahulu
                   </span>
                 )}
               </div>
@@ -307,7 +307,7 @@ export function UploadView() {
                 <div className="grid gap-4 border-t border-line p-5 md:grid-cols-2">
                   {preview.errors.length > 0 ? (
                     <div>
-                      <p className="text-sm font-bold text-scarlet-700">Galat ({preview.errors.length})</p>
+                      <p className="text-sm font-bold text-scarlet-700">Perlu diperbaiki ({preview.errors.length})</p>
                       <ul className="mt-2 flex flex-col gap-1.5 text-sm">
                         {preview.errors.slice(0, 12).map((e, i) => (
                           <li key={i} className="flex gap-2">
@@ -335,7 +335,7 @@ export function UploadView() {
 
             {preview.previewRows.length > 0 ? (
               <Card className="p-5">
-                <p className="text-sm font-bold">Kategori hasil normalisasi{preview.rowCount > preview.previewRows.length ? " (pratinjau)" : ""}</p>
+                <p className="text-sm font-bold">Ringkasan dana per bidang kegiatan{preview.rowCount > preview.previewRows.length ? " (dari baris awal)" : ""}</p>
                 <div className="mt-3 flex flex-wrap gap-2">
                   {Object.entries(
                     preview.previewRows.reduce<Record<string, number>>((acc, it) => {
@@ -353,14 +353,14 @@ export function UploadView() {
 
             <div className="flex flex-col items-start justify-between gap-4 rounded-[var(--radius-card)] bg-ink p-6 text-white md:flex-row md:items-center">
               <div>
-                <p className="text-lg font-bold">Konfirmasi Commit V2</p>
+                <p className="text-lg font-bold">Simpan Anggaran Akhir &amp; Bandingkan</p>
                 <p className="text-sm text-white/65">
-                  Server meng-hash isi V2 (SHA-256), menyimpannya sebagai revisi {cycle.v2Revision + 1}, lalu membandingkannya dengan Commit V1.
+                  Sistem akan memberi segel keaslian pada dokumen ini, menyimpannya sebagai versi ke-{cycle.v2Revision + 1}, lalu langsung membandingkannya dengan hasil suara warga.
                 </p>
                 <p className="mt-2 font-mono text-xs break-all text-sky-200">{preview.fileName}</p>
               </div>
               <Button variant="primary" size="lg" disabled={!allowed || preview.errors.length > 0 || preview.rowCount === 0 || !mapping.title || !mapping.budget || !!busy} onClick={() => void confirm()}>
-                {busy === "import" ? <Loader2 className="size-4 animate-spin" /> : null} Konfirmasi & bandingkan <ArrowRight className="size-4" />
+                {busy === "import" ? <Loader2 className="size-4 animate-spin" /> : null} Simpan &amp; lihat perbandingan <ArrowRight className="size-4" />
               </Button>
             </div>
           </>

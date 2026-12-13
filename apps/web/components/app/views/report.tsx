@@ -18,20 +18,20 @@ import { HashBadge, Notice, PageHeader, RoleGate, useAction } from "../kit";
 
 export const OUTCOME_COPY: Record<ReportVerificationOutcome, { title: string; desc: string; tone: string; icon: typeof ShieldCheck }> = {
   VALID_INTACT: {
-    title: "Asli dan utuh",
-    desc: "Hash laporan cocok dan jejak audit tidak berubah sejak Berita Acara diterbitkan.",
+    title: "Laporan asli dan belum berubah",
+    desc: "Kode segel laporan cocok dan seluruh catatan musyawarah tetap utuh sejak Berita Acara ini diterbitkan.",
     tone: "bg-ok-50 text-ok ring-ok/25",
     icon: ShieldCheck,
   },
   VALID_OUTDATED: {
-    title: "Asli, tetapi ada catatan baru",
-    desc: "Laporan ini asli. Setelah terbit ada entri audit baru (misalnya alasan yang diperbarui), jadi cek versi terkini.",
+    title: "Laporan asli, tetapi ada catatan baru",
+    desc: "Laporan ini asli saat diterbitkan, namun setelahnya ada pembaruan catatan (misalnya penjelasan perangkat desa diperbarui). Silakan cek versi terbaru.",
     tone: "bg-warn-50 text-warn ring-warn/25",
     icon: CircleAlert,
   },
   INVALID: {
-    title: "Tidak valid",
-    desc: "Hash laporan atau jejak audit tidak cocok. Isi dokumen mungkin telah diubah.",
+    title: "Tidak cocok / perlu diwaspadai",
+    desc: "Kode segel laporan tidak cocok dengan catatan resmi desa. Isi dokumen kemungkinan telah diubah.",
     tone: "bg-scarlet-50 text-scarlet-700 ring-scarlet/25",
     icon: ShieldAlert,
   },
@@ -55,10 +55,10 @@ export function ReportView() {
   if (!hasDiff || !cycle.v1Hash || !cycle.v2Hash) {
     return (
       <>
-        <PageHeader kicker="Berita Acara" title="Berita Acara belum bisa disusun" />
+        <PageHeader kicker="Berita Acara Resmi" title="Berita Acara belum siap disusun" />
         <div className="gutter py-8">
-          <Notice tone="info" title="Tahap ini belum tercapai.">
-            Ikuti alur: voting, kunci Commit V1, unggah APBDes final, lalu lengkapi alasan.{" "}
+          <Notice tone="info" title="Tahap sebelumnya belum selesai.">
+            Ikuti tahapan secara berurutan: warga memilih usulan, kunci hasil suara, unggah anggaran akhir desa, lalu lengkapi penjelasan perubahan.{" "}
             <Link href={`/c/${id}`} className="font-semibold underline">
               Kembali ke ringkasan
             </Link>
@@ -112,19 +112,19 @@ export function ReportView() {
     <>
       <div className="print:hidden">
         <PageHeader
-          kicker={<><span>Berita Acara</span><span className="rounded bg-cloud px-1.5 font-mono text-[10px] text-muted">F-18</span></>}
+          kicker="Berita Acara Resmi"
           title={report ? `Berita Acara ${report.reportNumber}` : "Terbitkan Berita Acara"}
           actions={
             report ? (
               <>
                 <Button variant="dark" onClick={() => void run("pdf", () => apiDownload(`/api/reports/${report.id}/pdf`, `${report.reportNumber}.pdf`))}>
-                  <Download className="size-4" /> Unduh PDF ber-QR
+                  <Download className="size-4" /> Unduh PDF Resmi (QR)
                 </Button>
                 <Button variant="outline" onClick={() => window.print()}>
                   <Printer className="size-4" /> Cetak
                 </Button>
                 <ButtonLink href={`/verifikasi/laporan/${report.id}`} variant="outline">
-                  Halaman verifikasi <ArrowUpRight className="size-4" />
+                  Cek keaslian laporan <ArrowUpRight className="size-4" />
                 </ButtonLink>
               </>
             ) : null
@@ -138,17 +138,17 @@ export function ReportView() {
             <>
               <Card className="p-6">
                 <p className="flex items-center gap-2 font-bold">
-                  <FileCheck2 className="size-4 text-sky" /> Terbit {formatDateTime(report.generatedAt)}
+                  <FileCheck2 className="size-4 text-sky" /> Diterbitkan {formatDateTime(report.generatedAt)}
                 </p>
                 <dl className="mt-4 flex flex-col gap-3 text-sm">
-                  <Row label="Nomor">{report.reportNumber}</Row>
-                  <Row label="Hash laporan">
+                  <Row label="Nomor dokumen">{report.reportNumber}</Row>
+                  <Row label="Kode segel laporan">
                     <HashBadge hash={report.reportHash} />
                   </Row>
-                  <Row label="Commit V1">
+                  <Row label="Segel hasil suara warga">
                     <HashBadge hash={cycle.v1Hash} />
                   </Row>
-                  <Row label={`Commit V2 rev ${report.v2Revision}`}>
+                  <Row label={`Segel anggaran akhir (ke-${report.v2Revision})`}>
                     <HashBadge hash={cycle.v2Hash} />
                   </Row>
                 </dl>
@@ -166,18 +166,18 @@ export function ReportView() {
           ) : (
             <>
               <Card className="p-6">
-                <p className="font-bold">Syarat terbit</p>
+                <p className="font-bold">Syarat penerbitan</p>
                 <ul className="mt-4 flex flex-col gap-3 text-sm">
                   {[
-                    { ok: cycle.status === "DIFFED", text: "V1 dan V2 sudah dibandingkan", warn: false },
-                    { ok: pending === 0, text: "Semua pasangan ragu sudah dikonfirmasi Auditor", warn: false },
-                    { ok: missing === 0, text: "Baris Dicoret, Berubah Pagu, dan Sisipan punya alasan resmi", warn: true },
+                    { ok: cycle.status === "DIFFED", text: "Usulan warga dan anggaran akhir sudah dibandingkan", warn: false },
+                    { ok: pending === 0, text: "Semua kegiatan yang namanya mirip sudah diperiksa BPD", warn: false },
+                    { ok: missing === 0, text: "Kegiatan yang dicoret, berubah biaya, atau tambahan baru sudah diberi penjelasan", warn: true },
                   ].map((c) => (
                     <li key={c.text} className="flex items-start gap-2.5">
                       {c.ok ? <CheckCircle2 className="mt-0.5 size-4 shrink-0 text-ok" /> : <CircleAlert className={cx("mt-0.5 size-4 shrink-0", c.warn ? "text-warn" : "text-scarlet")} />}
                       <span className={cx(!c.ok && "font-semibold")}>
                         {c.text}
-                        {!c.ok && c.warn ? <span className="block text-xs font-normal text-muted">Boleh terbit, tetapi baris tanpa alasan dicetak “Belum ada alasan” di Berita Acara.</span> : null}
+                        {!c.ok && c.warn ? <span className="block text-xs font-normal text-muted">Tetap boleh diterbitkan, tetapi kegiatan tanpa penjelasan akan tercetak “Belum ada penjelasan” di Berita Acara.</span> : null}
                       </span>
                     </li>
                   ))}
@@ -186,12 +186,12 @@ export function ReportView() {
                   <div className="mt-5 flex flex-col gap-2 border-t border-line pt-4 text-sm">
                     {pending > 0 ? (
                       <Link href={`/c/${id}/diff?status=PENDING`} className="font-semibold text-sky-700 hover:underline">
-                        {pending} pasangan menunggu keputusan Auditor →
+                        {pending} kegiatan menunggu pemeriksaan BPD →
                       </Link>
                     ) : null}
                     {missing > 0 ? (
                       <Link href={`/c/${id}/diff?status=NEEDS_REASON`} className="font-semibold text-sky-700 hover:underline">
-                        {missing} baris belum punya alasan resmi →
+                        {missing} perubahan belum diberi penjelasan →
                       </Link>
                     ) : null}
                   </div>
@@ -305,37 +305,36 @@ export function ReportSheet({ data }: { data: SheetData }) {
           </p>
         </div>
         <div className="text-right">
-          {data.sandbox ? <p className="rounded bg-sky-50 px-2 py-0.5 text-[9px] font-bold tracking-wider text-sky-800 uppercase">Sandbox · data simulasi</p> : null}
+          {data.sandbox ? <p className="rounded bg-sky-50 px-2 py-0.5 text-[9px] font-bold tracking-wider text-sky-800 uppercase">Simulasi · Data Latihan</p> : null}
           <p className="mt-1 font-mono text-[10px] text-muted">{report?.number ?? "BELUM DITERBITKAN"}</p>
         </div>
       </header>
 
-      <h2 className="mt-5 text-center text-[15px] font-extrabold tracking-[0.04em] uppercase">Berita Acara Kesesuaian APBDes dengan Aspirasi Warga</h2>
+      <h2 className="mt-5 text-center text-[15px] font-extrabold tracking-[0.04em] uppercase">Berita Acara Kesesuaian Anggaran Desa dengan Usulan Warga</h2>
       <p className="text-center text-[11px] text-muted">Tahun Anggaran {data.year}</p>
 
       <p className="mt-4 text-justify">
-        Pada {formatDate(report?.generatedAt ?? new Date().toISOString())}, sistem Sandira membandingkan <b>Commit V1</b> (hasil voting kuadratik{" "}
-        {data.ballotCount} kepala keluarga yang dikunci pada {formatDate(data.v1LockedAt)}) dengan <b>{data.regionType === "DESA" ? "APBDes" : "APBD Kelurahan"} final</b> (Commit V2 revisi{" "}
-        {data.v2Revision}). Hasilnya sebagai berikut.
+        Pada {formatDate(report?.generatedAt ?? new Date().toISOString())}, aplikasi Sandira membandingkan <b>Hasil Suara Warga</b> (pilihan{" "}
+        {data.ballotCount} keluarga yang dikunci pada {formatDate(data.v1LockedAt)}) dengan <b>{data.regionType === "DESA" ? "Anggaran Akhir Desa (APBDes)" : "Anggaran Akhir Kelurahan"}</b> (versi ke-{data.v2Revision}). Ringkasan hasilnya adalah sebagai berikut.
       </p>
 
       <section className="mt-4 grid grid-cols-4 gap-2">
         <div className="col-span-2 rounded-lg bg-ink p-3 text-white">
-          <p className="text-[9px] font-semibold tracking-wider text-white/60 uppercase">Skor Kepatuhan Aspirasi</p>
+          <p className="text-[9px] font-semibold tracking-wider text-white/60 uppercase">Kesesuaian dengan Usulan Warga</p>
           <p className="num text-[26px] leading-tight font-extrabold">{formatPct(summary.alignmentScore)}</p>
-          <p className="text-[9px] text-white/60">dari {summary.topCount} usulan teratas Commit V1</p>
+          <p className="text-[9px] text-white/60">dari {summary.topCount} usulan utama pilihan warga</p>
         </div>
         <div className="rounded-lg border border-line p-3">
-          <p className="text-[9px] font-semibold tracking-wider text-muted uppercase">Proyek sisipan</p>
+          <p className="text-[9px] font-semibold tracking-wider text-muted uppercase">Kegiatan baru</p>
           <p className="num text-[17px] font-extrabold text-scarlet">{formatRupiahShort(summary.injectedTotal)}</p>
           <p className="text-[9px] text-muted">{summary.counts.INJECTED} kegiatan</p>
         </div>
         <div className="rounded-lg border border-line p-3">
-          <p className="text-[9px] font-semibold tracking-wider text-muted uppercase">Rincian status</p>
+          <p className="text-[9px] font-semibold tracking-wider text-muted uppercase">Ringkasan keputusan</p>
           <p className="num text-[10px] leading-snug">
-            Terealisasi {summary.counts.MATCHED} · Berubah {summary.counts.MODIFIED}
+            Disetujui {summary.counts.MATCHED} · Berubah {summary.counts.MODIFIED}
             <br />
-            Dicoret {summary.counts.DROPPED} · Sisipan {summary.counts.INJECTED}
+            Dicoret {summary.counts.DROPPED} · Baru {summary.counts.INJECTED}
           </p>
         </div>
       </section>
@@ -344,11 +343,11 @@ export function ReportSheet({ data }: { data: SheetData }) {
         <thead>
           <tr className="border-y border-ink/70 text-[8.5px] font-bold tracking-wider uppercase">
             <th className="py-1.5 pr-2">No</th>
-            <th className="py-1.5 pr-2">Usulan warga (V1)</th>
-            <th className="py-1.5 pr-2">APBDes final (V2)</th>
-            <th className="py-1.5 pr-2">Status</th>
+            <th className="py-1.5 pr-2">Usulan Warga</th>
+            <th className="py-1.5 pr-2">Anggaran Akhir Desa</th>
+            <th className="py-1.5 pr-2">Keputusan</th>
             <th className="py-1.5 pr-2 text-right">Selisih</th>
-            <th className="py-1.5">Alasan resmi</th>
+            <th className="py-1.5">Penjelasan Perangkat Desa</th>
           </tr>
         </thead>
         <tbody>
@@ -365,7 +364,7 @@ export function ReportSheet({ data }: { data: SheetData }) {
                   {DIFF_STATUS_LABELS[r.status]}
                 </td>
                 <td className="num py-1.5 pr-2 text-right whitespace-nowrap">{r.deltaPct !== null && r.deltaPct !== 0 ? formatSignedPct(r.deltaPct) : "—"}</td>
-                <td className="py-1.5">{reason ? <><b>{REASON_TAG_LABELS[reason.tag]}.</b> {reason.note.length > 110 ? `${reason.note.slice(0, 110)}…` : reason.note}</> : r.status === "MATCHED" ? <span className="text-muted">—</span> : <span className="font-semibold text-scarlet-700">Belum ada alasan</span>}</td>
+                <td className="py-1.5">{reason ? <><b>{REASON_TAG_LABELS[reason.tag]}.</b> {reason.note.length > 110 ? `${reason.note.slice(0, 110)}…` : reason.note}</> : r.status === "MATCHED" ? <span className="text-muted">—</span> : <span className="font-semibold text-scarlet-700">Belum ada penjelasan</span>}</td>
               </tr>
             );
           })}
@@ -373,25 +372,25 @@ export function ReportSheet({ data }: { data: SheetData }) {
       </table>
       {outOfScope.length > 0 ? (
         <p className="mt-2 text-[9px] text-muted">
-          Tidak dibandingkan: {outOfScope.length} kegiatan rutin/wajib (Di Luar Cakupan) senilai {formatRupiah(outTotal)}.
+          Catatan: {outOfScope.length} kegiatan rutin/operasional desa senilai {formatRupiah(outTotal)} tidak dibandingkan dengan usulan warga.
         </p>
       ) : null}
 
       <section className="mt-5 grid grid-cols-[1fr_auto] gap-5 rounded-lg border border-line p-3">
         <div className="min-w-0">
-          <p className="text-[9px] font-bold tracking-wider uppercase">Sidik jari digital (SHA-256)</p>
-          <dl className="mt-1.5 grid grid-cols-[6.5rem_1fr] gap-x-2 gap-y-0.5 font-mono text-[8.5px] break-all">
-            <dt className="font-sans text-muted">Commit V1</dt>
+          <p className="text-[9px] font-bold tracking-wider uppercase">Kode Segel Keaslian Dokumen</p>
+          <dl className="mt-1.5 grid grid-cols-[7.5rem_1fr] gap-x-2 gap-y-0.5 font-mono text-[8.5px] break-all">
+            <dt className="font-sans text-muted">Hasil Suara Warga</dt>
             <dd>{data.v1Hash}</dd>
-            <dt className="font-sans text-muted">Commit V2 rev {data.v2Revision}</dt>
+            <dt className="font-sans text-muted">Anggaran ke-{data.v2Revision}</dt>
             <dd>{data.v2Hash}</dd>
-            <dt className="font-sans text-muted">Kepala jejak audit</dt>
+            <dt className="font-sans text-muted">Catatan Terakhir</dt>
             <dd>{data.chainHeadHash ?? "dicatat saat diterbitkan"}</dd>
             <dt className="font-sans text-muted">Berita Acara</dt>
             <dd className="font-bold">{report?.hash ?? "dihitung saat diterbitkan"}</dd>
           </dl>
           <p className="mt-2 text-[9px] text-muted">
-            Periksa keaslian: pindai QR atau buka {url ? <span className="font-mono text-ink">{url.replace(/^https?:\/\//, "")}</span> : "halaman verifikasi Sandira"} lalu cocokkan hash di atas.
+            Cara cek keaslian: pindai kode QR di samping menggunakan kamera HP atau buka {url ? <span className="font-mono text-ink">{url.replace(/^https?:\/\//, "")}</span> : "halaman cek keaslian Sandira"} lalu pastikan kode segelnya sama.
           </p>
         </div>
         <div className="flex size-[30mm] items-center justify-center rounded-md border border-line bg-white p-1.5">

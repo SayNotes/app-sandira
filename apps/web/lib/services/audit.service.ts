@@ -201,7 +201,7 @@ export async function verifyCycleHashIntegrity(cycleId: string) {
 
   return {
     intact,
-    statusLabel: intact ? "Utuh" : "Terdeteksi Ketidakcocokan",
+    statusLabel: intact ? "Aman & Utuh" : "Ada Perubahan Tidak Sah",
     chain: chainResult,
     v1Verification:
       cycle.v1Hash !== null

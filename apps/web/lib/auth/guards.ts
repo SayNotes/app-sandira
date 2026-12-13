@@ -1,4 +1,4 @@
-import { SandiraError, type AppRole, type SessionIdentity } from "@sandira/shared";
+import { ROLE_LABELS, SandiraError, type AppRole, type SessionIdentity } from "@sandira/shared";
 import { getCurrentSession } from "./session";
 
 /**
@@ -14,13 +14,13 @@ export async function requireRole(allowedRoles: readonly AppRole[]): Promise<Ses
   if (session.role === "PUBLIK") {
     throw new SandiraError(
       "AUTH_REQUIRED",
-      "Silakan masuk terlebih dahulu menggunakan token pemilih atau akun staf untuk melakukan tindakan ini.",
+      "Silakan masuk terlebih dahulu menggunakan kartu suara keluarga atau akun pengurus desa untuk melakukan ini.",
     );
   }
 
   throw new SandiraError(
     "FORBIDDEN_ROLE",
-    `Peran ${session.role} tidak berhak menjalankan aksi ini. Diperlukan peran: ${allowedRoles.join(" / ")}.`,
+    `Anda sedang masuk sebagai ${ROLE_LABELS[session.role]}. Bagian ini hanya bisa dilakukan oleh ${allowedRoles.map((r) => ROLE_LABELS[r]).join(" / ")}.`,
   );
 }
 
@@ -38,20 +38,20 @@ export function assertCycleWriteAccess(
     if (cycle.sandboxSessionId !== session.sandboxSessionId) {
       throw new SandiraError(
         "FORBIDDEN_ROLE",
-        "Sesi Mode Sandbox hanya dapat mengubah data studi kasus pada sesi Anda sendiri, bukan data siklus resmi.",
+        "Sesi simulasi hanya dapat mengubah data latihan pada halaman simulasi Anda sendiri, bukan data desa resmi.",
       );
     }
   } else if (cycle.sandboxSessionId !== null) {
     throw new SandiraError(
       "FORBIDDEN_ROLE",
-      "Siklus ini milik sesi Mode Sandbox terisolasi.",
+      "Halaman ini adalah data latihan simulasi terpisah.",
     );
   }
 
   if (session.role === "WARGA" && session.cycleId && session.cycleId !== cycle.id) {
     throw new SandiraError(
       "TOKEN_INVALID",
-      "Token pemilih Anda terdaftar untuk siklus anggaran yang berbeda.",
+      "Kartu suara keluarga Anda terdaftar untuk desa atau tahun anggaran yang berbeda.",
     );
   }
 }

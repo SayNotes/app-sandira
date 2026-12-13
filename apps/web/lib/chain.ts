@@ -1,6 +1,7 @@
 import { GENESIS_HASH, type AuditChainEntryInput } from "@sandira/shared";
 import { auditEntryHashInput } from "@sandira/engine/canonical";
 import { sha256Hex } from "@/lib/crypto";
+import { AUDIT_LABELS } from "@/lib/labels";
 
 export type ChainVerification =
   | { valid: true; entryCount: number; headHash: string }
@@ -16,10 +17,10 @@ export async function verifyChain(entries: readonly AuditChainEntryInput[]): Pro
   for (let i = 0; i < ordered.length; i++) {
     const entry = ordered[i]!;
     if (entry.seq !== i + 1) {
-      return { valid: false, entryCount: ordered.length, brokenAtSeq: entry.seq, reason: `Urutan entri terputus di #${entry.seq}.` };
+      return { valid: false, entryCount: ordered.length, brokenAtSeq: entry.seq, reason: `Urutan catatan terputus pada nomor #${entry.seq}.` };
     }
     if (entry.prevHash !== expectedPrev) {
-      return { valid: false, entryCount: ordered.length, brokenAtSeq: entry.seq, reason: `prev_hash entri #${entry.seq} tidak cocok dengan hash entri sebelumnya.` };
+      return { valid: false, entryCount: ordered.length, brokenAtSeq: entry.seq, reason: `Kode pengunci pada catatan #${entry.seq} tidak tersambung dengan catatan sebelumnya.` };
     }
     const recomputed = await sha256Hex(
       auditEntryHashInput(entry.prevHash, {
@@ -38,7 +39,7 @@ export async function verifyChain(entries: readonly AuditChainEntryInput[]): Pro
         valid: false,
         entryCount: ordered.length,
         brokenAtSeq: entry.seq,
-        reason: `Isi entri #${entry.seq} (${entry.action}) berubah setelah dicatat: hash tidak lagi cocok.`,
+        reason: `Isi catatan #${entry.seq} (${AUDIT_LABELS[entry.action]}) terdeteksi diubah setelah disimpan karena kode segelnya tidak lagi cocok.`,
       };
     }
     expectedPrev = entry.hash;

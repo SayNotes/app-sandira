@@ -59,7 +59,7 @@ function detectFileFormat(fileName: string): "csv" | "xlsx" {
   if (lower.endsWith(".xlsx")) return "xlsx";
   throw new SandiraError(
     "IMPORT_FILE_INVALID",
-    "Format berkas tidak didukung. Unggah berkas dengan ekstensi .csv atau .xlsx.",
+    "Jenis file belum didukung. Silakan pilih file tabel Excel (.xlsx) atau CSV (.csv).",
   );
 }
 
@@ -92,7 +92,7 @@ export async function previewCommitV2File(
   if (cycle.status !== "LOCKED" && cycle.status !== "DIFFED") {
     throw new SandiraError(
       "CYCLE_INVALID_STATUS",
-      "Commit V2 hanya dapat diunggah setelah Commit V1 dikunci (LOCKED atau DIFFED).",
+      "Dokumen anggaran akhir hanya dapat diunggah setelah hasil suara warga dikunci.",
     );
   }
 
@@ -168,7 +168,7 @@ export async function confirmCommitV2AndRunDiff(
   if (cycle.status !== "LOCKED" && cycle.status !== "DIFFED") {
     throw new SandiraError(
       "CYCLE_INVALID_STATUS",
-      "Kunci Commit V1 terlebih dahulu sebelum mengonfirmasi impor Commit V2.",
+      "Kunci hasil suara warga terlebih dahulu sebelum menyimpan dokumen anggaran akhir.",
     );
   }
 
@@ -247,7 +247,7 @@ export async function confirmCommitV2AndRunDiff(
   if (evaluated.errors.length > 0) {
     throw new SandiraError(
       "IMPORT_HAS_ERRORS",
-      `Masih terdapat ${evaluated.errors.length} galat pada baris anggaran. Perbaiki berkas atau pemetaan kolom terlebih dahulu.`,
+      `Masih ada ${evaluated.errors.length} baris yang perlu diperbaiki pada tabel anggaran. Periksa baris bertanda merah terlebih dahulu.`,
       { errors: evaluated.errors.slice(0, 25) },
     );
   }
@@ -770,14 +770,14 @@ export async function reviewPendingDiffMatch(
   if (cycle.status !== "DIFFED") {
     throw new SandiraError(
       "CYCLE_INVALID_STATUS",
-      "Konfirmasi pasangan hanya dapat dilakukan saat siklus berstatus DIFFED.",
+      "Pemeriksaan kesamaan kegiatan hanya bisa dilakukan sebelum Berita Acara diterbitkan.",
     );
   }
 
   if (!diffRow.v1Id || !diffRow.v2Id) {
     throw new SandiraError(
       "DIFF_ROW_NOT_ELIGIBLE",
-      "Hanya baris yang memiliki pasangan V1 dan V2 yang dapat dikonfirmasi atau ditolak.",
+      "Hanya kegiatan yang terhubung antara usulan warga dan anggaran desa yang dapat diperiksa di bagian ini.",
     );
   }
 
@@ -925,7 +925,7 @@ export async function matchDroppedAndInjectedManually(
   if (cycle.status !== "DIFFED") {
     throw new SandiraError(
       "CYCLE_INVALID_STATUS",
-      "Pemasangan manual hanya dapat dilakukan saat siklus berstatus DIFFED.",
+      "Pemasangan kegiatan hanya bisa dilakukan sebelum Berita Acara diterbitkan.",
     );
   }
 
@@ -952,7 +952,7 @@ export async function matchDroppedAndInjectedManually(
   ) {
     throw new SandiraError(
       "DIFF_ROW_NOT_ELIGIBLE",
-      "Pilih satu baris berstatus Dicoret (DROPPED) dan satu baris berstatus Sisipan (INJECTED) pada revisi yang sama.",
+      "Pilih satu usulan warga yang dicoret dan satu kegiatan tambahan baru pada versi anggaran yang sama.",
     );
   }
 
@@ -1047,14 +1047,14 @@ export async function saveDiffCommitReason(
   if (cycle.status !== "DIFFED") {
     throw new SandiraError(
       "CYCLE_INVALID_STATUS",
-      "Alasan perubahan hanya dapat diisi atau diperbarui selama siklus berstatus DIFFED.",
+      "Penjelasan perubahan hanya bisa diisi atau diperbarui sebelum Berita Acara resmi diterbitkan.",
     );
   }
 
   if (!requiresOfficialReason(diffRow.diffStatus)) {
     throw new SandiraError(
       "DIFF_ROW_NOT_ELIGIBLE",
-      "Baris berstatus Terealisasi atau Di Luar Cakupan tidak mewajibkan alasan perubahan.",
+      "Kegiatan yang disetujui penuh atau kegiatan rutin desa tidak memerlukan penjelasan perubahan.",
     );
   }
 
@@ -1181,7 +1181,7 @@ export async function submitDiffClarification(
   if (cycle.status !== "DIFFED") {
     throw new SandiraError(
       "CYCLE_INVALID_STATUS",
-      "Permintaan klarifikasi hanya dapat dikirim saat siklus berstatus DIFFED.",
+      "Pertanyaan baru hanya dapat dikirim saat tahap pemeriksaan perbandingan anggaran berlangsung.",
     );
   }
 

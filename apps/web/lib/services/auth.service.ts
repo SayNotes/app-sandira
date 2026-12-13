@@ -70,7 +70,7 @@ export async function loginStaffWithEmail(
     await recordFailedAttempt(rateKey);
     throw new SandiraError(
       "AUTH_REQUIRED",
-      "Email atau kata sandi tidak sesuai. Periksa kembali kredensial Anda.",
+      "Email atau kata sandi belum sesuai. Silakan periksa kembali ketikan Anda.",
     );
   }
 
@@ -79,7 +79,7 @@ export async function loginStaffWithEmail(
     await recordFailedAttempt(rateKey);
     throw new SandiraError(
       "AUTH_REQUIRED",
-      "Email atau kata sandi tidak sesuai. Periksa kembali kredensial Anda.",
+      "Email atau kata sandi belum sesuai. Silakan periksa kembali ketikan Anda.",
     );
   }
 
@@ -110,7 +110,7 @@ export async function loginVoterWithToken(
     .limit(1);
 
   if (!cycle) {
-    throw new SandiraError("NOT_FOUND", "Siklus anggaran yang dipilih tidak ditemukan.");
+    throw new SandiraError("NOT_FOUND", "Tahun anggaran desa yang dipilih tidak ditemukan.");
   }
 
   const tokenHash = hashVoterToken(rawToken, getVoterTokenPepper());
@@ -129,7 +129,7 @@ export async function loginVoterWithToken(
     await recordFailedAttempt(rateKey);
     throw new SandiraError(
       "TOKEN_INVALID",
-      "Token pemilih tidak ditemukan, sudah dicabut, atau bukan untuk siklus anggaran ini.",
+      "Kode suara keluarga tidak ditemukan, sudah tidak berlaku, atau bukan untuk desa yang dipilih.",
     );
   }
 
@@ -146,7 +146,7 @@ export async function loginVoterWithToken(
     role: "WARGA",
     cycleId,
     voterTokenHash: tokenHash,
-    userName: `Pemilih KK (${tokenRow.label})`,
+    userName: `Keluarga (${tokenRow.label})`,
     ...(cycle.sandboxSessionId
       ? { sandboxSessionId: cycle.sandboxSessionId }
       : {}),

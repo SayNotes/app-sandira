@@ -4,8 +4,8 @@ import { SiteFooter } from "@/components/site-footer";
 import { SiteHeader } from "@/components/site-header";
 
 export const metadata: Metadata = {
-  title: "Verifikasi Berita Acara",
-  description: "Periksa keaslian Berita Acara Sandira dengan menghitung ulang hash laporan dan jejak audit.",
+  title: "Cek keaslian Berita Acara",
+  description: "Cek apakah Berita Acara desa asli dan belum diubah, cukup dengan memindai kode QR.",
 };
 
 export default function VerifyIndexPage() {

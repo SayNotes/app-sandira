@@ -3,7 +3,7 @@ import { LoginView } from "@/components/pages/login";
 
 export const metadata: Metadata = {
   title: "Masuk",
-  description: "Masuk sebagai warga dengan token KK, atau sebagai perangkat desa, auditor BPD, dan admin dengan email staf.",
+  description: "Masuk sebagai warga dengan kode suara keluarga (KK), atau sebagai perangkat desa, pengawas desa (BPD), dan pengurus desa dengan email.",
 };
 
 export default async function LoginPage({ searchParams }: { searchParams: Promise<{ token?: string | string[]; next?: string | string[]; cycleId?: string | string[]; butuh?: string | string[] }> }) {

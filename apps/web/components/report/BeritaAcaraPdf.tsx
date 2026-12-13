@@ -245,7 +245,7 @@ export function BeritaAcaraPdfDocument({
 
   return (
     <Document
-      title={`Berita Acara Telaah Diff - ${payload.regionName} ${payload.year}`}
+      title={`Berita Acara Kesesuaian Anggaran - ${payload.regionName} ${payload.year}`}
       author="Sandira (Sanding & Suara)"
     >
       <Page size="A4" style={styles.page}>
@@ -253,7 +253,7 @@ export function BeritaAcaraPdfDocument({
         <View style={styles.headerBox}>
           <View>
             <Text style={styles.brandBadge}>SANDIRA · SANDING & SUARA</Text>
-            <Text style={styles.docTitle}>Berita Acara Telaah Diff APBDes</Text>
+            <Text style={styles.docTitle}>Berita Acara Kesesuaian Anggaran Desa</Text>
             <Text style={styles.docSub}>
               {payload.regionName}
               {payload.district ? ` · ${payload.district}` : ""}
@@ -263,69 +263,69 @@ export function BeritaAcaraPdfDocument({
           <View style={styles.metaRight}>
             <Text style={styles.metaMono}>{payload.reportNumber}</Text>
             <Text style={styles.metaSmall}>Diterbitkan: {formatDateTimeWib(generatedAt)}</Text>
-            <Text style={styles.metaSmall}>ID: {reportId.slice(0, 8)}</Text>
+            <Text style={styles.metaSmall}>Nomor Cek: {reportId.slice(0, 8)}</Text>
           </View>
         </View>
 
-        {/* Identitas Data & Hash */}
+        {/* Identitas Data & Kode Segel */}
         <View style={styles.hashGrid}>
           <View style={styles.hashRow}>
-            <Text style={styles.hashLabel}>Commit V1 SHA-256</Text>
+            <Text style={styles.hashLabel}>Segel Hasil Suara Warga</Text>
             <Text style={styles.hashValue}>{payload.v1Hash}</Text>
           </View>
           <View style={styles.hashRow}>
-            <Text style={styles.hashLabel}>Commit V2 SHA-256</Text>
+            <Text style={styles.hashLabel}>Segel Anggaran Akhir</Text>
             <Text style={styles.hashValue}>
-              {payload.v2Hash} (Revisi #{payload.v2Revision})
+              {payload.v2Hash} (Versi ke-{payload.v2Revision})
             </Text>
           </View>
           <View style={styles.hashRow}>
-            <Text style={styles.hashLabel}>Puncak Rantai Audit</Text>
+            <Text style={styles.hashLabel}>Segel Catatan Terakhir</Text>
             <Text style={styles.hashValue}>{chainHeadHash}</Text>
           </View>
           <View style={styles.hashRow}>
-            <Text style={styles.hashLabel}>Waktu Kunci V1 & Suara</Text>
+            <Text style={styles.hashLabel}>Waktu Kunci & Pemilih</Text>
             <Text style={styles.hashValue}>
-              {formatDateTimeWib(payload.v1LockedAt)} · {payload.ballotCount} surat suara KK
+              {formatDateTimeWib(payload.v1LockedAt)} · {payload.ballotCount} keluarga pemilih
             </Text>
           </View>
         </View>
 
         {/* Ringkasan Eksekutif */}
-        <Text style={styles.sectionTitle}>1. Ringkasan Eksekutif Kepatuhan Anggaran</Text>
+        <Text style={styles.sectionTitle}>1. Ringkasan Kesesuaian Anggaran dengan Usulan Warga</Text>
         <View style={styles.kpiRow}>
           <View style={styles.kpiBox}>
-            <Text style={styles.kpiLabel}>Skor Kepatuhan Aspirasi</Text>
+            <Text style={styles.kpiLabel}>Kesesuaian dengan Usulan Warga</Text>
             <Text style={styles.kpiValue}>
               {diffSummary.alignmentScore.toLocaleString("id-ID")}%
             </Text>
             <Text style={styles.kpiSub}>
-              {diffSummary.topRealized} dari {diffSummary.topCount} usulan teratas masuk anggaran
+              {diffSummary.topRealized} dari {diffSummary.topCount} usulan utama warga masuk anggaran
             </Text>
           </View>
           <View style={styles.kpiBox}>
-            <Text style={styles.kpiLabel}>Total Proyek Sisipan (V2)</Text>
+            <Text style={styles.kpiLabel}>Kegiatan Tambahan Baru</Text>
             <Text style={styles.kpiValue}>{formatRupiah(diffSummary.injectedTotal)}</Text>
             <Text style={styles.kpiSub}>
-              {diffSummary.counts.INJECTED} kegiatan baru di luar Commit V1
+              {diffSummary.counts.INJECTED} kegiatan baru di luar daftar usulan warga
             </Text>
           </View>
           <View style={styles.kpiBox}>
-            <Text style={styles.kpiLabel}>Sebaran Status Baris</Text>
+            <Text style={styles.kpiLabel}>Ringkasan Keputusan Anggaran</Text>
             <Text style={styles.kpiSub}>
-              Terealisasi: {diffSummary.counts.MATCHED} · Berubah Pagu: {diffSummary.counts.MODIFIED}
+              Disetujui: {diffSummary.counts.MATCHED} · Berubah Biaya: {diffSummary.counts.MODIFIED}
             </Text>
             <Text style={styles.kpiSub}>
-              Dicoret: {diffSummary.counts.DROPPED} · Sisipan: {diffSummary.counts.INJECTED} · Rutin: {diffSummary.counts.OUT_OF_SCOPE}
+              Dicoret: {diffSummary.counts.DROPPED} · Kegiatan Baru: {diffSummary.counts.INJECTED} · Rutin: {diffSummary.counts.OUT_OF_SCOPE}
             </Text>
             <Text style={styles.kpiSub}>
-              Belum Ada Alasan Resmi: {diffSummary.missingReason}
+              Belum Ada Penjelasan: {diffSummary.missingReason}
             </Text>
           </View>
         </View>
 
         {/* Tabel per Status */}
-        <Text style={styles.sectionTitle}>2. Rincian Penyandingan Commit V1 vs Commit V2</Text>
+        <Text style={styles.sectionTitle}>2. Rincian Perbandingan Usulan Warga dan Anggaran Akhir</Text>
         {STATUS_DISPLAY_ORDER.map((status) => {
           const groupRows: DiffRowViewDto[] = payload.rows.filter((r) => r.status === status);
           if (groupRows.length === 0) return null;
@@ -340,14 +340,14 @@ export function BeritaAcaraPdfDocument({
                   color: "#1F2937",
                 }}
               >
-                Status: {DIFF_STATUS_LABELS[status]} ({groupRows.length} baris)
+                Keputusan: {DIFF_STATUS_LABELS[status]} ({groupRows.length} kegiatan)
               </Text>
               <View style={styles.tableHeader}>
-                <Text style={styles.colTitle}>Usulan V1 / Pos Anggaran V2</Text>
+                <Text style={styles.colTitle}>Usulan Warga / Kegiatan Anggaran</Text>
                 <Text style={styles.colLoc}>Lokasi</Text>
-                <Text style={styles.colBudget}>Pagu V1 / V2</Text>
+                <Text style={styles.colBudget}>Perkiraan / Disetujui</Text>
                 <Text style={styles.colDelta}>Selisih</Text>
-                <Text style={styles.colReason}>Alasan Resmi</Text>
+                <Text style={styles.colReason}>Penjelasan Resmi</Text>
               </View>
               {groupRows.map((row) => {
                 const needsReason =
@@ -362,7 +362,7 @@ export function BeritaAcaraPdfDocument({
                       ) : null}
                       {row.v2 ? (
                         <Text style={{ color: row.v1 ? "#4B5563" : "#111827" }}>
-                          {row.v1 ? `-> V2: ${row.v2.title}` : row.v2.title}
+                          {row.v1 ? `-> Anggaran: ${row.v2.title}` : row.v2.title}
                         </Text>
                       ) : null}
                     </View>
@@ -370,8 +370,8 @@ export function BeritaAcaraPdfDocument({
                       {row.v1?.location ?? row.v2?.location ?? "—"}
                     </Text>
                     <View style={styles.colBudget}>
-                      {row.v1 ? <Text>V1: {formatRupiah(row.v1.budget)}</Text> : null}
-                      {row.v2 ? <Text>V2: {formatRupiah(row.v2.budget)}</Text> : null}
+                      {row.v1 ? <Text>Usulan: {formatRupiah(row.v1.budget)}</Text> : null}
+                      {row.v2 ? <Text>Disetujui: {formatRupiah(row.v2.budget)}</Text> : null}
                     </View>
                     <View style={styles.colDelta}>
                       <Text>{formatRupiahDelta(row.delta)}</Text>
@@ -381,7 +381,7 @@ export function BeritaAcaraPdfDocument({
                       {row.reason ? (
                         <>
                           <Text style={{ fontFamily: "Helvetica-Bold", fontSize: 7.5 }}>
-                            {REASON_TAG_LABELS[row.reason.tag]} (v{row.reason.version})
+                            {REASON_TAG_LABELS[row.reason.tag]} (ke-{row.reason.version})
                           </Text>
                           <Text style={{ fontSize: 7.5 }}>{row.reason.note}</Text>
                           {row.reason.link ? (
@@ -391,9 +391,9 @@ export function BeritaAcaraPdfDocument({
                           ) : null}
                         </>
                       ) : needsReason ? (
-                        <Text style={styles.reasonMissing}>Belum Ada Alasan Resmi</Text>
+                        <Text style={styles.reasonMissing}>Belum Ada Penjelasan</Text>
                       ) : (
-                        <Text style={{ fontSize: 7.5, color: "#6B7280" }}>Sesuai cakupan</Text>
+                        <Text style={{ fontSize: 7.5, color: "#6B7280" }}>Sesuai usulan / rutin</Text>
                       )}
                     </View>
                   </View>
@@ -403,13 +403,13 @@ export function BeritaAcaraPdfDocument({
           );
         })}
 
-        {/* Klarifikasi Warga yang Masih OPEN */}
+        {/* Pertanyaan Warga yang Masih OPEN */}
         <Text style={styles.sectionTitle}>
-          3. Permintaan Klarifikasi Warga Berstatus Terbuka ({payload.openClarifications.length})
+          3. Pertanyaan Warga yang Menunggu Jawaban ({payload.openClarifications.length})
         </Text>
         {payload.openClarifications.length === 0 ? (
           <Text style={{ fontSize: 8.5, color: "#4B5563", marginBottom: 8 }}>
-            Tidak ada permintaan klarifikasi warga yang belum terjawab saat laporan ini diterbitkan.
+            Seluruh pertanyaan warga sudah dijawab saat Berita Acara ini diterbitkan.
           </Text>
         ) : (
           payload.openClarifications.map((cl, idx) => (
@@ -433,7 +433,7 @@ export function BeritaAcaraPdfDocument({
           </View>
           <View style={styles.signBox}>
             <Text style={styles.signRole}>
-              {payload.regionType === "KELURAHAN" ? "Ketua LPMK / Auditor" : "Ketua BPD"}
+              {payload.regionType === "KELURAHAN" ? "Ketua LPMK / Pengawas" : "Ketua BPD"}
             </Text>
             <View style={styles.signLine} />
             <Text style={styles.signHint}>Nama terang & tanda tangan</Text>
@@ -449,13 +449,13 @@ export function BeritaAcaraPdfDocument({
         <View style={styles.footer} fixed>
           <View style={styles.footerLeft}>
             <Text style={styles.footerText}>
-              Pindai kode QR untuk memverifikasi keaslian cetakan dan keutuhan rantai hash laporan secara langsung.
+              Pindai kode QR menggunakan kamera HP untuk mengecek keaslian cetakan Berita Acara ini secara langsung.
             </Text>
             <Text style={styles.footerMono}>{verificationUrl}</Text>
             <Text
               style={styles.footerMono}
               render={({ pageNumber, totalPages }) =>
-                `Hash Laporan: ${shortenHash(reportHash, 12, 8)} · Halaman ${pageNumber} dari ${totalPages}`
+                `Kode Segel Laporan: ${shortenHash(reportHash, 12, 8)} · Halaman ${pageNumber} dari ${totalPages}`
               }
             />
           </View>

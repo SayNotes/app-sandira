@@ -25,7 +25,7 @@ export default function NotFound() {
               Ke beranda
             </Link>
             <Link href="/sandbox" className="inline-flex h-12 items-center gap-2 rounded-full bg-scarlet px-6 text-sm font-semibold text-white hover:bg-scarlet-600">
-              Coba sandbox <ArrowRight className="size-4" />
+              Coba simulasi <ArrowRight className="size-4" />
             </Link>
           </div>
         </div>

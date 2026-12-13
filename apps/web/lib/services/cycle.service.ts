@@ -269,7 +269,7 @@ export async function openVotingForCycle(cycleId: string, session: SessionIdenti
   if (cycle.status !== "DRAFT") {
     throw new SandiraError(
       "CYCLE_INVALID_STATUS",
-      "Pemungutan suara hanya dapat dibuka dari status Draf Usulan (DRAFT).",
+      "Pemungutan suara sudah pernah dibuka sebelumnya.",
     );
   }
 
@@ -281,7 +281,7 @@ export async function openVotingForCycle(cycleId: string, session: SessionIdenti
   if (Number(propCount?.total ?? 0) < 2) {
     throw new SandiraError(
       "VALIDATION_ERROR",
-      "Minimal harus terdapat 2 usulan Musrenbang sebelum pemungutan suara dibuka.",
+      "Tambahkan minimal 2 usulan kegiatan warga terlebih dahulu sebelum membuka pemungutan suara.",
     );
   }
 
@@ -293,7 +293,7 @@ export async function openVotingForCycle(cycleId: string, session: SessionIdenti
   if (Number(tokCount?.total ?? 0) < 1) {
     throw new SandiraError(
       "VALIDATION_ERROR",
-      "Bangkitkan minimal 1 token pemilih warga terlebih dahulu sebelum membuka voting.",
+      "Buat minimal 1 kartu suara keluarga terlebih dahulu di halaman Pengurus Desa sebelum membuka pemungutan suara.",
     );
   }
 
@@ -478,7 +478,7 @@ export async function addProposalToCycle(
   if (cycle.status !== "DRAFT") {
     throw new SandiraError(
       "CYCLE_INVALID_STATUS",
-      "Usulan Musrenbang hanya dapat ditambahkan saat siklus masih berstatus DRAFT.",
+      "Usulan baru tidak bisa ditambahkan karena pemungutan suara sudah dimulai.",
     );
   }
 
@@ -552,7 +552,7 @@ export async function modifyProposalInDraft(
   if (cycle.status !== "DRAFT") {
     throw new SandiraError(
       "CYCLE_INVALID_STATUS",
-      "Usulan sudah dikunci karena siklus anggaran tidak lagi berstatus DRAFT.",
+      "Daftar usulan sudah dikunci karena pemungutan suara sudah dimulai.",
     );
   }
 

@@ -45,7 +45,7 @@ export function VerifyIndexView() {
         <div className="gutter grid gap-10 py-16 md:py-24 lg:grid-cols-12 lg:items-end">
           <div className="lg:col-span-7">
             <p className="flex items-center gap-2 text-xs font-semibold tracking-[0.16em] text-sky-300 uppercase">
-              <ScanLine className="size-4" /> Verifikasi Berita Acara · F-18
+              <ScanLine className="size-4" /> Cek Keaslian Berita Acara
             </p>
             <h1 className="mt-4 text-[clamp(2.5rem,6vw,5.25rem)] leading-[0.95] font-extrabold tracking-[-0.045em]">
               Asli atau
@@ -63,7 +63,7 @@ export function VerifyIndexView() {
             }}
           >
             <label htmlFor="ba-query" className="text-sm font-bold">
-              ID laporan atau tautan dari QR
+              Tautan dari kode QR atau nomor laporan
             </label>
             <input
               id="ba-query"
@@ -72,12 +72,12 @@ export function VerifyIndexView() {
                 setQuery(e.target.value);
                 setNotFound(false);
               }}
-              placeholder="https://…/verifikasi/laporan/…"
+              placeholder="Tempel alamat tautan dari QR Berita Acara…"
               className={cx(inputLargeClass, "font-mono tracking-wide")}
             />
-            {notFound ? <p className="text-sm font-medium text-scarlet-700">Format tidak dikenali. Tempel tautan dari QR Berita Acara atau ID laporan (UUID).</p> : null}
+            {notFound ? <p className="text-sm font-medium text-scarlet-700">Alamat atau kode belum dikenali. Pindai langsung kode QR pada Berita Acara atau tempel tautan lengkapnya di sini.</p> : null}
             <button type="submit" disabled={!query.trim()} className="inline-flex h-12 items-center justify-center gap-2 rounded-full bg-scarlet px-6 text-sm font-semibold text-white transition hover:bg-scarlet-600 disabled:opacity-50">
-              Periksa keaslian <ArrowRight className="size-4" />
+              Cek keaslian sekarang <ArrowRight className="size-4" />
             </button>
           </form>
         </div>
@@ -92,21 +92,20 @@ export function VerifyIndexView() {
               <Icon className="size-7" />
               <p className="text-lg font-bold">{o.title}</p>
               <p className="text-sm leading-relaxed opacity-85">{o.desc}</p>
-              <p className="mt-auto font-mono text-[11px] opacity-70">{k}</p>
             </div>
           );
         })}
       </section>
 
       <section className="gutter pb-16">
-        <h2 className="text-lg font-bold">Siklus yang sudah terbit</h2>
+        <h2 className="text-lg font-bold">Berita Acara desa yang sudah terbit</h2>
         {regions.isPending ? (
           <div className="mt-4 h-24 animate-pulse rounded-2xl bg-line/50" />
         ) : published.length === 0 ? (
           <Card className="mt-4 flex flex-col items-start gap-3 p-6 sm:flex-row sm:items-center sm:justify-between">
-            <p className="text-sm text-muted">Belum ada siklus publik yang menerbitkan Berita Acara. Coba alurnya lewat sandbox, lalu pindai QR di PDF-nya.</p>
+            <p className="text-sm text-muted">Belum ada desa yang menerbitkan Berita Acara resmi saat ini. Anda bisa mencoba membuat dan mengecek Berita Acara melalui mode simulasi.</p>
             <ButtonLink href="/sandbox" variant="dark" size="sm">
-              Buka sandbox
+              Buka simulasi
             </ButtonLink>
           </Card>
         ) : (
@@ -116,7 +115,7 @@ export function VerifyIndexView() {
                 <p className="font-semibold">
                   {c.regionName} · {c.year}
                 </p>
-                <p className="text-xs text-muted">Skor kepatuhan {c.alignmentScore !== null ? formatPct(c.alignmentScore) : "—"}</p>
+                <p className="text-xs text-muted">Kesesuaian usulan warga {c.alignmentScore !== null ? formatPct(c.alignmentScore) : "—"}</p>
                 <span className="mt-2 flex items-center gap-1 text-sm font-semibold text-sky-700">
                   Lihat Berita Acara <ArrowRight className="size-4 transition group-hover:translate-x-1" />
                 </span>
@@ -190,16 +189,16 @@ export function VerifyReportView({ rid, h }: { rid: string; h: string | null }) 
         <span className="flex size-14 items-center justify-center rounded-2xl bg-scarlet-50 text-scarlet-700">
           <SearchX className="size-7" />
         </span>
-        <h1 className="mt-6 text-3xl font-extrabold tracking-tight">{validId ? "Laporan tidak terdaftar" : "Tautan verifikasi tidak valid"}</h1>
+        <h1 className="mt-6 text-3xl font-extrabold tracking-tight">{validId ? "Laporan tidak ditemukan" : "Tautan pengecekan belum lengkap"}</h1>
         <p className="mt-3 max-w-lg text-muted">
-          {data?.reason ?? "Pastikan tautan disalin utuh dari QR Berita Acara. ID laporan berbentuk UUID."}
+          {data?.reason ?? "Pastikan Anda memindai langsung kode QR pada lembaran Berita Acara atau menyalin alamat tautannya secara utuh."}
         </p>
         <div className="mt-8 flex flex-wrap justify-center gap-3">
           <ButtonLink href="/verifikasi/laporan" variant="outline">
-            Cari laporan lain
+            Cek laporan lain
           </ButtonLink>
           <ButtonLink href="/sandbox" variant="primary">
-            Buka sandbox
+            Buka simulasi
           </ButtonLink>
         </div>
       </div>
@@ -229,8 +228,8 @@ export function VerifyReportView({ rid, h }: { rid: string; h: string | null }) 
             <Icon className="size-10" />
           </span>
           <div>
-            <p className="text-xs font-semibold tracking-[0.16em] uppercase opacity-70">Hasil verifikasi · {report.number}</p>
-            <h1 className="mt-2 text-[clamp(2.25rem,5vw,4rem)] leading-[1] font-extrabold tracking-[-0.04em]">{o ? o.title : "Menghitung ulang…"}</h1>
+            <p className="text-xs font-semibold tracking-[0.16em] uppercase opacity-70">Hasil Pengecekan · {report.number}</p>
+            <h1 className="mt-2 text-[clamp(2.25rem,5vw,4rem)] leading-[1] font-extrabold tracking-[-0.04em]">{o ? o.title : "Sedang memeriksa…"}</h1>
             <p className="mt-3 max-w-2xl text-[15px] leading-relaxed opacity-85">{data?.reason ?? o?.desc}</p>
           </div>
         </div>
@@ -238,36 +237,36 @@ export function VerifyReportView({ rid, h }: { rid: string; h: string | null }) 
 
       <div className="gutter mt-8 grid grid-cols-1 gap-6 xl:grid-cols-12">
         <Card className="p-6 xl:col-span-7">
-          <h2 className="text-lg font-bold">Pemeriksaan hash</h2>
+          <h2 className="text-lg font-bold">Rincian pengecekan kode segel</h2>
           <dl className="mt-5 grid gap-4 text-sm">
-            <div className="grid gap-1 md:grid-cols-[12rem_1fr]">
-              <dt className="text-muted">Hash tercetak di laporan</dt>
+            <div className="grid gap-1 md:grid-cols-[13.5rem_1fr]">
+              <dt className="text-muted">Kode segel pada laporan</dt>
               <dd className="font-mono text-xs break-all">{report.hash}</dd>
             </div>
-            <div className="grid gap-1 md:grid-cols-[12rem_1fr]">
-              <dt className="text-muted">Hash dihitung ulang di browser</dt>
+            <div className="grid gap-1 md:grid-cols-[13.5rem_1fr]">
+              <dt className="text-muted">Hasil cek di perangkat Anda</dt>
               <dd className={cx("font-mono text-xs break-all", recomputed && (recomputed === report.hash ? "text-ok" : "text-scarlet-700"))}>{recomputed ?? "…"}</dd>
             </div>
-            <div className="grid gap-1 md:grid-cols-[12rem_1fr]">
-              <dt className="text-muted">Rantai jejak audit</dt>
+            <div className="grid gap-1 md:grid-cols-[13.5rem_1fr]">
+              <dt className="text-muted">Keutuhan riwayat perubahan</dt>
               <dd className={cx("font-semibold", chain && (chain.valid ? "text-ok" : "text-scarlet-700"))}>
-                {!chain ? "…" : chain.valid ? `Utuh · ${chain.entryCount} entri dihitung ulang di browser` : `Putus di entri #${chain.brokenAtSeq}. ${chain.reason}`}
+                {!chain ? "…" : chain.valid ? `Aman & utuh · ${chain.entryCount} catatan diperiksa di perangkat Anda` : `Terdeteksi perubahan di catatan #${chain.brokenAtSeq}. ${chain.reason}`}
               </dd>
             </div>
-            <div className="grid gap-1 md:grid-cols-[12rem_1fr]">
-              <dt className="text-muted">Commit V1</dt>
+            <div className="grid gap-1 md:grid-cols-[13.5rem_1fr]">
+              <dt className="text-muted">Segel hasil suara warga</dt>
               <dd>
                 <HashBadge hash={report.v1Hash} />
               </dd>
             </div>
-            <div className="grid gap-1 md:grid-cols-[12rem_1fr]">
-              <dt className="text-muted">Commit V2 rev {report.revision}</dt>
+            <div className="grid gap-1 md:grid-cols-[13.5rem_1fr]">
+              <dt className="text-muted">Segel anggaran akhir (ke-{report.revision})</dt>
               <dd>
                 <HashBadge hash={report.v2Hash} />
               </dd>
             </div>
-            <div className="grid gap-1 md:grid-cols-[12rem_1fr]">
-              <dt className="text-muted">Kepala jejak audit saat terbit</dt>
+            <div className="grid gap-1 md:grid-cols-[13.5rem_1fr]">
+              <dt className="text-muted">Segel catatan terakhir saat terbit</dt>
               <dd>
                 <HashBadge hash={report.chainHeadHash} />
               </dd>
@@ -279,15 +278,15 @@ export function VerifyReportView({ rid, h }: { rid: string; h: string | null }) 
             <p className="text-lg font-bold">
               {cycle.region.name} · {cycle.year}
             </p>
-            <p className="text-sm text-muted">Terbit {formatDateTime(report.generatedAt)}</p>
+            <p className="text-sm text-muted">Diterbitkan {formatDateTime(report.generatedAt)}</p>
           </div>
           <div className="grid grid-cols-2 gap-3">
             <div className="rounded-2xl bg-ink p-4 text-white">
-              <p className="text-[11px] font-semibold tracking-wider text-white/60 uppercase">Skor kepatuhan</p>
+              <p className="text-[11px] font-semibold tracking-wider text-white/60 uppercase">Usulan terwujud</p>
               <p className="num text-3xl font-bold">{formatPct(report.summary.alignmentScore)}</p>
             </div>
             <div className="rounded-2xl bg-scarlet-50 p-4 text-scarlet-700">
-              <p className="text-[11px] font-semibold tracking-wider uppercase opacity-80">Proyek sisipan</p>
+              <p className="text-[11px] font-semibold tracking-wider uppercase opacity-80">Kegiatan baru</p>
               <p className="num text-3xl font-bold">{formatRupiahShort(report.summary.injectedTotal)}</p>
             </div>
           </div>
@@ -296,7 +295,7 @@ export function VerifyReportView({ rid, h }: { rid: string; h: string | null }) 
               Lihat Berita Acara
             </ButtonLink>
             <ButtonLink href={`/c/${cycle.id}/audit`} variant="outline">
-              Jejak audit
+              Riwayat perubahan
             </ButtonLink>
           </div>
         </Card>
