@@ -376,14 +376,14 @@ function TokenCards({ regionName, year, cycleId, tokens }: { regionName: string;
           <div className="w-2 shrink-0 bg-sky" />
           <div className="flex flex-1 items-center gap-4 p-5">
             <div className="min-w-0 flex-1">
-              <p className="flex items-center gap-2 text-[11px] font-bold tracking-[0.12em] text-muted uppercase">
+              <p className="flex items-center gap-2 text-xs font-bold tracking-[0.12em] text-muted uppercase">
                 <LogoMark /> Kartu Suara Keluarga (KK)
               </p>
               <p className="mt-2 text-sm font-semibold">
                 {regionName} · Musyawarah {year} · {label}
               </p>
               <p className="mt-3 font-mono text-xl font-bold tracking-[0.12em]">{t}</p>
-              <p className="mt-2 text-[11px] leading-snug text-muted">Pindai kode QR dengan HP atau buka halaman Masuk, lalu ketik kode di atas. Satu kartu untuk satu keluarga (100 poin suara). Mohon simpan baik-baik.</p>
+              <p className="mt-2 text-xs leading-snug text-muted">Pindai kode QR dengan HP atau buka halaman Masuk, lalu ketik kode di atas. Satu kartu untuk satu keluarga (100 poin suara). Mohon simpan baik-baik.</p>
             </div>
             <div className="size-24 shrink-0 rounded-lg border border-line p-1.5">
               {qr ? <img src={qr} alt={`QR halaman masuk ${regionName}`} className="size-full" /> : null}

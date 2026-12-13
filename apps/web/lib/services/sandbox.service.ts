@@ -18,7 +18,7 @@ export async function launchSandboxCaseStudy(slug: string): Promise<{
   if (!isSandboxEnabled()) {
     throw new SandiraError(
       "FORBIDDEN_ROLE",
-      "Mode simulasi sedang dinonaktifkan pada server ini.",
+      "Halaman latihan sedang tidak tersedia.",
     );
   }
 
@@ -40,7 +40,7 @@ export async function launchSandboxCaseStudy(slug: string): Promise<{
 
   const session: SessionIdentity = {
     role: "WARGA",
-    userName: "Warga Pemilih (Simulasi)",
+    userName: "Warga (latihan)",
     cycleId: created.cycleId,
     voterTokenHash: created.demoVoterTokenHash,
     sandboxSessionId: created.sandboxSessionId!,
@@ -62,13 +62,13 @@ export async function switchSandboxRole(
   requestedCycleId?: string,
 ): Promise<SessionIdentity> {
   if (!isSandboxEnabled()) {
-    throw new SandiraError("FORBIDDEN_ROLE", "Mode simulasi sedang dinonaktifkan.");
+    throw new SandiraError("FORBIDDEN_ROLE", "Halaman latihan sedang tidak tersedia.");
   }
 
   if (!currentSession.sandboxSessionId) {
     throw new SandiraError(
       "FORBIDDEN_ROLE",
-      "Ganti peran langsung hanya tersedia di dalam mode simulasi. Silakan mulai dari halaman Coba Simulasi terlebih dahulu.",
+      "Ganti peran hanya bisa dilakukan di halaman latihan. Buka Coba Simulasi terlebih dahulu.",
     );
   }
 
@@ -84,15 +84,15 @@ export async function switchSandboxRole(
     if (!cycle || cycle.sandboxSessionId !== currentSession.sandboxSessionId) {
       throw new SandiraError(
         "FORBIDDEN_ROLE",
-        "Halaman desa ini bukan bagian dari sesi simulasi Anda.",
+        "Latihan Anda sedang terhubung ke desa lain. Silakan mulai ulang latihannya.",
       );
     }
   }
 
   const roleDisplay: Record<SandboxRole, string> = {
-    WARGA: "Warga Pemilih (Simulasi)",
-    AUDITOR: "Pengawas Desa / BPD (Simulasi)",
-    PERANGKAT: "Perangkat Desa (Simulasi)",
+    WARGA: "Warga (latihan)",
+    AUDITOR: "Pengawas BPD (latihan)",
+    PERANGKAT: "Perangkat Desa (latihan)",
   };
 
   return {

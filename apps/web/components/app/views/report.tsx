@@ -113,7 +113,7 @@ export function ReportView() {
       <div className="print:hidden">
         <PageHeader
           kicker="Berita Acara Resmi"
-          title={report ? `Berita Acara ${report.reportNumber}` : "Terbitkan Berita Acara"}
+          title={report ? `Berita Acara ${report.reportNumber}` : can("report.publish") ? "Terbitkan Berita Acara" : "Laporan resmi belum diterbitkan"}
           actions={
             report ? (
               <>
@@ -197,7 +197,7 @@ export function ReportView() {
                   </div>
                 ) : null}
               </Card>
-              {!can("report.publish") ? <RoleGate role={role} capability="report.publish" what="Menerbitkan Berita Acara" isSandbox={isSandbox} cycleId={id} /> : null}
+              {!can("report.publish") && role !== "WARGA" && role !== "PUBLIK" ? <RoleGate role={role} capability="report.publish" what="Menerbitkan Berita Acara" isSandbox={isSandbox} cycleId={id} /> : null}
               {can("report.publish") ? (
                 <Button variant="primary" size="lg" disabled={pending > 0 || cycle.status !== "DIFFED" || !!busy} onClick={() => void publish()}>
                   <Stamp className="size-4" /> {busy === "publish" ? "Menerbitkan…" : "Terbitkan Berita Acara"}

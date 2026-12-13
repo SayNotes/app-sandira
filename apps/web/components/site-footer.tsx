@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { PHOTO_CREDITS } from "@/lib/media";
 import { LogoMark } from "@/components/brand";
+import { SectionCurve } from "@/components/ui";
 
 const COLUMNS = [
   {
@@ -24,8 +25,9 @@ const COLUMNS = [
 
 export function SiteFooter() {
   return (
-    <footer className="relative overflow-hidden bg-sky-700 text-white">
-      <div className="gutter grid gap-12 pt-16 pb-10 md:grid-cols-12 md:pt-20">
+    <footer className="relative overflow-x-clip bg-sky-700 text-white">
+      <SectionCurve edge="top" className="text-cloud" />
+      <div className="gutter grid gap-12 pt-24 pb-10 md:grid-cols-12 md:pt-40">
         <div className="md:col-span-5">
           <Link href="/" className="flex items-center gap-3 text-lg font-bold">
             <LogoMark tone="light" /> Sandira

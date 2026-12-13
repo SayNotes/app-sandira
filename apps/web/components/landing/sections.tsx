@@ -20,7 +20,7 @@ import { DIFF_STATUS_LABELS } from "@sandira/shared/enums";
 import { CASE_PHOTOS, PHOTOS } from "@/lib/media";
 import { caseSnapshot, type CaseSlug } from "@/lib/case-snapshot";
 import { formatPct, formatRupiah, formatRupiahShort, formatSignedPct } from "@/lib/format";
-import { ButtonLink, Card, DIFF_STYLE, Eyebrow, SectionTitle, StatusChip, cx } from "@/components/ui";
+import { ButtonLink, Card, DIFF_STYLE, Eyebrow, SectionCurve, SectionTitle, StatusChip, cx } from "@/components/ui";
 import { QvPlayground } from "./qv-playground";
 
 /* ------------------------------------------------------------- tentang */
@@ -43,7 +43,7 @@ export function AboutSection() {
           <dl className="mt-14 grid grid-cols-2 gap-px overflow-hidden rounded-[var(--radius-card)] border border-line bg-line md:grid-cols-4">
             {stats.map((s) => (
               <div key={s.label} className="flex min-w-0 flex-col gap-2 bg-white p-5 md:p-6 lg:py-8">
-                <dt className="order-2 text-[13px] leading-snug text-muted">{s.label}</dt>
+                <dt className="order-2 text-sm leading-snug text-muted">{s.label}</dt>
                 <dd className="num order-1 text-[clamp(1.35rem,2vw,2.5rem)] font-bold tracking-tight whitespace-nowrap">
                   {s.value}
                   {s.unit ? <span className="ml-1 text-base font-semibold text-muted">{s.unit}</span> : null}
@@ -141,7 +141,7 @@ export function FlowSection() {
             >
               <div className="flex h-[var(--bar)] shrink-0 items-center gap-4 md:grid md:grid-cols-12 md:gap-6">
                 <span className="num text-lg font-bold text-sky-700 md:col-span-2 md:text-3xl">0{i + 1}</span>
-                <h3 className="text-lg leading-none font-bold tracking-tight whitespace-nowrap md:col-span-7 md:text-3xl">{step.title}</h3>
+                <h3 className="text-lg leading-tight font-bold tracking-tight md:col-span-7 md:text-3xl">{step.title}</h3>
                 <span className="hidden text-right font-mono text-xs tracking-[0.18em] text-muted md:col-span-3 md:block">{step.code}</span>
               </div>
               <div className="flex flex-1 flex-col gap-6 pt-2 pb-6 md:grid md:grid-cols-12 md:pt-4 md:pb-8">
@@ -179,7 +179,7 @@ export function QvSection() {
               "Makin banyak suara pada satu usulan, makin banyak poin yang dipakai supaya merata",
               "Sisa poin dan kebutuhan poin berikutnya langsung terlihat di layar",
               "Pilihan masih bebas diubah selama waktu pemilihan masih dibuka",
-              "Setiap pemilih mendapat kode tanda terima untuk mengecek suaranya tercatat",
+              "Setiap pemilih bisa mengecek sendiri bahwa suaranya tercatat",
             ].map((t) => (
               <li key={t} className="flex items-start gap-3">
                 <span className="mt-0.5 flex size-5 shrink-0 items-center justify-center rounded-full bg-sky text-white">
@@ -207,7 +207,8 @@ export function DiffPreviewSection() {
   const visible = rows.filter((r) => r.diffStatus !== "OUT_OF_SCOPE").slice(0, 9);
 
   return (
-    <section className="bg-ink py-20 text-white md:py-28 flex min-h-svh flex-col justify-center">
+    <section className="relative bg-ink pt-28 pb-20 text-white md:pt-40 md:pb-28 flex min-h-svh flex-col justify-center">
+      <SectionCurve edge="top" className="text-cloud" />
       <div className="gutter grid grid-cols-1 gap-10 lg:grid-cols-12">
         <div className="flex flex-col gap-6 lg:col-span-4">
           <Eyebrow tone="dark">Perbandingan terbuka</Eyebrow>
@@ -294,7 +295,8 @@ export function DiffPreviewSection() {
 export function CaseStudiesSection() {
   const slugs: CaseSlug[] = ["sukamaju-2026", "tembalang-2026", "wanasari-2026"];
   return (
-    <section id="studi-kasus" className="gutter scroll-mt-6 py-16 md:py-20 flex min-h-svh flex-col justify-center">
+    <section id="studi-kasus" className="gutter relative scroll-mt-6 pt-24 pb-16 md:pt-36 md:pb-20 flex min-h-svh flex-col justify-center">
+      <SectionCurve edge="top" className="text-ink" />
       <div className="flex flex-col justify-between gap-8 md:flex-row md:items-end">
         <SectionTitle
           eyebrow="Coba simulasi langsung"
@@ -319,13 +321,13 @@ export function CaseStudiesSection() {
                     <p className="text-xl font-bold tracking-tight">{def.region.name}</p>
                   </div>
                   <p className="num text-right">
-                    <span className="block text-[11px] text-white/75">Usulan masuk</span>
+                    <span className="block text-xs text-white/75">Usulan masuk</span>
                     <span className="text-2xl font-bold">{formatPct(summary.alignmentScore)}</span>
                   </p>
                 </div>
               </div>
               <div className="flex flex-1 flex-col gap-4 p-6">
-                <p className="text-[15px] leading-relaxed text-ink-soft">{def.summary}</p>
+                <p className="text-base leading-relaxed text-ink-soft">{def.summary}</p>
                 <div className="mt-auto flex items-center justify-between border-t border-line pt-4 text-sm">
                   <span className="num text-muted">
                     {def.proposalsV1.length} usulan · {def.simulatedBallotCount} KK memilih
@@ -391,9 +393,9 @@ export function RolesSection() {
                 </span>
                 <div>
                   <h3 className="text-2xl font-bold tracking-tight">{r.name}</h3>
-                  <p className="mt-3 text-[15px] leading-relaxed text-muted">{r.who}</p>
+                  <p className="mt-3 text-base leading-relaxed text-muted">{r.who}</p>
                 </div>
-                <ul className="mt-auto flex flex-col gap-3 border-t border-line pt-6 text-[15px]">
+                <ul className="mt-auto flex flex-col gap-3 border-t border-line pt-6 text-base">
                   {r.can.map((c) => (
                     <li key={c} className="flex items-center gap-2.5">
                       <Check className="size-4 text-sky" strokeWidth={2.5} /> {c}
@@ -418,10 +420,12 @@ export function VerifySection() {
     { seq: 9, tag: "Catatan #9", hash: "5d1e0c72…bb4a61", label: "Laporan Berita Acara resmi terbit" },
   ];
   return (
-    <section id="verifikasi" className="relative isolate scroll-mt-6 overflow-hidden">
+    <section id="verifikasi" className="relative isolate scroll-mt-6">
       <Image src={PHOTOS.rsNusantara} alt="" fill sizes="100vw" className="-z-10 object-cover" />
       <div className="absolute inset-0 -z-10 bg-[linear-gradient(90deg,rgb(11_31_51/0.92)_0%,rgb(11_31_51/0.78)_45%,rgb(19_90_133/0.35)_100%)]" />
-      <div className="gutter grid min-h-svh grid-cols-1 items-center gap-12 py-20 text-white md:py-28 lg:grid-cols-12">
+      <SectionCurve edge="top" className="text-white" />
+      <SectionCurve edge="bottom" className="text-cloud" />
+      <div className="gutter grid min-h-svh grid-cols-1 items-center gap-12 py-24 text-white md:py-36 lg:grid-cols-12">
         <div className="lg:col-span-6">
           <Eyebrow tone="dark">Keamanan catatan</Eyebrow>
           <h2 className="mt-5 text-[clamp(2rem,4.6vw,4rem)] leading-[1.02] font-bold tracking-[-0.035em] text-balance">
@@ -456,7 +460,7 @@ export function VerifySection() {
               <div className="rounded-2xl bg-white p-5 text-ink shadow-lift">
                 <div className="flex items-center justify-between">
                   <span className="text-xs font-semibold text-muted">{c.tag}</span>
-                  <span className="inline-flex items-center gap-1 rounded-full bg-ok-50 px-2 py-0.5 text-[11px] font-semibold text-ok">
+                  <span className="inline-flex items-center gap-1 rounded-full bg-ok-50 px-2 py-0.5 text-xs font-semibold text-ok">
                     <Check className="size-3" strokeWidth={3} /> asli &amp; aman
                   </span>
                 </div>
@@ -466,7 +470,7 @@ export function VerifySection() {
               {i < chain.length - 1 ? (
                 <div className="relative flex h-10 items-center justify-center">
                   <span className="h-full w-px bg-white/40" />
-                  <span className="absolute left-1/2 ml-3 text-[11px] text-white/75">terkunci ke catatan berikutnya ↓</span>
+                  <span className="absolute left-1/2 ml-3 text-xs text-white/75">terkunci ke catatan berikutnya ↓</span>
                 </div>
               ) : null}
             </div>

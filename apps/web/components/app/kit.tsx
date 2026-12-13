@@ -9,7 +9,7 @@ import { errorMessage } from "@/lib/api/client";
 import { rolesFor, type Capability } from "@/lib/api/access";
 import { useSwitchRole } from "@/lib/api/hooks";
 import { shortHash } from "@/lib/format";
-import { Button, cx } from "@/components/ui";
+import { Button, ButtonLink, cx } from "@/components/ui";
 
 /* ---------------------------------------------------------------- toast */
 
@@ -22,7 +22,8 @@ export function ToastProvider({ children }: { children: ReactNode }) {
   const push = useCallback((tone: Toast["tone"], text: string) => {
     const id = ++seq.current;
     setItems((prev) => [...prev.slice(-2), { id, tone, text }]);
-    window.setTimeout(() => setItems((prev) => prev.filter((t) => t.id !== id)), tone === "error" ? 6500 : 4000);
+    // Pesan ditahan cukup lama supaya sempat dibaca tanpa terburu-buru.
+    window.setTimeout(() => setItems((prev) => prev.filter((t) => t.id !== id)), tone === "error" ? 12000 : 7000);
   }, []);
   return (
     <ToastCtx.Provider value={push}>
@@ -98,7 +99,7 @@ export function HashBadge({ hash, label, full = false, className, tone = "light"
         className,
       )}
     >
-      {label ? <span className="font-sans text-[11px] font-semibold opacity-70">{label}</span> : null}
+      {label ? <span className="font-sans text-xs font-semibold opacity-70">{label}</span> : null}
       <span className={cx(full ? "break-all" : "truncate")}>{full ? hash : shortHash(hash, 10, 8)}</span>
       {copied ? <Check className="size-3.5 shrink-0" /> : <Copy className="size-3.5 shrink-0 opacity-50 group-hover:opacity-100" />}
     </button>
@@ -161,10 +162,14 @@ export function RoleGate({ role, capability, what, isSandbox = false, cycleId }:
           <Button variant="dark" size="sm" onClick={() => void switchRole(target, cycleId).catch((e: unknown) => toast("error", errorMessage(e)))}>
             Ganti ke {ROLE_LABELS[target]}
           </Button>
+        ) : !isSandbox && role === "PUBLIK" ? (
+          <ButtonLink href="/masuk" variant="dark">
+            Masuk
+          </ButtonLink>
         ) : null
       }
     >
-      Anda sedang melihat sebagai {ROLE_LABELS[role]}. {isSandbox ? "Di mode simulasi, Anda bisa langsung berganti peran tanpa perlu keluar masuk akun." : "Silakan masuk dengan akun pengurus desa yang sesuai untuk melanjutkan."}
+      Anda sedang melihat sebagai {ROLE_LABELS[role]}. {isSandbox ? "Di mode simulasi, Anda bisa langsung berganti peran tanpa perlu keluar masuk akun." : capability === "vote" ? "Silakan masuk dengan kartu kode dari ketua RT/RW." : "Silakan masuk dengan akun petugas desa yang sesuai untuk melanjutkan."}
     </Notice>
   );
 }

@@ -123,7 +123,7 @@ export async function verifyCycleHashIntegrity(cycleId: string) {
     .limit(1);
 
   if (!cycle) {
-    throw new SandiraError("NOT_FOUND", "Siklus anggaran tidak ditemukan.");
+    throw new SandiraError("NOT_FOUND", "Data anggaran desa tidak ditemukan. Silakan kembali ke beranda lalu pilih desa Anda.");
   }
 
   const [region] = await db

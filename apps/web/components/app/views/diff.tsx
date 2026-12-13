@@ -238,7 +238,7 @@ function ScoreCard({ data }: { data: DiffViewData }) {
       <div>
         <p className="flex items-center gap-2 text-xs font-semibold tracking-wider text-white/60 uppercase">
           Kesesuaian dengan Usulan Warga
-          {s.isProvisional ? <span className="rounded-full bg-warn px-2 py-0.5 text-[10px] text-white normal-case">sementara</span> : null}
+          {s.isProvisional ? <span className="rounded-full bg-warn px-2 py-0.5 text-xs text-white normal-case">sementara</span> : null}
         </p>
         <p className="num mt-1 text-5xl font-bold tracking-tight">{formatPct(s.alignmentScore)}</p>
         <p className="mt-2 max-w-sm text-sm leading-relaxed text-white/65">
@@ -317,7 +317,7 @@ function DiffRowItem({ row, onOpen }: { row: Row; onOpen: () => void }) {
         </div>
         <div className="flex flex-row flex-wrap items-center gap-2 px-5 pb-3 md:flex-col md:justify-center md:px-3 md:py-4">
           <StatusChip status={row.status} deltaPct={row.deltaPct} />
-          <span className="flex flex-wrap items-center justify-center gap-1.5 text-[11px]">
+          <span className="flex flex-wrap items-center justify-center gap-1.5 text-xs">
             {row.matchMethod === "CODE" ? <span className="rounded bg-cloud px-1.5 py-0.5 font-semibold text-muted">nomor sama</span> : null}
             {row.matchMethod === "AUTO" && row.confidence !== null ? (
               <span className={cx("num rounded px-1.5 py-0.5 font-semibold", row.confidence >= 0.8 ? "bg-sky-50 text-sky-700" : "bg-warn-50 text-warn")}>
@@ -345,27 +345,27 @@ function DiffRowItem({ row, onOpen }: { row: Row; onOpen: () => void }) {
           )}
           <div className="mt-2 flex flex-wrap gap-1.5 md:pl-13">
             {row.reviewState === "PENDING" ? (
-              <span className="inline-flex items-center gap-1 rounded-full bg-warn-50 px-2 py-0.5 text-[11px] font-semibold text-warn ring-1 ring-warn/20">
+              <span className="inline-flex items-center gap-1 rounded-full bg-warn-50 px-2 py-0.5 text-xs font-semibold text-warn ring-1 ring-warn/20">
                 <HelpCircle className="size-3" /> Perlu Dicek BPD
               </span>
             ) : null}
             {row.reviewState === "CONFIRMED" ? (
-              <span className="inline-flex items-center gap-1 rounded-full bg-ok-50 px-2 py-0.5 text-[11px] font-semibold text-ok">
+              <span className="inline-flex items-center gap-1 rounded-full bg-ok-50 px-2 py-0.5 text-xs font-semibold text-ok">
                 <ShieldCheck className="size-3" /> Sudah dicek BPD
               </span>
             ) : null}
             {missing ? (
-              <span className="inline-flex items-center gap-1 rounded-full bg-scarlet-50 px-2 py-0.5 text-[11px] font-semibold text-scarlet-700 ring-1 ring-scarlet/20">
+              <span className="inline-flex items-center gap-1 rounded-full bg-scarlet-50 px-2 py-0.5 text-xs font-semibold text-scarlet-700 ring-1 ring-scarlet/20">
                 <FileQuestion className="size-3" /> Belum Ada Penjelasan
               </span>
             ) : null}
             {reason ? (
-              <span className="inline-flex items-center gap-1 rounded-full bg-cloud px-2 py-0.5 text-[11px] font-semibold text-ink-soft">
+              <span className="inline-flex items-center gap-1 rounded-full bg-cloud px-2 py-0.5 text-xs font-semibold text-ink-soft">
                 <Check className="size-3" /> {REASON_TAG_LABELS[reason.tag]}
               </span>
             ) : null}
             {row.clarificationsOpen > 0 ? (
-              <span className="inline-flex items-center gap-1 rounded-full bg-sky-50 px-2 py-0.5 text-[11px] font-semibold text-sky-700">
+              <span className="inline-flex items-center gap-1 rounded-full bg-sky-50 px-2 py-0.5 text-xs font-semibold text-sky-700">
                 <MessageSquare className="size-3" /> {row.clarificationsOpen} pertanyaan warga
               </span>
             ) : null}
@@ -417,7 +417,7 @@ function RowDrawer({ row, rows, onClose }: { row: Row | null; rows: Row[]; onClo
       <div className="flex flex-col gap-6 p-6">
         <div className="grid gap-3 sm:grid-cols-2">
           <div className="rounded-2xl border border-line bg-white p-4">
-            <p className="text-[11px] font-semibold tracking-wider text-sky-700 uppercase">Usulan Warga</p>
+            <p className="text-xs font-semibold tracking-wider text-sky-700 uppercase">Usulan Warga</p>
             {a ? (
               <>
                 <p className="mt-2 font-semibold">{a.title}</p>
@@ -434,7 +434,7 @@ function RowDrawer({ row, rows, onClose }: { row: Row | null; rows: Row[]; onClo
             )}
           </div>
           <div className="rounded-2xl border border-line bg-white p-4">
-            <p className="text-[11px] font-semibold tracking-wider text-ink uppercase">Anggaran Akhir Desa</p>
+            <p className="text-xs font-semibold tracking-wider text-ink uppercase">Anggaran Akhir Desa</p>
             {b ? (
               <>
                 <p className="mt-2 font-semibold">{b.title}</p>
@@ -522,7 +522,7 @@ function RowDrawer({ row, rows, onClose }: { row: Row | null; rows: Row[]; onClo
           <section className="rounded-2xl border border-line bg-white p-4">
             <div className="flex items-center justify-between">
               <p className="font-bold">Penjelasan resmi perangkat desa</p>
-              {reason ? <span className="text-xs text-muted">perubahan ke-{reason.version}</span> : <span className="rounded-full bg-scarlet-50 px-2 py-0.5 text-[11px] font-semibold text-scarlet-700">Belum Ada Penjelasan</span>}
+              {reason ? <span className="text-xs text-muted">perubahan ke-{reason.version}</span> : <span className="rounded-full bg-scarlet-50 px-2 py-0.5 text-xs font-semibold text-scarlet-700">Belum Ada Penjelasan</span>}
             </div>
             {reason ? (
               <div className="mt-3 rounded-xl bg-cloud p-4 text-sm">

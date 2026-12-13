@@ -14,11 +14,18 @@ import { useRegions } from "@/lib/api/hooks";
 import { PHOTOS } from "@/lib/media";
 import { Field, inputClass, inputLargeClass, cx } from "@/components/ui";
 import { LogoMark } from "@/components/brand";
+import { TextSizeButton } from "@/components/text-size";
 
 type Mode = "token" | "staff";
 
 /** Prefiks token demo → nama wilayah, agar siklus terpilih otomatis saat token diklik. */
 const TOKEN_PREFIX_REGION: Record<string, string> = { SKMJ: "Sukamaju", TMBG: "Tembalang", WNSR: "Wanasari" };
+
+/** Merapikan ketikan kode: huruf besar, tanda hubung otomatis tiap 4 karakter. */
+function formatVoterCode(raw: string): string {
+  const clean = raw.toUpperCase().replace(/[^A-Z0-9]/g, "").slice(0, 12);
+  return clean.match(/.{1,4}/g)?.join("-") ?? "";
+}
 
 export function LoginView({ initialToken, initialCycle = null, next, needsAdmin = false }: { initialToken: string | null; initialCycle?: string | null; next?: string | null; needsAdmin?: boolean }) {
   const router = useRouter();
@@ -26,7 +33,7 @@ export function LoginView({ initialToken, initialCycle = null, next, needsAdmin 
   const regions = useRegions();
   const cycles = (regions.data?.cycles ?? []).filter((c) => c.status !== "DRAFT");
   const [mode, setMode] = useState<Mode>(needsAdmin ? "staff" : "token");
-  const [token, setToken] = useState(initialToken ?? "");
+  const [token, setToken] = useState(formatVoterCode(initialToken ?? ""));
   const [cycleId, setCycleId] = useState(initialCycle ?? "");
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
@@ -38,18 +45,19 @@ export function LoginView({ initialToken, initialCycle = null, next, needsAdmin 
     const region = TOKEN_PREFIX_REGION[t.slice(0, 4)];
     return region ? cycles.find((c) => c.regionName.includes(region))?.id : undefined;
   };
-  const applyToken = (t: string) => {
+  const applyToken = (raw: string) => {
+    const t = formatVoterCode(raw);
     setToken(t);
     const match = cycleForToken(t);
     if (match) setCycleId(match);
   };
-  const firstCycle = cycles[0]?.id;
+  // Desa sengaja tidak dipilihkan otomatis (kecuali dari kode contoh) agar warga tidak masuk ke desa yang salah.
   useEffect(() => {
-    if (cycleId || !firstCycle) return;
+    if (cycleId) return;
     const region = TOKEN_PREFIX_REGION[token.slice(0, 4)];
     const match = region ? (regions.data?.cycles ?? []).find((c) => c.regionName.includes(region))?.id : undefined;
-    setCycleId(match ?? firstCycle);
-  }, [cycleId, firstCycle, token, regions.data]);
+    if (match) setCycleId(match);
+  }, [cycleId, token, regions.data]);
 
   async function submit(e: React.FormEvent) {
     e.preventDefault();
@@ -64,7 +72,8 @@ export function LoginView({ initialToken, initialCycle = null, next, needsAdmin 
       const s = out.session;
       const safeNext = next && next.startsWith("/") && !next.startsWith("//") ? next : null;
       if (safeNext) router.push(safeNext);
-      else if (s.role === "WARGA" && s.cycleId) router.push(`/c/${s.cycleId}`);
+      // Warga langsung ke halaman memilih selama pemilihan masih dibuka.
+      else if (s.role === "WARGA" && s.cycleId) router.push(cycles.find((c) => c.id === s.cycleId)?.status === "VOTING" ? `/c/${s.cycleId}/voting` : `/c/${s.cycleId}`);
       else if (s.role === "ADMIN") router.push("/admin");
       else router.push(cycles[0] ? `/c/${cycles[0].id}` : "/");
       router.refresh();
@@ -95,11 +104,16 @@ export function LoginView({ initialToken, initialCycle = null, next, needsAdmin 
       </aside>
 
       <main className="gutter flex flex-col justify-center py-10 lg:col-span-5 lg:px-12 xl:px-16">
-        <Link href="/" className="mb-10 flex items-center gap-2 text-sm font-semibold text-muted hover:text-ink">
-          <ArrowLeft className="size-4" /> Beranda
-        </Link>
-        <p className="text-xs font-semibold tracking-[0.16em] text-sky-700 uppercase">Halaman Masuk</p>
-        <h1 className="mt-2 text-4xl font-extrabold tracking-[-0.035em]">Silakan masuk</h1>
+        <div className="mb-8 flex items-center justify-between gap-4">
+          <Link href="/" className="flex min-h-11 items-center gap-2 text-base font-semibold text-muted hover:text-ink">
+            <ArrowLeft className="size-5" /> Kembali ke beranda
+          </Link>
+          <TextSizeButton />
+        </div>
+        <h1 className="text-4xl font-extrabold tracking-[-0.035em]">Silakan masuk</h1>
+        <p className="mt-2 text-base text-muted">
+          {mode === "token" ? "Siapkan kartu kode yang dibagikan ketua RT/RW, lalu isi dua kolom di bawah ini." : "Khusus perangkat desa, pengawas BPD, dan pengurus desa."}
+        </p>
 
         {needsAdmin ? (
           <p className="mt-4 rounded-xl bg-sky-50 px-4 py-3 text-sm font-medium text-sky-900 ring-1 ring-sky/20">Halaman Pengurus Desa memerlukan akun pengurus utama (Admin). Silakan masuk memakai email pengurus.</p>
@@ -108,8 +122,8 @@ export function LoginView({ initialToken, initialCycle = null, next, needsAdmin 
         <div role="tablist" aria-label="Cara masuk" className="mt-8 grid grid-cols-2 rounded-full bg-cloud p-1 ring-1 ring-line">
           {(
             [
-              { key: "token", label: "Kode Suara Warga", icon: Ticket },
-              { key: "staff", label: "Akun Petugas Desa", icon: Mail },
+              { key: "token", label: "Saya warga", icon: Ticket },
+              { key: "staff", label: "Saya petugas", icon: Mail },
             ] as const
           ).map(({ key, label, icon: Icon }) => (
             <button
@@ -121,7 +135,7 @@ export function LoginView({ initialToken, initialCycle = null, next, needsAdmin 
                 setMode(key);
                 setError(null);
               }}
-              className={cx("flex items-center justify-center gap-2 rounded-full py-2.5 text-sm font-semibold transition", mode === key ? "bg-white text-ink shadow-soft" : "text-muted hover:text-ink")}
+              className={cx("flex items-center justify-center gap-2 rounded-full px-2 py-3 text-base font-semibold transition", mode === key ? "bg-white text-ink shadow-soft" : "text-muted hover:text-ink")}
             >
               <Icon className="size-4" /> {label}
             </button>
@@ -131,9 +145,11 @@ export function LoginView({ initialToken, initialCycle = null, next, needsAdmin 
         <form onSubmit={submit} className="mt-6 flex flex-col gap-4">
           {mode === "token" ? (
             <>
-            <Field label="Pilih desa / kelurahan" hint="Pilih desa dan tahun anggaran sesuai yang tertulis di kartu kode Anda.">
-              <select required value={cycleId} onChange={(e) => setCycleId(e.target.value)} className={inputClass}>
-                {cycles.length === 0 ? <option value="">Memuat daftar desa…</option> : null}
+            <Field label="1. Pilih desa Anda" hint="Sesuaikan dengan nama desa dan tahun yang tertulis di kartu.">
+              <select required value={cycleId} onChange={(e) => setCycleId(e.target.value)} className={cx(inputLargeClass, "text-base")}>
+                <option value="" disabled>
+                  {regions.isPending ? "Memuat daftar desa…" : "Tekan untuk memilih desa"}
+                </option>
                 {cycles.map((c) => (
                   <option key={c.id} value={c.id}>
                     {c.regionName} · Tahun {c.year}
@@ -141,13 +157,18 @@ export function LoginView({ initialToken, initialCycle = null, next, needsAdmin 
                 ))}
               </select>
             </Field>
-            <Field label="Kode Suara Keluarga (KK)" hint="Ketik 12 huruf/angka yang tertera di kartu dari ketua RT/RW. Huruf besar atau kecil sama saja.">
+            <Field label="2. Ketik kode di kartu" hint={token.length > 0 && token.length < 14 ? `Kurang ${12 - token.replace(/-/g, "").length} huruf/angka lagi.` : "Ada 12 huruf/angka. Tanda hubung muncul sendiri, huruf besar atau kecil sama saja."}>
               <input
                 required
-                autoComplete="one-time-code"
+                autoComplete="off"
+                autoCapitalize="characters"
+                spellCheck={false}
+                minLength={14}
+                maxLength={14}
+                title="Kode terdiri dari 12 huruf/angka, contoh: ABCD-2345-EFGH"
                 value={token}
-                onChange={(e) => applyToken(e.target.value.toUpperCase())}
-                placeholder="XXXX-XXXX-XXXX"
+                onChange={(e) => applyToken(e.target.value)}
+                placeholder="ABCD-2345-EFGH"
                 className={cx(inputLargeClass, "font-mono tracking-[0.12em]")}
               />
             </Field>
@@ -162,16 +183,17 @@ export function LoginView({ initialToken, initialCycle = null, next, needsAdmin 
               </Field>
             </>
           )}
-          {error ? <p className="rounded-xl bg-scarlet-50 px-4 py-3 text-sm font-medium text-scarlet-700">{error}</p> : null}
+          {error ? <p className="rounded-xl bg-scarlet-50 px-4 py-3 text-base font-medium text-scarlet-700" role="alert">{error}</p> : null}
           <button
             type="submit"
-            disabled={loading || (mode === "token" && !cycleId)}
-            className="inline-flex h-12 items-center justify-center gap-2 rounded-full bg-scarlet px-6 text-sm font-semibold text-white transition hover:bg-scarlet-600 disabled:opacity-60"
+            disabled={loading}
+            className="inline-flex min-h-14 items-center justify-center gap-2 rounded-full bg-scarlet px-6 text-lg font-semibold text-white transition hover:bg-scarlet-600 disabled:opacity-60"
           >
             {loading ? <Loader2 className="size-4 animate-spin" /> : <KeyRound className="size-4" />}
-            Masuk
+            {mode === "token" ? "Masuk dan pilih usulan" : "Masuk"}
             <ArrowRight className="size-4" />
           </button>
+          {mode === "token" ? <p className="text-center text-sm text-muted">Kartu hilang atau kode tidak bisa dipakai? Hubungi ketua RT/RW atau kantor desa.</p> : null}
         </form>
 
         <div className="mt-8 rounded-2xl border border-dashed border-line-strong bg-white p-5">
@@ -183,7 +205,7 @@ export function LoginView({ initialToken, initialCycle = null, next, needsAdmin 
                 {Object.values(DEMO_VOTER_TOKENS)
                   .flat()
                   .map((t) => (
-                    <button key={t} type="button" onClick={() => applyToken(t)} className="rounded-lg bg-cloud px-2.5 py-1.5 font-mono text-xs font-semibold ring-1 ring-line hover:ring-sky">
+                    <button key={t} type="button" onClick={() => applyToken(t)} className="min-h-11 rounded-lg bg-cloud px-3 py-1.5 font-mono text-sm font-semibold ring-1 ring-line hover:ring-sky">
                       {t}
                     </button>
                   ))}
@@ -213,7 +235,7 @@ export function LoginView({ initialToken, initialCycle = null, next, needsAdmin 
           <p className="mt-4 text-xs text-muted">
             Ingin mencoba langsung tanpa kode atau kata sandi?{" "}
             <Link href="/sandbox" className="font-semibold text-sky-700 hover:underline">
-              Buka Simulasi Desa
+              Buka halaman latihan
             </Link>
           </p>
         </div>

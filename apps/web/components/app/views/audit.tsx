@@ -187,7 +187,7 @@ export function AuditView() {
                           {ROLE_LABELS[e.actorRole]} · {formatDateTime(e.createdAt)}
                         </p>
                       </div>
-                      {origin ? <span className="self-start rounded-full bg-scarlet px-2.5 py-1 text-[11px] font-bold text-white">data diubah!</span> : broken ? <span className="self-start rounded-full bg-scarlet-50 px-2.5 py-1 text-[11px] font-semibold text-scarlet-700">ikut terdampak</span> : null}
+                      {origin ? <span className="self-start rounded-full bg-scarlet px-2.5 py-1 text-xs font-bold text-white">data diubah!</span> : broken ? <span className="self-start rounded-full bg-scarlet-50 px-2.5 py-1 text-xs font-semibold text-scarlet-700">ikut terdampak</span> : null}
                     </div>
                     <div className="mt-3 grid gap-2 text-xs md:grid-cols-2">
                       <div className="flex min-w-0 items-center gap-2 rounded-lg bg-cloud px-2.5 py-1.5">
@@ -204,7 +204,7 @@ export function AuditView() {
                       <summary className="cursor-pointer font-semibold text-muted hover:text-ink">
                         Lihat rincian data sistem
                       </summary>
-                      <pre className="mt-2 overflow-x-auto rounded-xl bg-ink p-3 font-mono text-[11px] leading-relaxed text-sky-100">{JSON.stringify(e.payload, null, 2)}</pre>
+                      <pre className="mt-2 overflow-x-auto rounded-xl bg-ink p-3 font-mono text-xs leading-relaxed text-sky-100">{JSON.stringify(e.payload, null, 2)}</pre>
                     </details>
                   </Card>
                 </li>

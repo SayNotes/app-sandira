@@ -202,7 +202,7 @@ export function UploadView() {
           <Card className="flex flex-col gap-4 p-6 xl:col-span-4">
             <p className="font-bold">Petunjuk pengisian tabel</p>
             <p className="text-sm text-muted">Judul kolom tidak harus persis sama: kata seperti “uraian kegiatan”, “nama kegiatan”, “anggaran”, atau “jumlah (Rp)” dikenali otomatis. Angka rupiah boleh memakai titik ribuan.</p>
-            <div className="rounded-xl bg-cloud p-3 font-mono text-[11px] leading-relaxed text-ink-soft">
+            <div className="rounded-xl bg-cloud p-3 font-mono text-xs leading-relaxed text-ink-soft">
               kode_usulan,nama_kegiatan,bidang,
               <br />
               lokasi,pagu,jenis,sumber_dana
@@ -280,7 +280,7 @@ export function UploadView() {
                       {mappedHeaders.map(({ field, header }) => (
                         <th key={field.key} className="px-4 py-3">
                           {field.label}
-                          <span className="block font-mono text-[10px] font-normal tracking-normal normal-case">{header}</span>
+                          <span className="block font-mono text-xs font-normal tracking-normal normal-case">{header}</span>
                         </th>
                       ))}
                     </tr>

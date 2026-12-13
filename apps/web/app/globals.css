@@ -40,6 +40,12 @@
   --font-sans: var(--font-jakarta), ui-sans-serif, system-ui, sans-serif;
   --font-mono: var(--font-jetbrains), ui-monospace, SFMono-Regular, monospace;
 
+  /* Teks kecil dinaikkan dari bawaan Tailwind (12/14px) agar terbaca pengguna lansia. */
+  --text-xs: 0.8125rem;
+  --text-xs--line-height: 1.5;
+  --text-sm: 0.9375rem;
+  --text-sm--line-height: 1.5;
+
   --radius-card: 1.25rem;
   --shadow-soft: 0 1px 2px rgb(11 31 51 / 0.04), 0 8px 24px -12px rgb(11 31 51 / 0.12);
   --shadow-lift: 0 2px 4px rgb(11 31 51 / 0.05), 0 24px 48px -24px rgb(11 31 51 / 0.28);
@@ -77,6 +83,13 @@
 }
 
 @layer base {
+  /* Pilihan ukuran huruf pengguna (components/text-size.tsx); semua skala rem ikut membesar. */
+  html[data-text="besar"] {
+    font-size: 112.5%;
+  }
+  html[data-text="sangat-besar"] {
+    font-size: 125%;
+  }
   html {
     scroll-behavior: smooth;
     -webkit-tap-highlight-color: transparent;

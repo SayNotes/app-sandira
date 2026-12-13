@@ -51,7 +51,7 @@ export async function getVoterBallotState(cycleId: string, session: SessionIdent
     .limit(1);
 
   if (!cycle) {
-    throw new SandiraError("NOT_FOUND", "Siklus anggaran tidak ditemukan.");
+    throw new SandiraError("NOT_FOUND", "Data anggaran desa tidak ditemukan. Silakan kembali ke beranda lalu pilih desa Anda.");
   }
 
   const voterHash = resolveVoterTokenHash(session, cycleId);
@@ -107,7 +107,7 @@ export async function castQuadraticVote(
     .limit(1);
 
   if (!cycle) {
-    throw new SandiraError("NOT_FOUND", "Siklus anggaran tidak ditemukan.");
+    throw new SandiraError("NOT_FOUND", "Data anggaran desa tidak ditemukan. Silakan kembali ke beranda lalu pilih desa Anda.");
   }
 
   assertCycleWriteAccess(session, cycle);
@@ -264,7 +264,7 @@ export async function getCycleLeaderboard(cycleId: string) {
     .limit(1);
 
   if (!cycle) {
-    throw new SandiraError("NOT_FOUND", "Siklus anggaran tidak ditemukan.");
+    throw new SandiraError("NOT_FOUND", "Data anggaran desa tidak ditemukan. Silakan kembali ke beranda lalu pilih desa Anda.");
   }
 
   const props = await db
@@ -307,7 +307,7 @@ export async function lockCycleCommitV1(cycleId: string, session: SessionIdentit
     .limit(1);
 
   if (!cycle) {
-    throw new SandiraError("NOT_FOUND", "Siklus anggaran tidak ditemukan.");
+    throw new SandiraError("NOT_FOUND", "Data anggaran desa tidak ditemukan. Silakan kembali ke beranda lalu pilih desa Anda.");
   }
 
   assertCycleWriteAccess(session, cycle);
@@ -419,7 +419,7 @@ export async function getCommitV1SnapshotData(cycleId: string) {
     .limit(1);
 
   if (!cycle) {
-    throw new SandiraError("NOT_FOUND", "Siklus anggaran tidak ditemukan.");
+    throw new SandiraError("NOT_FOUND", "Data anggaran desa tidak ditemukan. Silakan kembali ke beranda lalu pilih desa Anda.");
   }
 
   if (!cycle.v1Hash || !cycle.v1LockedAt) {

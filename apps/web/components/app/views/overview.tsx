@@ -43,7 +43,9 @@ export function OverviewView() {
   const photo = (caseSlug && CASE_PHOTOS[caseSlug as keyof typeof CASE_PHOTOS]) || PHOTOS.kawasanInti;
   const latestReport = cycle.reports[0] ?? null;
 
-  const next = nextStep(cycle.status, role, base, Boolean(ballot.data?.receiptHash), summary?.missingReason ?? 0, summary?.pendingReview ?? 0);
+  const next = nextStep(cycle.status, role, base, Boolean(ballot.data?.receiptHash), summary?.missingReason ?? 0, summary?.pendingReview ?? 0, isSandbox);
+  // Kode segel hanya berguna bagi petugas; warga tetap bisa mengeceknya di Hasil Suara & Laporan Resmi.
+  const showSeals = role !== "WARGA" && role !== "PUBLIK";
 
   return (
     <div className="pb-16">
@@ -67,12 +69,34 @@ export function OverviewView() {
               { k: "Usulan terwujud", v: summary ? formatPct(summary.alignmentScore) : "—" },
             ].map((s) => (
               <div key={s.k} className="bg-ink/30 p-4">
-                <dt className="text-[11px] font-semibold tracking-wider text-white/65 uppercase">{s.k}</dt>
+                <dt className="text-xs font-semibold tracking-wider text-white/65 uppercase">{s.k}</dt>
                 <dd className="num mt-1 text-2xl font-bold">{s.v}</dd>
               </div>
             ))}
           </dl>
         </div>
+      </section>
+
+      {/* langkah berikut: ditaruh paling atas supaya pengguna langsung tahu harus apa */}
+      <section className="gutter mt-8">
+        <Card className="relative overflow-clip border-0 bg-ink p-6 text-white md:p-8">
+        <div className="pointer-events-none absolute -top-20 -right-16 size-64 rounded-full bg-sky/25 blur-2xl" />
+        <p className="text-xs font-semibold tracking-[0.16em] text-sky-300 uppercase">{role === "WARGA" ? "Yang perlu Anda lakukan sekarang" : `Langkah berikutnya untuk ${ROLE_LABELS[role]}`}</p>
+        <h2 className="mt-3 max-w-xl text-2xl leading-tight font-bold tracking-tight md:text-3xl">{next.title}</h2>
+        <p className="mt-2 max-w-xl text-base leading-relaxed text-white/80">{next.desc}</p>
+        <div className="mt-6 flex flex-wrap gap-3">
+          {next.href ? (
+            <ButtonLink href={next.href} variant="primary" size="lg">
+              {next.cta} <ArrowRight className="size-4" />
+            </ButtonLink>
+          ) : null}
+          {next.switchTo && isSandbox && next.switchTo !== "ADMIN" ? (
+            <Button variant="light" disabled={!!busy} onClick={() => run("role", () => switchRole(next.switchTo as SandboxRole, id))}>
+              Ganti ke {ROLE_LABELS[next.switchTo]}
+            </Button>
+          ) : null}
+        </div>
+      </Card>
       </section>
 
       {/* tahap */}
@@ -91,13 +115,13 @@ export function OverviewView() {
                 )}
               >
                 <div className="flex items-center justify-between">
-                  <span className="text-[11px] font-semibold tracking-wide text-muted uppercase">Tahap {i + 1}</span>
+                  <span className="text-xs font-semibold tracking-wide text-muted uppercase">Tahap {i + 1}</span>
                   {done ? (
                     <span className="flex size-6 items-center justify-center rounded-full bg-sky text-white">
                       <Check className="size-3.5" strokeWidth={3} />
                     </span>
                   ) : active ? (
-                    <span className="rounded-full bg-sky px-2 py-0.5 text-[10px] font-bold text-white uppercase">aktif</span>
+                    <span className="rounded-full bg-sky px-2 py-0.5 text-xs font-bold text-white uppercase">aktif</span>
                   ) : null}
                 </div>
                 <p className={cx("font-bold", !done && !active && "text-muted")}>{STAGE_COPY[s].title}</p>
@@ -105,9 +129,9 @@ export function OverviewView() {
                   {STAGE_COPY[s].actor}
                   {event && (done || active) ? ` · ${formatDateTime(event.createdAt)}` : ""}
                 </p>
-                {s === "LOCKED" && cycle.v1Hash ? <HashBadge hash={cycle.v1Hash} label="Segel Suara" /> : null}
-                {s === "DIFFED" && cycle.v2Hash ? <HashBadge hash={cycle.v2Hash} label="Segel Anggaran" /> : null}
-                {s === "PUBLISHED" && cycle.status === "PUBLISHED" && latestReport ? <HashBadge hash={latestReport.reportHash} label="Segel Laporan" /> : null}
+                {showSeals && s === "LOCKED" && cycle.v1Hash ? <HashBadge hash={cycle.v1Hash} label="Segel Suara" /> : null}
+                {showSeals && s === "DIFFED" && cycle.v2Hash ? <HashBadge hash={cycle.v2Hash} label="Segel Anggaran" /> : null}
+                {showSeals && s === "PUBLISHED" && cycle.status === "PUBLISHED" && latestReport ? <HashBadge hash={latestReport.reportHash} label="Segel Laporan" /> : null}
               </li>
             );
           })}
@@ -116,26 +140,6 @@ export function OverviewView() {
 
       <section className="gutter mt-6 grid grid-cols-1 gap-6 xl:grid-cols-12">
         <div className="flex flex-col gap-6 xl:col-span-7">
-          {/* langkah berikut */}
-          <Card className="relative overflow-clip border-0 bg-ink p-6 text-white md:p-8">
-            <div className="pointer-events-none absolute -top-20 -right-16 size-64 rounded-full bg-sky/25 blur-2xl" />
-            <p className="text-xs font-semibold tracking-[0.16em] text-sky-300 uppercase">Langkah berikutnya untuk {ROLE_LABELS[role]}</p>
-            <h2 className="mt-3 max-w-xl text-2xl leading-tight font-bold tracking-tight md:text-3xl">{next.title}</h2>
-            <p className="mt-2 max-w-xl text-sm leading-relaxed text-white/70">{next.desc}</p>
-            <div className="mt-6 flex flex-wrap gap-3">
-              {next.href ? (
-                <ButtonLink href={next.href} variant="primary">
-                  {next.cta} <ArrowRight className="size-4" />
-                </ButtonLink>
-              ) : null}
-              {next.switchTo && isSandbox && next.switchTo !== "ADMIN" ? (
-                <Button variant="light" disabled={!!busy} onClick={() => run("role", () => switchRole(next.switchTo as SandboxRole, id))}>
-                  Ganti ke {ROLE_LABELS[next.switchTo]}
-                </Button>
-              ) : null}
-            </div>
-          </Card>
-
           {/* peringkat */}
           <Card className="p-6">
             <div className="flex items-center justify-between">
@@ -235,7 +239,7 @@ export function OverviewView() {
                       {ROLE_LABELS[e.actorRole]} · {formatDateTime(e.createdAt)}
                     </p>
                   </div>
-                  <span className="hidden font-mono text-[11px] text-sky-700 sm:block">{e.hash.slice(0, 10)}</span>
+                  <span className="hidden font-mono text-xs text-sky-700 sm:block">{e.hash.slice(0, 10)}</span>
                 </li>
               ))}
             </ol>
@@ -291,22 +295,23 @@ function nextStep(
   hasVoted: boolean,
   missingReason: number,
   pendingReview: number,
+  isSandbox: boolean,
 ): { title: string; desc: string; href?: string; cta?: string; switchTo?: "WARGA" | "PERANGKAT" | "AUDITOR" | "ADMIN" } {
   switch (status) {
     case "DRAFT":
       if (role === "PERANGKAT") return { title: "Catat daftar usulan hasil musyawarah warga.", desc: "Tambah, ubah, atau rapikan daftar usulan sebelum pemungutan suara dibuka.", href: `${base}/usulan`, cta: "Kelola daftar usulan" };
       if (role === "ADMIN") return { title: "Buka pemungutan suara jika daftar usulan sudah lengkap.", desc: "Setelah dibuka, daftar usulan tidak bisa diubah lagi dan setiap keluarga mulai membagikan 100 poin suara.", href: `${base}/usulan`, cta: "Periksa daftar usulan" };
-      return { title: "Daftar usulan warga masih disiapkan perangkat desa.", desc: "Ganti peran ke Perangkat Desa untuk menambah usulan, atau Pengurus Desa (Admin) untuk membuka pemungutan suara.", switchTo: "PERANGKAT" };
+      return { title: "Daftar usulan warga masih disiapkan perangkat desa.", desc: isSandbox ? "Ganti peran ke Perangkat Desa untuk menambah usulan." : "Pemilihan akan dibuka setelah daftar usulan lengkap. Silakan kembali lagi nanti.", href: `${base}/usulan`, cta: "Lihat daftar usulan", switchTo: "PERANGKAT" };
     case "VOTING":
       if (role === "WARGA")
         return {
-          title: hasVoted ? "Pilihan suara Anda sudah tersimpan dan masih bisa diubah." : "Bagikan 100 poin suara ke usulan yang paling dibutuhkan.",
-          desc: "Anda bebas membagi poin ke beberapa usulan. Setelah disimpan, Anda akan mendapat kode tanda terima suara.",
+          title: hasVoted ? "Pilihan keluarga Anda sudah tersimpan." : "Pilih usulan yang paling dibutuhkan desa.",
+          desc: hasVoted ? "Anda masih bisa mengubahnya selama pemilihan belum ditutup." : "Boleh memilih lebih dari satu usulan. Pilihan masih bisa diubah selama pemilihan belum ditutup.",
           href: `${base}/voting`,
           cta: hasVoted ? "Ubah pilihan suara" : "Mulai memilih usulan",
         };
       if (role === "ADMIN") return { title: "Kunci hasil pemungutan suara warga.", desc: "Setelah dikunci, urutan hasil suara tidak bisa diubah lagi oleh siapa pun dan diberi kode segel keaslian.", href: `${base}/v1`, cta: "Kunci hasil suara" };
-      return { title: "Warga sedang memilih usulan prioritas.", desc: "Coba berperan sebagai warga untuk membagikan poin suara, atau lihat urutan suara sementara.", href: `${base}/voting`, cta: "Lihat halaman memilih", switchTo: "WARGA" };
+      return { title: "Warga sedang memilih usulan prioritas.", desc: isSandbox ? "Coba berperan sebagai warga untuk ikut memilih, atau lihat urutan suara sementara." : "Punya kartu kode dari ketua RT/RW? Masuk dulu untuk ikut memilih.", href: isSandbox || role !== "PUBLIK" ? `${base}/voting` : "/masuk", cta: isSandbox || role !== "PUBLIK" ? "Lihat halaman memilih" : "Masuk untuk memilih", switchTo: "WARGA" };
     case "LOCKED":
       if (role === "PERANGKAT") return { title: "Unggah dokumen anggaran akhir desa (APBDes).", desc: "Pilih file Excel (.xlsx) atau CSV maksimal 2 MB. Sistem akan membantu memeriksa isi tabel secara otomatis.", href: `${base}/v2/unggah`, cta: "Unggah anggaran akhir" };
       return { title: "Menunggu perangkat desa mengunggah anggaran akhir.", desc: "Hasil suara warga sudah terkunci aman dan siap dibandingkan dengan anggaran desa.", href: `${base}/v1`, cta: "Lihat hasil suara warga", switchTo: "PERANGKAT" };
