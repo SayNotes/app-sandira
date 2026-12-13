@@ -112,10 +112,14 @@ export function SectionCurve({ edge, className }: { edge: "top" | "bottom"; clas
   );
 }
 
-export function SectionTitle({ eyebrow, title, className }: { eyebrow?: string; title: ReactNode; className?: string }) {
+export function SectionTitle({ eyebrow, title, align = "left", className }: { eyebrow?: string; title: ReactNode; align?: "left" | "center"; className?: string }) {
   return (
-    <div className={cx("flex flex-col gap-4", className)}>
-      {eyebrow ? <Eyebrow>{eyebrow}</Eyebrow> : null}
+    <div className={cx("flex flex-col gap-4", align === "center" && "mx-auto items-center text-center", className)}>
+      {eyebrow ? (
+        <div>
+          <Eyebrow>{eyebrow}</Eyebrow>
+        </div>
+      ) : null}
       <h2 className="text-[clamp(2rem,4.2vw,3.75rem)] leading-[1.02] font-bold tracking-[-0.035em] text-balance">{title}</h2>
     </div>
   );
