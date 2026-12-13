@@ -68,8 +68,8 @@ export function SiteFooter() {
         </p>
       </div>
       <div className="gutter relative flex flex-col justify-between gap-2 border-t border-white/20 py-5 text-xs text-white/75 sm:flex-row">
-        <span>© 2026 Tim Sandira. Data contoh desa hanya untuk simulasi latihan.</span>
-        <span>Terbuka untuk seluruh warga desa &amp; kelurahan</span>
+        <span>© 2026 Tim Sandira. Data studi kasus bersifat simulasi.</span>
+        <span>Dibangun tanpa template · Next.js · PostgreSQL</span>
       </div>
     </footer>
   );
