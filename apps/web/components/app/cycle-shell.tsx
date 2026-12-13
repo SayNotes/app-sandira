@@ -126,7 +126,8 @@ export function RoleSwitcher({ role, cycleId, isSandbox }: { role: AppRole; cycl
   }
 
   return (
-    <div ref={ref} className="relative">
+    // Di HP menu mengikuti lebar header (bukan tombol) supaya tidak keluar dari tepi layar.
+    <div ref={ref} className="sm:relative">
       <button
         type="button"
         aria-haspopup="menu"
@@ -142,7 +143,7 @@ export function RoleSwitcher({ role, cycleId, isSandbox }: { role: AppRole; cycl
         <ChevronDown className="hidden size-4 text-muted sm:block" />
       </button>
       {open ? (
-        <div role="menu" aria-label={isSandbox ? "Ganti peran" : "Menu akun"} className="absolute right-0 z-50 mt-2 w-[min(340px,calc(100vw-2rem))] animate-rise rounded-2xl border border-line bg-white p-2 shadow-lift">
+        <div role="menu" aria-label={isSandbox ? "Ganti peran" : "Menu akun"} className="absolute inset-x-4 top-14 z-50 mt-2 sm:top-full max-h-[calc(100svh-6rem)] animate-rise overflow-y-auto rounded-2xl sm:right-0 sm:left-auto sm:w-[22rem] border border-line bg-white p-2 shadow-lift">
           {isSandbox ? (
             <>
               <p className="px-3 pt-2 pb-1 text-xs font-semibold tracking-[0.14em] text-muted uppercase">Ganti peran simulasi</p>
@@ -154,16 +155,16 @@ export function RoleSwitcher({ role, cycleId, isSandbox }: { role: AppRole; cycl
                   type="button"
                   disabled={busy}
                   onClick={() => void pick(r)}
-                  className={cx("flex w-full items-start gap-3 rounded-xl px-3 py-2.5 text-left transition disabled:opacity-60", r === role ? "bg-sky-50" : "hover:bg-cloud")}
+                  className={cx("flex w-full items-start gap-3.5 rounded-xl px-3 py-3 text-left transition disabled:opacity-60", r === role ? "bg-sky-50" : "hover:bg-cloud")}
                 >
-                  <span className={cx("mt-1 size-2.5 shrink-0 rounded-full ring-2", r === role ? "bg-sky ring-sky/30" : "bg-white ring-line-strong")} />
+                  <span className={cx("mt-0.5 size-5 shrink-0 rounded-full border-2 bg-white", r === role ? "border-[6px] border-sky" : "border-line-strong")} />
                   <span>
-                    <span className="block text-sm font-semibold">{ROLE_LABELS[r]}</span>
-                    <span className="block text-xs leading-snug text-muted">{ROLE_HINTS[r]}</span>
+                    <span className="block text-base leading-snug font-semibold">{ROLE_LABELS[r]}</span>
+                    <span className="mt-0.5 block text-sm leading-snug text-muted">{ROLE_HINTS[r]}</span>
                   </span>
                 </button>
               ))}
-              <p className="px-3 pt-2 pb-1 text-xs leading-snug text-muted">Di mode simulasi, mengunci hasil suara dan menerbitkan Berita Acara tetap bisa dicoba dari peran mana saja.</p>
+              <p className="mx-3 mt-2 border-t border-line pt-3 pb-2 text-xs leading-relaxed text-muted">Di mode simulasi, mengunci hasil suara dan menerbitkan Berita Acara tetap bisa dicoba dari peran mana saja.</p>
             </>
           ) : role === "PUBLIK" ? (
             <Link href="/masuk" role="menuitem" className="flex w-full items-center gap-3 rounded-xl px-3 py-2.5 text-sm font-semibold hover:bg-cloud">
