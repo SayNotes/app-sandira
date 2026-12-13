@@ -5,14 +5,15 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useEffect, useState } from "react";
 import QRCode from "qrcode";
-import { ArrowRight, Download, Lock, Play, Plus, Printer, ShieldCheck, UserCog } from "lucide-react";
+import { ArrowRight, CircleAlert, CircleCheck, Download, Lock, Play, Plus, Printer, ShieldCheck, UserCog } from "lucide-react";
 import { CYCLE_STATUSES, type RegionType } from "@sandira/shared/enums";
 import type { BudgetCycleDto, RegionDto } from "@sandira/shared";
 import { apiSend } from "@/lib/api/client";
-import { useRefreshCycle, useRegions, useSession } from "@/lib/api/hooks";
-import type { PublicCycleItem } from "@/lib/api/types";
+import { useAdminStats, useRefreshCycle, useRegions, useSession } from "@/lib/api/hooks";
+import type { AdminCycleStats, PublicCycleItem } from "@/lib/api/types";
+import { adminTasks } from "@/lib/admin-tasks";
 import { CASE_PHOTOS, PHOTOS } from "@/lib/media";
-import { formatDateTime, formatRupiah, formatRupiahShort } from "@/lib/format";
+import { formatDateTime, formatNumber, formatPct, formatRupiah, formatRupiahShort } from "@/lib/format";
 import { Button, ButtonLink, Card, CycleBadge, Field, inputClass, cx } from "@/components/ui";
 import { LogoMark } from "@/components/brand";
 import { EmptyState, useAction } from "@/components/app/kit";
@@ -21,10 +22,12 @@ export function AdminView() {
   const router = useRouter();
   const { role, loading } = useSession();
   const regionsQ = useRegions();
+  const statsQ = useAdminStats(role === "ADMIN");
   const refresh = useRefreshCycle();
   const { busy, run } = useAction();
   const list = [...(regionsQ.data?.cycles ?? [])].sort((a, b) => b.createdAt.localeCompare(a.createdAt));
   const regions = regionsQ.data?.regions ?? [];
+  const statsById = new Map((statsQ.data ?? []).map((s) => [s.cycleId, s]));
   const [tokenCycle, setTokenCycle] = useState<string>("");
   const [redirecting, setRedirecting] = useState(false);
   const selectedTokenCycle = tokenCycle || list[0]?.id || "";
@@ -82,6 +85,8 @@ export function AdminView() {
         </div>
       </header>
 
+      {list.length > 0 ? <TaskSection cycles={list} statsById={statsById} pending={statsQ.isPending} failed={statsQ.isError} onRetry={() => void statsQ.refetch()} onPickCycle={setTokenCycle} /> : null}
+
       <div className="gutter grid grid-cols-1 gap-8 py-8 xl:grid-cols-12 print:block print:p-0">
         <section className="flex flex-col gap-4 xl:col-span-8 print:hidden">
           <h2 className="text-lg font-bold">Daftar musyawarah &amp; anggaran</h2>
@@ -90,7 +95,7 @@ export function AdminView() {
               Mulai tahun anggaran baru melalui formulir di sebelah kanan.
             </EmptyState>
           ) : (
-            list.map((c) => <CycleRow key={c.id} cycle={c} busy={!!busy} run={run} refresh={refresh} />)
+            list.map((c) => <CycleRow key={c.id} cycle={c} stats={statsById.get(c.id)} busy={!!busy} run={run} refresh={refresh} />)
           )}
         </section>
 
@@ -119,7 +124,7 @@ export function AdminView() {
           />
         </aside>
 
-        <section className="xl:col-span-12">
+        <section id="kartu-suara" className="scroll-mt-24 xl:col-span-12">
           <div className="flex flex-col justify-between gap-3 sm:flex-row sm:items-end print:hidden">
             <div>
               <h2 className="text-lg font-bold">Cetak Kartu Suara Keluarga (KK)</h2>
@@ -137,6 +142,122 @@ export function AdminView() {
         </section>
       </div>
     </>
+  );
+}
+
+/** Daftar pekerjaan lintas desa, ditaruh paling atas supaya pengurus langsung tahu harus mulai dari mana. */
+function TaskSection({
+  cycles,
+  statsById,
+  pending,
+  failed,
+  onRetry,
+  onPickCycle,
+}: {
+  cycles: PublicCycleItem[];
+  statsById: Map<string, AdminCycleStats>;
+  pending: boolean;
+  failed: boolean;
+  onRetry: () => void;
+  /** Dipanggil untuk tautan ke bagian kartu suara di halaman ini, agar desa yang benar langsung terpilih. */
+  onPickCycle: (cycleId: string) => void;
+}) {
+  const tasks = cycles
+    .flatMap((c) => {
+      const stats = statsById.get(c.id);
+      return stats ? adminTasks(c, stats).map((t) => ({ ...t, cycleId: c.id, place: `${c.regionName} · ${c.year}` })) : [];
+    })
+    .sort((a, b) => Number(a.tone === "ready") - Number(b.tone === "ready"));
+
+  return (
+    <section className="gutter pt-8 print:hidden" aria-labelledby="perlu-ditangani">
+      <h2 id="perlu-ditangani" className="text-lg font-bold">
+        Perlu ditangani sekarang{tasks.length > 0 ? <span className="num ml-2 text-muted">({tasks.length})</span> : null}
+      </h2>
+      {failed ? (
+        <Card className="mt-4 flex flex-wrap items-center justify-between gap-3 p-5">
+          <p className="text-base">Daftar ini belum bisa dimuat. Periksa sambungan internet, lalu coba lagi.</p>
+          <Button variant="outline" size="sm" onClick={onRetry}>
+            Coba lagi
+          </Button>
+        </Card>
+      ) : pending ? (
+        <p className="mt-4 text-muted">Memeriksa setiap desa…</p>
+      ) : tasks.length === 0 ? (
+        <Card className="mt-4 flex items-center gap-3 p-5">
+          <CircleCheck className="size-6 shrink-0 text-ok" />
+          <p className="text-base font-semibold">Semua sudah beres. Belum ada yang perlu ditangani.</p>
+        </Card>
+      ) : (
+        <ul className="mt-4 grid gap-3 md:grid-cols-2 xl:grid-cols-3">
+          {tasks.map((t) => {
+            const Icon = t.tone === "ready" ? CircleCheck : CircleAlert;
+            return (
+              <li key={t.key}>
+                <Card className="flex h-full flex-col gap-4 p-5">
+                  <div className="flex items-start gap-3">
+                    <span className={cx("flex size-10 shrink-0 items-center justify-center rounded-xl", t.tone === "ready" ? "bg-ok-50 text-ok" : "bg-warn-50 text-warn")}>
+                      <Icon className="size-5" />
+                    </span>
+                    <div className="min-w-0">
+                      <p className="text-sm text-muted">{t.place}</p>
+                      <p className="text-base leading-snug font-bold">{t.title}</p>
+                      <p className="mt-1 text-sm text-muted">{t.desc}</p>
+                    </div>
+                  </div>
+                  <ButtonLink href={t.href} onClick={t.href.startsWith("#") ? () => onPickCycle(t.cycleId) : undefined} variant="outline" size="sm" className="mt-auto self-start">
+                    {t.cta} <ArrowRight className="size-3.5" />
+                  </ButtonLink>
+                </Card>
+              </li>
+            );
+          })}
+        </ul>
+      )}
+    </section>
+  );
+}
+
+/** Angka penting satu desa: partisipasi keluarga, lalu hasil perbandingan bila anggaran akhir sudah ada. */
+function CycleFigures({ cycle, stats }: { cycle: PublicCycleItem; stats: AdminCycleStats }) {
+  const isDraft = cycle.status === "DRAFT";
+  const hasResult = cycle.status === "DIFFED" || cycle.status === "PUBLISHED";
+  const share = stats.tokenCount > 0 ? Math.min(100, (stats.ballotCount / stats.tokenCount) * 100) : 0;
+  return (
+    <dl className="grid gap-x-6 gap-y-4 rounded-2xl bg-cloud p-4 sm:grid-cols-3">
+      {isDraft ? (
+        <>
+          <Figure label="Usulan tercatat" value={formatNumber(stats.proposalCount)} />
+          <Figure label="Kartu suara dibuat" value={formatNumber(stats.tokenCount)} />
+        </>
+      ) : (
+        <div>
+          <dt className="text-sm text-muted">Keluarga sudah memilih</dt>
+          <dd>
+            <span className="num text-xl font-bold">{formatNumber(stats.ballotCount)}</span>
+            <span className="text-sm text-muted"> dari {formatNumber(stats.tokenCount)} kartu</span>
+            <span className="mt-2 block h-1.5 overflow-hidden rounded-full bg-line" aria-hidden>
+              <span className="block h-full rounded-full bg-sky" style={{ width: `${share}%` }} />
+            </span>
+          </dd>
+        </div>
+      )}
+      {hasResult ? (
+        <>
+          <Figure label={`Usulan utama terwujud${stats.pendingReview > 0 ? " (sementara)" : ""}`} value={formatPct(cycle.alignmentScore)} />
+          <Figure label="Kegiatan tambahan baru" value={formatRupiahShort(stats.injectedTotal)} />
+        </>
+      ) : null}
+    </dl>
+  );
+}
+
+function Figure({ label, value }: { label: string; value: string }) {
+  return (
+    <div>
+      <dt className="text-sm text-muted">{label}</dt>
+      <dd className="num text-xl font-bold">{value}</dd>
+    </div>
   );
 }
 
@@ -165,7 +286,7 @@ const PHOTO_BY_REGION: Array<[RegExp, string]> = [
   [/Wanasari/i, CASE_PHOTOS["wanasari-2026"]!],
 ];
 
-function CycleRow({ cycle, busy, run, refresh }: { cycle: PublicCycleItem; busy: boolean; run: ReturnType<typeof useAction>["run"]; refresh: () => Promise<void> }) {
+function CycleRow({ cycle, stats, busy, run, refresh }: { cycle: PublicCycleItem; stats?: AdminCycleStats; busy: boolean; run: ReturnType<typeof useAction>["run"]; refresh: () => Promise<void> }) {
   const idx = CYCLE_STATUSES.indexOf(cycle.status);
   const action = nextAction(cycle);
   const photo = PHOTO_BY_REGION.find(([re]) => re.test(cycle.regionName))?.[1] ?? PHOTOS.trem;
@@ -191,6 +312,7 @@ function CycleRow({ cycle, busy, run, refresh }: { cycle: PublicCycleItem; busy:
             <span key={s} className={cx("h-1.5 flex-1 rounded-full", i <= idx ? "bg-sky" : "bg-line")} />
           ))}
         </div>
+        {stats ? <CycleFigures cycle={cycle} stats={stats} /> : null}
         <div className="flex flex-wrap items-center gap-2">
           {action.href !== undefined ? (
             <ButtonLink href={action.href} variant="outline" size="sm">

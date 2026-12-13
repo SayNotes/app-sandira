@@ -5,6 +5,7 @@ import { useCallback } from "react";
 import type { AppRole, SandboxRole } from "@sandira/shared";
 import { apiGet, apiSend } from "./client";
 import type {
+  AdminCycleStats,
   AuditPage,
   AuditVerification,
   BallotState,
@@ -22,6 +23,8 @@ import type {
 export const qk = {
   session: ["session"] as const,
   regions: ["regions"] as const,
+  /** Berawalan "regions" agar ikut tersegarkan oleh useRefreshCycle. */
+  adminStats: ["regions", "admin-stats"] as const,
   cycle: (id: string) => ["cycle", id] as const,
   proposals: (id: string) => ["cycle", id, "proposals"] as const,
   leaderboard: (id: string) => ["cycle", id, "leaderboard"] as const,
@@ -47,6 +50,16 @@ export function useSession() {
 
 export function useRegions() {
   return useQuery({ queryKey: qk.regions, queryFn: () => apiGet<RegionsData>("/api/regions") });
+}
+
+export function useAdminStats(enabled: boolean) {
+  return useQuery({
+    queryKey: qk.adminStats,
+    queryFn: () => apiGet<AdminCycleStats[]>("/api/admin/overview"),
+    enabled,
+    staleTime: 0,
+    refetchInterval: 30_000,
+  });
 }
 
 export function useCycleSummary(id: string) {
