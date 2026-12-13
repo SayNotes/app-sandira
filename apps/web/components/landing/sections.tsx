@@ -119,7 +119,7 @@ const FLOW = [
  */
 export function FlowSection() {
   return (
-    <section id="alur" className="scroll-mt-6 border-y border-line bg-white py-16 md:py-20">
+    <section id="alur" className="relative scroll-mt-6 border-t border-line bg-white pt-16 md:pt-20">
       <div className="gutter flex flex-col items-center gap-8">
         <SectionTitle
           align="center"
@@ -131,14 +131,14 @@ export function FlowSection() {
           Coba simulasinya <ArrowRight className="size-4" />
         </ButtonLink>
       </div>
-      <ol className="gutter mt-12 [--bar:3.5rem] md:mt-16 md:[--bar:4.5rem]">
+      <ol className="mt-12 [--bar:3.5rem] md:mt-16 md:[--bar:4.5rem]">
         {FLOW.map((step, i) => {
           const Icon = step.icon;
           return (
             <li
               key={step.code}
               style={{ top: `calc(var(--bar) * ${i})` }}
-              className="relative isolate flex min-h-[calc(100svh-var(--bar)*4)] flex-col overflow-hidden rounded-[28px] bg-ink px-5 text-white motion-safe:[@media(min-height:600px)]:sticky md:px-10"
+              className="gutter relative isolate flex min-h-[calc(100svh-var(--bar)*4)] flex-col overflow-hidden border-t border-white/20 bg-ink text-white last:pb-8 motion-safe:[@media(min-height:600px)]:sticky md:last:pb-12"
             >
               <Image src={step.photo} alt="" fill sizes="100vw" className="-z-20 object-cover" />
               {/* peneduh: gelap di baris judul dan sisi teks agar tulisan selalu terbaca di atas foto */}
@@ -161,6 +161,7 @@ export function FlowSection() {
           );
         })}
       </ol>
+      <SectionCurve edge="bottom" className="text-cloud" />
     </section>
   );
 }
