@@ -273,7 +273,7 @@ export function DiffPreviewSection() {
                         <p className="num text-xs text-muted">{formatRupiah(v2.finalBudget)}</p>
                       </>
                     ) : (
-                      <p className="text-xs italic">tidak ada di APBDes final</p>
+                      <p className="text-xs italic">tidak masuk anggaran akhir desa</p>
                     )}
                   </div>
                   <span className={cx("num col-start-2 text-xs font-semibold md:col-start-auto md:text-right", DIFF_STYLE[r.diffStatus].text)}>

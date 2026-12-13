@@ -18,7 +18,7 @@ export async function launchSandboxCaseStudy(slug: string): Promise<{
   if (!isSandboxEnabled()) {
     throw new SandiraError(
       "FORBIDDEN_ROLE",
-      "Mode Sandbox sedang dinonaktifkan pada server ini.",
+      "Mode simulasi sedang dinonaktifkan pada server ini.",
     );
   }
 
@@ -26,7 +26,7 @@ export async function launchSandboxCaseStudy(slug: string): Promise<{
   if (!caseDef) {
     throw new SandiraError(
       "NOT_FOUND",
-      `Studi kasus "${slug}" tidak ditemukan. Pilih Sukamaju, Tembalang, atau Wanasari.`,
+      `Contoh desa "${slug}" tidak ditemukan. Silakan pilih Sukamaju, Tembalang, atau Wanasari.`,
     );
   }
 
@@ -40,7 +40,7 @@ export async function launchSandboxCaseStudy(slug: string): Promise<{
 
   const session: SessionIdentity = {
     role: "WARGA",
-    userName: "Warga Sandbox (1 KK)",
+    userName: "Warga Pemilih (Simulasi)",
     cycleId: created.cycleId,
     voterTokenHash: created.demoVoterTokenHash,
     sandboxSessionId: created.sandboxSessionId!,
@@ -62,13 +62,13 @@ export async function switchSandboxRole(
   requestedCycleId?: string,
 ): Promise<SessionIdentity> {
   if (!isSandboxEnabled()) {
-    throw new SandiraError("FORBIDDEN_ROLE", "Mode Sandbox sedang dinonaktifkan.");
+    throw new SandiraError("FORBIDDEN_ROLE", "Mode simulasi sedang dinonaktifkan.");
   }
 
   if (!currentSession.sandboxSessionId) {
     throw new SandiraError(
       "FORBIDDEN_ROLE",
-      "Quick Role Switcher hanya tersedia di dalam sesi Mode Sandbox. Klik salah satu tombol Coba Studi Kasus di beranda terlebih dahulu.",
+      "Ganti peran langsung hanya tersedia di dalam mode simulasi. Silakan mulai dari halaman Coba Simulasi terlebih dahulu.",
     );
   }
 
@@ -84,15 +84,15 @@ export async function switchSandboxRole(
     if (!cycle || cycle.sandboxSessionId !== currentSession.sandboxSessionId) {
       throw new SandiraError(
         "FORBIDDEN_ROLE",
-        "Siklus anggaran ini bukan milik sesi Mode Sandbox Anda.",
+        "Halaman desa ini bukan bagian dari sesi simulasi Anda.",
       );
     }
   }
 
   const roleDisplay: Record<SandboxRole, string> = {
-    WARGA: "Warga Sandbox (1 KK)",
-    AUDITOR: "Auditor BPD (Sandbox)",
-    PERANGKAT: "Perangkat Desa (Sandbox)",
+    WARGA: "Warga Pemilih (Simulasi)",
+    AUDITOR: "Pengawas Desa / BPD (Simulasi)",
+    PERANGKAT: "Perangkat Desa (Simulasi)",
   };
 
   return {
