@@ -206,13 +206,9 @@ export async function confirmCommitV2AndRunDiff(
     fileBuffer = Buffer.from(csvString, "utf8");
     fileName = `${caseDef.slug}-sampel-v2.csv`;
     format = "csv";
-    const sampleKey = `sample_${Date.now()}.csv`;
-    storagePath = await savePrivateObject(
-      "imports",
-      `${cycleId}/${sampleKey}`,
-      fileBuffer,
-      "text/csv",
-    );
+    // Isi contoh selalu bisa dibuat ulang dari @sandira/seed-data (sidiknya tercatat di fileSha256),
+    // jadi tidak perlu disimpan dan simulasi tidak bergantung pada penyimpanan berkas.
+    storagePath = `seed-data/${fileName}`;
   } else {
     const cleanKey = input.uploadKey.replace(/[^a-zA-Z0-9._-]/g, "");
     fileBuffer = await readPrivateObject("imports", `${cycleId}/${cleanKey}`);
