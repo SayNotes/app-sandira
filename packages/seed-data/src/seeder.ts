@@ -44,6 +44,22 @@ import {
 
 const DEFAULT_DEV_PEPPER = "sandira-dev-voter-token-pepper-32bytes-minimum";
 
+/**
+ * Aturan sama dengan apps/web/lib/env.ts: pepper dari env hanya dipakai bila >= 32 karakter dan
+ * bukan placeholder. Bila env diisi tetapi tidak sah, seed ditolak agar hash token tidak berbeda
+ * dengan yang dihitung aplikasi web (kode kartu demo jadi tidak bisa dipakai masuk).
+ */
+function resolvePepperFromEnv(): string {
+  const raw = process.env.VOTER_TOKEN_PEPPER?.trim();
+  if (!raw) return DEFAULT_DEV_PEPPER;
+  if (raw.includes("replace-with") || raw.length < 32) {
+    throw new Error(
+      "VOTER_TOKEN_PEPPER masih placeholder atau kurang dari 32 karakter. Isi dengan nilai acak (openssl rand -base64 48) atau kosongkan untuk pengembangan lokal.",
+    );
+  }
+  return raw;
+}
+
 export interface InstantiateCaseResult {
   regionId: string;
   cycleId: string;
@@ -75,7 +91,7 @@ export async function instantiateCaseStudy(
     throw new Error(`Studi kasus "${options.slug}" tidak ditemukan.`);
   }
 
-  const pepper = options.pepper || process.env.VOTER_TOKEN_PEPPER || DEFAULT_DEV_PEPPER;
+  const pepper = options.pepper || resolvePepperFromEnv();
 
   return await db.transaction(async (tx) => {
     let sandboxSessionId: string | null = null;
