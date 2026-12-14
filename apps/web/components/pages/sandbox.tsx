@@ -25,6 +25,12 @@ const STAGES: Array<{ key: StartStage; title: string; desc: string; role: Sandbo
   { key: "DIFFED", title: "Saat usulan dibandingkan dengan anggaran", desc: "Lihat langsung usulan mana yang berubah atau dicoret, isi alasan perubahan, lalu cetak Berita Acara.", role: "AUDITOR" },
 ];
 
+/** Halaman pertama setelah simulasi siap: langsung ke pekerjaan utama tahap & peran yang dipilih. */
+function startPath(stage: StartStage, role: SandboxRole): string {
+  if (stage === "DIFFED") return "/diff";
+  if (stage === "LOCKED") return role === "PERANGKAT" ? "/v2/unggah" : "/v1";
+  return role === "WARGA" ? "/voting" : "";
+}
 
 export function SandboxView({ initialCase }: { initialCase: CaseSlug | null }) {
   const router = useRouter();
@@ -64,7 +70,7 @@ export function SandboxView({ initialCase }: { initialCase: CaseSlug | null }) {
       return cid;
     });
     setProgress(null);
-    if (cycleId) router.push(`/c/${cycleId}`);
+    if (cycleId) router.push(`/c/${cycleId}${startPath(stage, role)}`);
   };
 
   /** Jalur tercepat: langsung ke halaman memilih sebagai warga di desa contoh. */
