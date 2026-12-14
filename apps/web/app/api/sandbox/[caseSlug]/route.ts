@@ -1,4 +1,4 @@
-import { apiError, apiOk, assertSameOrigin } from "@/lib/api-response";
+import { apiError, apiOk, assertSameOrigin, extractClientIp } from "@/lib/api-response";
 import { writeSessionCookie } from "@/lib/auth/session";
 import { launchSandboxCaseStudy } from "@/lib/services/sandbox.service";
 
@@ -9,7 +9,7 @@ export async function POST(
   try {
     assertSameOrigin(request);
     const { caseSlug } = await context.params;
-    const launched = await launchSandboxCaseStudy(caseSlug);
+    const launched = await launchSandboxCaseStudy(caseSlug, extractClientIp(request));
     await writeSessionCookie(launched.session);
     return apiOk(
       {

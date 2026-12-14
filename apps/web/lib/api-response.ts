@@ -66,10 +66,24 @@ export function assertSameOrigin(request: Request): void {
   }
 }
 
+/**
+ * IP klien untuk kunci rate limit.
+ *
+ * Entri PALING KIRI x-forwarded-for bisa diisi bebas oleh klien, jadi mengambilnya membuat rate
+ * limit bisa dilewati hanya dengan mengganti header tiap permintaan. Proxy (Vercel, Nginx, Render,
+ * Railway, dll.) MENAMBAHKAN IP lawan bicaranya di ujung KANAN, sehingga entri paling kanan adalah
+ * nilai yang ditulis proxy terdekat dan tidak bisa dipalsukan klien. (Vercel bahkan menimpa seluruh
+ * header ini dengan IP klien asli.)
+ */
 export function extractClientIp(request: Request): string {
   const forwarded = request.headers.get("x-forwarded-for");
   if (forwarded) {
-    return forwarded.split(",")[0]?.trim() || "unknown";
+    const hops = forwarded
+      .split(",")
+      .map((h) => h.trim())
+      .filter(Boolean);
+    const nearest = hops[hops.length - 1];
+    if (nearest) return nearest.slice(0, 64);
   }
-  return request.headers.get("x-real-ip")?.trim() || "local";
+  return request.headers.get("x-real-ip")?.trim().slice(0, 64) || "local";
 }

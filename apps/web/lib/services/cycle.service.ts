@@ -631,7 +631,15 @@ export async function importProposalsCsvInDraft(
   const propHeader = rawTable.headers.find((h) => /pengusul|forum/i.test(h));
   const descHeader = rawTable.headers.find((h) => /deskripsi|keterangan/i.test(h));
 
-  const created = [];
+  // Tahap 1: validasi SELURUH baris dulu. Bila ada satu baris salah, tidak ada yang disimpan.
+  const parsedRows: Array<{
+    title: string;
+    description: string | null;
+    category: Category;
+    locationTag: string;
+    estBudget: number;
+    proposer: string | null;
+  }> = [];
   for (const r of rawTable.rows) {
     const title = (r.cells[titleHeader] ?? "").trim();
     if (!title) continue;
@@ -639,7 +647,7 @@ export async function importProposalsCsvInDraft(
     if (!budgetRes.ok || budgetRes.value <= 0) {
       throw new SandiraError(
         "IMPORT_HAS_ERRORS",
-        `Baris ${r.sourceRow}: ${budgetRes.ok ? "Estimasi biaya harus > Rp0." : budgetRes.message}`,
+        `Baris ${r.sourceRow}: ${budgetRes.ok ? "Estimasi biaya harus > Rp0." : budgetRes.message} Belum ada usulan yang disimpan; perbaiki baris ini lalu unggah ulang berkasnya.`,
       );
     }
     const cat = resolveImportedCategory(
@@ -648,20 +656,66 @@ export async function importProposalsCsvInDraft(
     ).category;
     const loc = locHeader ? r.cells[locHeader] ?? "SELURUH WILAYAH" : "SELURUH WILAYAH";
 
-    const item = await addProposalToCycle(
-      cycleId,
-      {
-        title,
-        description: descHeader ? r.cells[descHeader] || null : null,
-        category: cat,
-        locationTag: loc,
-        estBudget: budgetRes.value,
-        proposer: propHeader ? r.cells[propHeader] || null : null,
-      },
-      session,
-    );
-    created.push(item);
+    parsedRows.push({
+      title,
+      description: (descHeader ? r.cells[descHeader]?.trim() : "") || null,
+      category: cat,
+      locationTag: normalizeLocation(loc, title),
+      estBudget: budgetRes.value,
+      proposer: (propHeader ? r.cells[propHeader]?.trim() : "") || null,
+    });
   }
+
+  if (parsedRows.length === 0) {
+    return { importedCount: 0, proposals: [] };
+  }
+
+  // Tahap 2: simpan semua baris dalam satu transaksi (atomik).
+  const db = await getReadyDb();
+  const created = await db.transaction(async (tx) => {
+    const [cycle] = await tx
+      .select()
+      .from(budgetCycles)
+      .where(eq(budgetCycles.id, cycleId))
+      .limit(1)
+      .for("update");
+
+    if (!cycle) {
+      throw new SandiraError("NOT_FOUND", "Data anggaran desa tidak ditemukan. Silakan kembali ke beranda lalu pilih desa Anda.");
+    }
+    assertCycleWriteAccess(session, cycle);
+
+    if (cycle.status !== "DRAFT") {
+      throw new SandiraError(
+        "CYCLE_INVALID_STATUS",
+        "Usulan baru tidak bisa ditambahkan karena pemungutan suara sudah dimulai.",
+      );
+    }
+
+    const existing = await tx
+      .select({ code: proposalsV1.code })
+      .from(proposalsV1)
+      .where(eq(proposalsV1.cycleId, cycleId));
+    let nextNum = existing.reduce((acc, row) => {
+      const m = /(\d{3})$/.exec(row.code);
+      const n = m ? Number.parseInt(m[1]!, 10) : 0;
+      return n > acc ? n : acc;
+    }, 0);
+
+    return await tx
+      .insert(proposalsV1)
+      .values(
+        parsedRows.map((row) => {
+          nextNum += 1;
+          return {
+            cycleId,
+            code: `USL-${cycle.year}-${String(nextNum).padStart(3, "0")}`,
+            ...row,
+          };
+        }),
+      )
+      .returning();
+  });
 
   return { importedCount: created.length, proposals: created };
 }
