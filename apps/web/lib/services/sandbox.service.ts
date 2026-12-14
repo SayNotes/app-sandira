@@ -1,4 +1,6 @@
 import {
+  SANDBOX_LAUNCH_MAX_PER_WINDOW,
+  SANDBOX_LAUNCH_WINDOW_MINUTES,
   SandiraError,
   type SandboxRole,
   type SessionIdentity,
@@ -7,8 +9,9 @@ import { getCaseStudyBySlug, instantiateCaseStudy } from "@sandira/seed-data";
 import { budgetCycles, eq } from "@sandira/db";
 import { getReadyDb } from "../db-init";
 import { getVoterTokenPepper, isSandboxEnabled } from "../env";
+import { consumeRateLimit } from "./auth.service";
 
-export async function launchSandboxCaseStudy(slug: string): Promise<{
+export async function launchSandboxCaseStudy(slug: string, clientIp: string): Promise<{
   cycleId: string;
   sandboxSessionId: string;
   caseSlug: string;
@@ -29,6 +32,13 @@ export async function launchSandboxCaseStudy(slug: string): Promise<{
       `Contoh desa "${slug}" tidak ditemukan. Silakan pilih Sukamaju, Tembalang, atau Wanasari.`,
     );
   }
+
+  await consumeRateLimit(
+    `sandbox:${clientIp}`,
+    SANDBOX_LAUNCH_MAX_PER_WINDOW,
+    SANDBOX_LAUNCH_WINDOW_MINUTES,
+    `Simulasi sudah dimulai ${SANDBOX_LAUNCH_MAX_PER_WINDOW} kali dari jaringan ini dalam ${SANDBOX_LAUNCH_WINDOW_MINUTES} menit terakhir. Lanjutkan simulasi yang sudah terbuka, atau coba lagi nanti.`,
+  );
 
   const db = await getReadyDb();
   const created = await instantiateCaseStudy(db, {

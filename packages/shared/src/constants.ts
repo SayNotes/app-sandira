@@ -50,3 +50,11 @@ export const VOTER_SESSION_TTL_SECONDS = 2 * 60 * 60; // 2 jam
 /** Batas percobaan login gagal */
 export const LOGIN_MAX_ATTEMPTS = 5;
 export const LOGIN_WINDOW_MINUTES = 15;
+
+/**
+ * Batas peluncuran Simulasi 1-Klik per IP. Setiap peluncuran menyalin satu desa contoh lengkap
+ * ke database, jadi tanpa batas satu orang bisa membanjiri database. Dibuat cukup longgar agar
+ * satu ruang juri yang berbagi IP (NAT kampus/kantor) tetap leluasa mencoba.
+ */
+export const SANDBOX_LAUNCH_MAX_PER_WINDOW = 30;
+export const SANDBOX_LAUNCH_WINDOW_MINUTES = 60;
