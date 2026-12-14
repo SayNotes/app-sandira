@@ -170,7 +170,30 @@ export function FlowSection() {
 
 export function QvSection() {
   return (
-    <section id="fitur" className="gutter scroll-mt-6 flex min-h-svh flex-col justify-center py-16 md:py-20">
+    <section id="fitur" className="gutter scroll-mt-6 flex min-h-svh flex-col justify-center gap-10 py-16 md:py-20">
+      <div className="grid grid-cols-1 items-end gap-8 lg:grid-cols-12">
+        <div className="lg:col-span-7">
+          <SectionTitle
+            eyebrow="Cara memilih yang adil"
+            title={<>Tiap keluarga punya 100 poin untuk dibagikan ke usulan penting.</>}
+          />
+        </div>
+        <ul className="flex flex-col gap-3 text-sm lg:col-span-5">
+          {[
+            "Makin banyak suara pada satu usulan, makin banyak poin yang dipakai supaya merata",
+            "Sisa poin dan kebutuhan poin berikutnya langsung terlihat di layar",
+            "Pilihan masih bebas diubah selama waktu pemilihan masih dibuka",
+            "Setiap pemilih bisa mengecek sendiri bahwa suaranya tercatat",
+          ].map((t) => (
+            <li key={t} className="flex items-start gap-3">
+              <span className="mt-0.5 flex size-5 shrink-0 items-center justify-center rounded-md bg-sky text-white">
+                <Check className="size-3" strokeWidth={3} />
+              </span>
+              {t}
+            </li>
+          ))}
+        </ul>
+      </div>
       <QvPlayground />
     </section>
   );

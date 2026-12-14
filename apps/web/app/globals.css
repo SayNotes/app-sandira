@@ -27,13 +27,6 @@
   --color-line: #e3e9f0;
   --color-line-strong: #cfd8e3;
 
-  /* Token Swiss Dot-Matrix Modular (Cobalt Elektrik & Arang Matte) */
-  --color-cobalt: #0a3bff;
-  --color-cobalt-50: #eef2ff;
-  --color-cobalt-700: #072bc7;
-  --color-charcoal: #191b20;
-  --color-frame: #e4e6eb;
-
   /* Status diff: selalu dipasangkan dengan ikon + teks (SKPL-NF-08) */
   --color-ok: #0e8a5f;
   --color-ok-50: #e8f6ef;

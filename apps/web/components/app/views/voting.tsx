@@ -2,19 +2,18 @@
 
 import Link from "next/link";
 import { useCallback, useMemo, useState } from "react";
-import { ArrowRight, Check, CheckCircle2, Loader2 } from "lucide-react";
+import { ArrowRight, BadgeCheck, Check, CheckCircle2, Loader2, Minus, Plus, Receipt, RotateCcw, Trophy } from "lucide-react";
 import { CATEGORY_LABELS } from "@sandira/shared/enums";
 import { MAX_VOTES_PER_PROPOSAL } from "@sandira/shared/constants";
 import { rankProposals } from "@sandira/engine/qv";
 import { apiSend } from "@/lib/api/client";
 import { useBallot, useProposals } from "@/lib/api/hooks";
 import { formatDateTime, formatRupiahShort } from "@/lib/format";
-import { cx } from "@/components/ui";
-import { DualDotMark } from "@/components/landing/qv-playground";
+import { Button, ButtonLink, Card, cx } from "@/components/ui";
 import { useCycleCtx } from "../cycle-shell";
 import { Drawer, HashBadge, Notice, PageHeader, RoleGate, useAction } from "../kit";
 
-const CURVE_STEPS = [1, 2, 3, 4, 5, 6] as const;
+const SCALE_STEPS = [1, 2, 3, 4, 5] as const;
 
 export function VotingView() {
   const { id, cycle, role, can, isSandbox, refresh } = useCycleCtx();
@@ -35,7 +34,7 @@ export function VotingView() {
     setAlloc(saved);
   }
 
-  const [hoveredId, setHoveredId] = useState<string | null>(null);
+  const [preview, setPreview] = useState<{ id: string; target: number } | null>(null);
   const [activeId, setActiveId] = useState<string | null>(null);
 
   // null = tertutup; "check" = periksa ulang sebelum simpan; "done" = berhasil tersimpan.
@@ -51,14 +50,15 @@ export function VotingView() {
   const dirty = JSON.stringify(normalize(alloc)) !== JSON.stringify(normalize(saved));
 
   const previewExtra = useMemo(() => {
-    if (!canVote || !hoveredId) return 0;
-    const cur = alloc[hoveredId] ?? 0;
-    const cost = 2 * cur + 1;
-    return cur < MAX_VOTES_PER_PROPOSAL && cost <= remaining ? cost : 0;
-  }, [canVote, hoveredId, alloc, remaining]);
+    if (!canVote || !preview) return 0;
+    const cur = alloc[preview.id] ?? 0;
+    if (preview.target <= cur || preview.target > MAX_VOTES_PER_PROPOSAL) return 0;
+    const extra = preview.target * preview.target - cur * cur;
+    return extra <= remaining ? extra : 0;
+  }, [canVote, preview, alloc, remaining]);
 
-  const hoveredProposal = hoveredId ? proposals.find((p) => p.id === hoveredId) ?? null : null;
-  const highlightedVotes = activeAlloc[hoveredId ?? activeId ?? ""] ?? 0;
+  const previewProposal = preview ? (proposals.find((p) => p.id === preview.id) ?? null) : null;
+  const highlightedVotes = activeAlloc[preview?.id ?? activeId ?? ""] ?? 0;
 
   // Peringkat langsung (SKPL-F-08): agregat server dikurangi suara tersimpan Anda,
   // ditambah alokasi di layar. Hanya pratinjau; hasil resmi tetap dihitung server.
@@ -104,171 +104,121 @@ export function VotingView() {
     if (ok) setPanel("done");
   };
 
-  // Pastikan matriks mendukung kuota standar 100 (10x10) maupun kuota kustom
   const matrixTotal = quota > 0 ? quota : 100;
   const matrixRows = Math.ceil(matrixTotal / 10);
 
   return (
     <>
-      <PageHeader
-        kicker="Pemilihan usulan warga"
-        title="Pilih usulan yang paling dibutuhkan desa"
-      />
+      <PageHeader kicker="Pemilihan usulan warga" title="Pilih usulan yang paling dibutuhkan desa" />
 
-      <div className={cx("gutter py-6", canVote && "pb-36 lg:pb-8")}>
-        {!open ? (
-          <Notice
-            tone={cycle.status === "DRAFT" ? "info" : "lock"}
-            title={cycle.status === "DRAFT" ? "Pemungutan suara belum dibuka." : "Pemungutan suara sudah selesai dan hasilnya telah dikunci."}
-            className="mb-4"
-          >
-            {cycle.status === "DRAFT" ? (
-              "Pengurus desa akan membuka pemungutan suara setelah daftar usulan warga selesai dicatat."
-            ) : (
-              <>
-                Urutan akhir hasil pilihan warga dapat dilihat di halaman{" "}
-                <Link className="font-semibold underline" href={`/c/${id}/v1`}>
-                  Hasil Suara Warga
-                </Link>
-                .
-              </>
-            )}
-          </Notice>
-        ) : (
-          <div className="mb-4 empty:mb-0">
-            <RoleGate role={role} capability="vote" what="Memilih usulan" isSandbox={isSandbox} cycleId={id} />
-          </div>
+      <div
+        className={cx(
+          "gutter grid grid-cols-1 items-start gap-6 py-6 lg:grid-cols-[minmax(0,1fr)_23rem] xl:grid-cols-[minmax(0,1fr)_24.5rem]",
+          canVote && "pb-36 lg:pb-8",
         )}
+      >
+        <div className="flex flex-col gap-5">
+          {!open ? (
+            <Notice
+              tone={cycle.status === "DRAFT" ? "info" : "lock"}
+              title={
+                cycle.status === "DRAFT"
+                  ? "Pemungutan suara belum dibuka."
+                  : "Pemungutan suara sudah selesai dan hasilnya telah dikunci."
+              }
+            >
+              {cycle.status === "DRAFT" ? (
+                "Pengurus desa akan membuka pemungutan suara setelah daftar usulan warga selesai dicatat."
+              ) : (
+                <>
+                  Urutan akhir hasil pilihan warga dapat dilihat di halaman{" "}
+                  <Link className="font-semibold underline" href={`/c/${id}/v1`}>
+                    Hasil Suara Warga
+                  </Link>
+                  .
+                </>
+              )}
+            </Notice>
+          ) : (
+            <RoleGate role={role} capability="vote" what="Memilih usulan" isSandbox={isSandbox} cycleId={id} />
+          )}
 
-        {/* Kanvas Swiss Dot-Matrix Modular */}
-        <div className="bg-frame p-3 sm:p-4">
-          <div className="grid grid-cols-1 gap-3.5 lg:grid-cols-12">
-            {/* Kolom Kiri: Petunjuk + Modul Putih Daftar Usulan */}
-            <div className="flex flex-col gap-3.5 lg:col-span-7">
-              {canVote ? (
-                <div className="bg-charcoal p-5 text-white sm:p-6">
-                  <div className="flex items-center justify-between gap-4">
-                    <h2 className="text-xl font-normal tracking-[-0.025em] sm:text-2xl">Tiga langkah memilih usulan.</h2>
-                    <DualDotMark className="text-white/80" />
-                  </div>
-                  <ol className="mt-4 grid gap-3 border-t border-white/15 pt-4 font-mono text-xs leading-relaxed text-white/80 sm:grid-cols-3">
-                    <li>
-                      <span className="block text-white">01 / Baca usulan</span>
-                      Lihat kegiatan, lokasi, dan perkiraan biayanya di bawah.
-                    </li>
-                    <li>
-                      <span className="block text-white">02 / Bagi {quota} poin</span>
-                      Tekan tombol [+] atau titik bulat untuk memberi suara.
-                    </li>
-                    <li>
-                      <span className="block text-white">03 / Simpan pilihan</span>
-                      Tekan tombol Simpan Pilihan di panel biru kanan.
-                    </li>
-                  </ol>
-                </div>
-              ) : null}
+          {canVote ? <HowToVote quota={quota} /> : null}
 
-              <div className="bg-white p-5 text-charcoal sm:p-8">
-                <div className="flex flex-wrap items-start justify-between gap-4 pb-6">
-                  <div className="space-y-3">
-                    <DualDotMark className="text-charcoal" />
-                    <h2 className="text-2xl leading-[1.03] font-normal tracking-[-0.03em] text-charcoal sm:text-3xl">
-                      Daftar usulan
-                      <br />
-                      musyawarah warga.
-                    </h2>
-                  </div>
-                  <div className="text-right font-mono">
-                    <span className="num block text-xs text-cobalt">
-                      {cycle.year} · {proposals.length} usulan
-                    </span>
-                    <span className="num mt-0.5 block text-2xl font-normal tracking-tight text-charcoal">
-                      {remaining} tersisa
-                    </span>
-                  </div>
-                </div>
+          {/* Kartu Daftar Usulan Musyawarah */}
+          <div className="overflow-hidden rounded-[var(--radius-card)] border border-line bg-white shadow-soft">
+            <div className="flex flex-wrap items-center justify-between gap-3 border-b border-line bg-cloud/80 px-5 py-4 sm:px-6">
+              <div>
+                <h2 className="text-lg font-bold tracking-tight text-ink sm:text-xl">Daftar usulan musyawarah warga</h2>
+                <p className="mt-0.5 text-xs text-muted">
+                  {canVote
+                    ? "Ketuk kotak angka 1–10 atau tombol + / − pada usulan yang paling dibutuhkan."
+                    : `${proposals.length} usulan warga tercatat pada tahun anggaran ${cycle.year}.`}
+                </p>
+              </div>
+              {canVote && used > 0 ? (
+                <button
+                  type="button"
+                  onClick={() => {
+                    setPreview(null);
+                    setAlloc({});
+                  }}
+                  className="inline-flex items-center gap-1.5 rounded-lg border border-line-strong bg-white px-3 py-1.5 text-xs font-semibold text-ink-soft transition hover:border-ink hover:text-ink"
+                >
+                  <RotateCcw className="size-3.5" /> Ulangi dari nol
+                </button>
+              ) : (
+                <span className="num rounded-lg border border-line bg-white px-3 py-1.5 text-xs font-bold text-sky-700">
+                  Sisa {remaining} poin
+                </span>
+              )}
+            </div>
 
-                <ul className="divide-y divide-frame border-y border-frame">
-                  {proposals.map((p, rowIdx) => {
-                    const v = activeAlloc[p.id] ?? 0;
-                    const pts = v * v;
-                    const totalVotes = p.qvTotalVotes - (saved[p.id] ?? 0) + v;
-                    const nextCost = 2 * v + 1;
-                    const canAdd = canVote && v < MAX_VOTES_PER_PROPOSAL && nextCost <= remaining;
-                    const maxAffordable = remaining + pts;
+            <ul className="divide-y divide-line">
+              {proposals.map((p, rowIdx) => {
+                const v = activeAlloc[p.id] ?? 0;
+                const pts = v * v;
+                const totalVotes = p.qvTotalVotes - (saved[p.id] ?? 0) + v;
+                const nextCost = 2 * v + 1;
+                const canAdd = canVote && v < MAX_VOTES_PER_PROPOSAL && nextCost <= remaining;
+                const maxAffordable = remaining + pts;
 
-                    return (
-                      <li key={p.id} className="flex flex-col justify-between gap-4 py-5 sm:flex-row sm:items-center">
-                        <div className="min-w-0 flex-1 space-y-2">
-                          <div className="flex items-baseline gap-2.5">
-                            <span className="num font-mono text-xs text-cobalt">{String(rowIdx + 1).padStart(2, "0")}</span>
-                            <h3 className="text-lg leading-snug font-medium tracking-[-0.015em] text-charcoal">{p.title}</h3>
-                          </div>
-                          <p className="font-mono text-xs leading-relaxed text-muted">
-                            {p.locationTag} · {CATEGORY_LABELS[p.category]} · {formatRupiahShort(p.estBudget)} ·{" "}
-                            <span className="num text-charcoal">{totalVotes} suara warga</span>
+                return (
+                  <li key={p.id} className="px-5 py-4 sm:px-6">
+                    {/* Baris atas: nomor kotak + judul & rincian + ringkasan poin + kontrol kotak */}
+                    <div className="flex items-start justify-between gap-3 sm:items-center">
+                      <div className="flex min-w-0 items-start gap-3">
+                        <span className="num mt-0.5 flex size-7 shrink-0 items-center justify-center rounded-md bg-sky-50 text-xs font-bold text-sky-700 ring-1 ring-inset ring-sky-200">
+                          {String(rowIdx + 1).padStart(2, "0")}
+                        </span>
+                        <div className="min-w-0">
+                          <h3 className="text-base leading-snug font-bold text-ink sm:text-lg">{p.title}</h3>
+                          <p className="mt-0.5 text-xs text-muted sm:text-sm">
+                            {p.locationTag} · {CATEGORY_LABELS[p.category]} · perkiraan {formatRupiahShort(p.estBudget)} ·{" "}
+                            <span className="num font-semibold text-ink-soft">{totalVotes} suara warga</span>
                           </p>
-
-                          {canVote ? (
-                            <div className="flex flex-wrap items-center gap-x-3 gap-y-1.5 pt-0.5">
-                              <div className="flex items-center gap-1" role="group" aria-label={`Titik suara ${p.title}`}>
-                                {Array.from({ length: MAX_VOTES_PER_PROPOSAL }, (_, idx) => {
-                                  const target = idx + 1;
-                                  const cost = target * target;
-                                  const filled = target <= v;
-                                  const isNext = target === v + 1 && canAdd;
-                                  const affordable = cost <= maxAffordable;
-                                  return (
-                                    <button
-                                      key={target}
-                                      type="button"
-                                      disabled={!affordable && !filled}
-                                      aria-label={`${target} suara (${cost} poin) untuk ${p.title}`}
-                                      title={target === v ? `Kurangi ke ${target - 1} suara` : `${target} suara (${cost} poin)`}
-                                      onClick={() => setDirect(p.id, target === v ? target - 1 : target)}
-                                      className="flex size-5 items-center justify-center disabled:cursor-not-allowed"
-                                    >
-                                      <span
-                                        className={cx(
-                                          "block rounded-full transition-all",
-                                          filled
-                                            ? "size-2.5 bg-cobalt"
-                                            : isNext
-                                              ? "size-2.5 border-[1.5px] border-cobalt"
-                                              : affordable
-                                                ? "size-1.5 bg-charcoal/35 hover:size-2 hover:bg-cobalt"
-                                                : "size-1 bg-charcoal/15",
-                                        )}
-                                      />
-                                    </button>
-                                  );
-                                })}
-                              </div>
-                              <span className="num font-mono text-xs text-muted">
-                                {pts} poin{" "}
-                                {canAdd
-                                  ? `/ +${nextCost} berikutnya`
-                                  : v >= MAX_VOTES_PER_PROPOSAL
-                                    ? "/ batas maks"
-                                    : "/ sisa tak cukup"}
-                              </span>
-                            </div>
-                          ) : null}
                         </div>
+                      </div>
 
-                        {canVote ? (
-                          <div className="flex shrink-0 items-center self-end border border-charcoal/20 sm:self-center">
+                      {canVote ? (
+                        <div className="flex shrink-0 items-center gap-3">
+                          <div className="num hidden text-right sm:block">
+                            <span className="block text-sm leading-tight font-bold text-ink">{pts} poin</span>
+                            <span className="block text-xs text-muted">{v} suara</span>
+                          </div>
+
+                          <div className="inline-flex items-center overflow-hidden rounded-lg border border-line-strong bg-white">
                             <button
                               type="button"
                               aria-label={`Kurangi suara untuk ${p.title}`}
                               disabled={v === 0}
                               onClick={() => change(p.id, -1)}
-                              className="flex size-11 items-center justify-center font-mono text-lg text-charcoal transition hover:bg-cloud disabled:opacity-25"
+                              className="flex size-10 items-center justify-center text-ink transition hover:bg-cloud disabled:opacity-30 sm:size-11"
                             >
-                              −
+                              <Minus className="size-4" strokeWidth={2.5} />
                             </button>
                             <span
-                              className="num flex size-11 items-center justify-center border-x border-charcoal/20 bg-cloud/60 font-mono text-lg font-semibold text-charcoal"
+                              className="num flex h-10 w-10 items-center justify-center border-x border-line bg-cloud/60 text-base font-bold text-ink sm:h-11 sm:w-11 sm:text-lg"
                               aria-live="polite"
                             >
                               {v}
@@ -277,229 +227,278 @@ export function VotingView() {
                               type="button"
                               aria-label={`Tambah suara untuk ${p.title}`}
                               disabled={!canAdd}
-                              onMouseEnter={() => setHoveredId(p.id)}
-                              onMouseLeave={() => setHoveredId(null)}
-                              onFocus={() => setHoveredId(p.id)}
-                              onBlur={() => setHoveredId(null)}
+                              onMouseEnter={() => setPreview({ id: p.id, target: v + 1 })}
+                              onMouseLeave={() => setPreview(null)}
+                              onFocus={() => setPreview({ id: p.id, target: v + 1 })}
+                              onBlur={() => setPreview(null)}
                               onClick={() => change(p.id, 1)}
-                              className="flex size-11 items-center justify-center bg-charcoal font-mono text-lg text-white transition hover:bg-cobalt disabled:bg-frame disabled:text-muted"
+                              className="flex size-10 items-center justify-center bg-ink text-white transition hover:bg-sky-700 disabled:bg-line-strong sm:size-11"
                             >
-                              +
+                              <Plus className="size-4" strokeWidth={2.5} />
                             </button>
                           </div>
-                        ) : v > 0 ? (
-                          <span className="num inline-flex items-center gap-2 self-start border border-cobalt/30 bg-cobalt-50 px-3 py-1.5 font-mono text-xs font-semibold text-cobalt sm:self-center">
-                            <Check className="size-3.5" strokeWidth={2.5} /> {v} suara ({pts} poin)
-                          </span>
-                        ) : null}
-                      </li>
-                    );
-                  })}
-                </ul>
+                        </div>
+                      ) : v > 0 ? (
+                        <span className="num inline-flex shrink-0 items-center gap-1.5 rounded-lg bg-sky-50 px-3 py-1.5 text-sm font-bold text-sky-700 ring-1 ring-inset ring-sky-200">
+                          <Check className="size-4" strokeWidth={3} /> {v} suara ({pts} poin)
+                        </span>
+                      ) : null}
+                    </div>
 
-                {canVote ? (
-                  <div className="flex flex-wrap items-center justify-between gap-3 pt-4 font-mono text-xs text-muted">
-                    <span>Sorot tombol [+] untuk melihat tambahan titik ○ di matriks kanan</span>
-                    {used > 0 ? (
-                      <button
-                        type="button"
-                        onClick={() => {
-                          setHoveredId(null);
-                          setAlloc({});
-                        }}
-                        className="underline hover:text-charcoal"
-                      >
-                        Kosongkan pilihan
-                      </button>
+                    {/* Baris bawah: 10 kotak angka suara seragam + keterangan biaya berikutnya */}
+                    {canVote ? (
+                      <div className="mt-3 flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between">
+                        <div
+                          className="grid grid-cols-10 gap-1 sm:flex sm:items-center sm:gap-1"
+                          role="group"
+                          aria-label={`Kotak suara ${p.title}`}
+                        >
+                          {Array.from({ length: MAX_VOTES_PER_PROPOSAL }, (_, idx) => {
+                            const target = idx + 1;
+                            const cost = target * target;
+                            const filled = target <= v;
+                            const isPreviewed =
+                              preview?.id === p.id && target > v && target <= preview.target && previewExtra > 0;
+                            const isNext = target === v + 1 && canAdd;
+                            const affordable = cost <= maxAffordable;
+
+                            return (
+                              <button
+                                key={target}
+                                type="button"
+                                disabled={!affordable && !filled}
+                                aria-label={`${target} suara (${cost} poin) untuk ${p.title}`}
+                                title={target === v ? `Kurangi ke ${target - 1} suara` : `${target} suara = ${cost} poin`}
+                                onMouseEnter={() => (affordable && target > v ? setPreview({ id: p.id, target }) : null)}
+                                onMouseLeave={() => setPreview(null)}
+                                onClick={() => setDirect(p.id, target === v ? target - 1 : target)}
+                                className={cx(
+                                  "num flex h-8 w-full items-center justify-center rounded-[5px] border text-xs font-bold transition sm:w-8",
+                                  filled
+                                    ? "border-sky-700 bg-sky-700 text-white"
+                                    : isPreviewed
+                                      ? "border-sky-700 bg-sky-100 text-sky-800"
+                                      : isNext
+                                        ? "border-sky-700/60 bg-sky-50/70 text-sky-800 hover:border-sky-700 hover:bg-sky-100"
+                                        : affordable
+                                          ? "border-line-strong bg-white text-ink-soft hover:border-sky-700 hover:text-sky-700"
+                                          : "cursor-not-allowed border-line bg-cloud text-muted/40",
+                                )}
+                              >
+                                {target}
+                              </button>
+                            );
+                          })}
+                        </div>
+
+                        <p className="num text-xs text-muted sm:text-right">
+                          <span className="font-bold text-ink sm:hidden">{pts} poin · </span>
+                          {canAdd
+                            ? `+1 suara perlu ${nextCost} poin`
+                            : v >= MAX_VOTES_PER_PROPOSAL
+                              ? "Maksimal 10 suara"
+                              : "Sisa poin belum cukup"}
+                        </p>
+                      </div>
                     ) : null}
+                  </li>
+                );
+              })}
+            </ul>
+          </div>
+        </div>
+
+        {/* Kolom Kanan Sticky: Papan 100 Kotak Poin + Bukti + Urutan */}
+        <aside className="flex flex-col gap-5 lg:sticky lg:top-[150px]">
+          <div className="flex flex-col gap-5 rounded-[var(--radius-card)] bg-sky-700 p-5 text-white shadow-soft sm:p-6">
+            <div className="flex items-start justify-between gap-3">
+              <div>
+                <p className="text-xs font-semibold tracking-wider text-white/75 uppercase">Poin keluarga terpakai</p>
+                <p className="num mt-1 text-4xl leading-none font-bold tracking-tight">
+                  {used}
+                  <span className="text-xl font-semibold text-white/65">/{quota}</span>
+                </p>
+              </div>
+              <span
+                className={cx(
+                  "num rounded-lg px-3 py-1.5 text-sm font-bold",
+                  remaining === 0 ? "bg-scarlet text-white" : "bg-white/15 text-white ring-1 ring-inset ring-white/25",
+                )}
+              >
+                Sisa {remaining} poin
+              </span>
+            </div>
+
+            {/* Grid 10x10 kotak seragam */}
+            <div className="space-y-2.5">
+              <div
+                className="grid grid-cols-10 gap-1 sm:gap-1.5"
+                role="img"
+                aria-label={`${used} dari ${quota} kotak poin terpakai, tersisa ${remaining} poin`}
+              >
+                {Array.from({ length: matrixRows * 10 }, (_, idx) => {
+                  if (idx >= matrixTotal) {
+                    return <span key={idx} className="aspect-square" />;
+                  }
+                  const isFilled = idx < used;
+                  const isPreview = !isFilled && idx < used + previewExtra;
+                  return (
+                    <span
+                      key={idx}
+                      className={cx(
+                        "aspect-square rounded-[4px] transition-colors duration-150",
+                        isFilled
+                          ? "bg-white shadow-[0_1px_2px_rgb(11_31_51/0.14)]"
+                          : isPreview
+                            ? "border-2 border-white bg-white/25"
+                            : "border border-white/20 bg-sky-800/55",
+                      )}
+                    />
+                  );
+                })}
+              </div>
+
+              <div className="flex flex-wrap items-center justify-between gap-2 text-xs text-white/90" aria-live="polite">
+                {previewProposal && previewExtra > 0 ? (
+                  <span className="num font-medium">
+                    +{previewExtra} kotak bergaris untuk “{previewProposal.title}”
+                  </span>
+                ) : (
+                  <div className="flex flex-wrap items-center gap-3.5">
+                    <span className="inline-flex items-center gap-1.5">
+                      <span className="inline-block size-3 rounded-[3px] bg-white" /> Terpakai
+                    </span>
+                    <span className="inline-flex items-center gap-1.5">
+                      <span className="inline-block size-3 rounded-[3px] border-2 border-white bg-white/25" /> Akan dipakai
+                    </span>
+                    <span className="inline-flex items-center gap-1.5">
+                      <span className="inline-block size-3 rounded-[3px] border border-white/25 bg-sky-800/55" /> Tersisa
+                    </span>
                   </div>
-                ) : null}
+                )}
               </div>
             </div>
 
-            {/* Kolom Kanan Sticky: Modul Cobalt 10×10 + Skala Poin + Bukti + Peringkat */}
-            <aside className="flex flex-col gap-3.5 lg:sticky lg:top-[146px] lg:col-span-5 lg:self-start">
-              {/* Modul Cobalt Elektrik: Matriks 10×10 & Tombol Simpan */}
-              <div className="flex flex-col justify-between gap-6 bg-cobalt p-6 text-white sm:p-7">
-                <div className="flex items-start justify-between gap-4">
-                  <p className="max-w-xs font-mono text-xs leading-relaxed text-white/90" aria-live="polite">
-                    {hoveredProposal && previewExtra > 0
-                      ? `Sorot +1 suara (${hoveredProposal.title}): cincin ○ menunjukkan +${previewExtra} poin yang dibutuhkan.`
-                      : `${used} titik padat (●) terpakai dari ${quota} jatah poin keluarga. Tersisa ${remaining} titik bebas (·).`}
-                  </p>
-                  <span className="num shrink-0 font-mono text-xl font-semibold">
-                    {used}/{quota}
-                  </span>
-                </div>
-
-                <div
-                  className="grid grid-cols-10 gap-1.5 py-1"
-                  role="img"
-                  aria-label={`${used} dari ${quota} poin suara terpakai, tersisa ${remaining} poin`}
-                >
-                  {Array.from({ length: matrixRows * 10 }, (_, idx) => {
-                    const row = Math.floor(idx / 10);
-                    const col = idx % 10;
-                    const seqFromBottom = (matrixRows - 1 - row) * 10 + col;
-                    if (seqFromBottom >= matrixTotal) {
-                      return <span key={idx} className="aspect-square" />;
-                    }
-                    const isFilled = seqFromBottom < used;
-                    const isRing = !isFilled && seqFromBottom < used + previewExtra;
-                    return (
-                      <span key={idx} className="flex aspect-square items-center justify-center">
-                        {isFilled ? (
-                          <span className="block size-2.5 rounded-full bg-white transition-transform duration-200 sm:size-3" />
-                        ) : isRing ? (
-                          <span className="block size-2.5 rounded-full border-2 border-white sm:size-3" />
-                        ) : (
-                          <span className="block size-1 rounded-full bg-white/40" />
-                        )}
-                      </span>
-                    );
-                  })}
-                </div>
-
-                <div className="flex flex-wrap items-center justify-between gap-3 border-t border-white/20 pt-3 font-mono text-xs text-white/85">
-                  <span className="inline-flex items-center gap-1.5">
-                    <span className="inline-block size-2.5 rounded-full bg-white" /> Terpakai
-                  </span>
-                  <span className="inline-flex items-center gap-1.5">
-                    <span className="inline-block size-2.5 rounded-full border-2 border-white" /> +1 Suara
-                  </span>
-                  <span className="inline-flex items-center gap-1.5">
-                    <span className="inline-block size-1.5 rounded-full bg-white/45" /> Tersisa
-                  </span>
-                </div>
-
-                {canVote ? (
-                  <div className="hidden flex-col gap-2.5 border-t border-white/20 pt-4 lg:flex">
-                    <button
-                      type="button"
-                      disabled={!dirty || !!busy}
-                      onClick={() => setPanel("check")}
-                      className="flex h-12 w-full items-center justify-center gap-2 bg-white px-5 text-sm font-semibold text-cobalt transition hover:bg-cloud disabled:bg-white/20 disabled:text-white/55"
+            {/* Patokan poin dalam 5 kotak seragam */}
+            <div className="border-t border-white/20 pt-4">
+              <p className="mb-2.5 text-xs font-semibold text-white/80">Patokan poin per jumlah suara:</p>
+              <div className="grid grid-cols-5 gap-1.5" aria-label="Patokan poin untuk 1 sampai 5 suara">
+                {SCALE_STEPS.map((s) => {
+                  const p = s * s;
+                  const current = highlightedVotes === s;
+                  return (
+                    <div
+                      key={s}
+                      className={cx(
+                        "num flex flex-col items-center justify-center rounded-lg px-1 py-2 text-center transition",
+                        current
+                          ? "bg-white font-bold text-sky-800 shadow-xs"
+                          : "bg-sky-800/55 text-white ring-1 ring-inset ring-white/15",
+                      )}
                     >
-                      {ballot?.receiptHash ? "Simpan perubahan pilihan" : "Simpan pilihan saya"}
-                      <ArrowRight className="size-4" />
-                    </button>
-                    {dirty ? (
-                      <button
-                        type="button"
-                        onClick={() => setAlloc(saved)}
-                        className="py-1 font-mono text-xs text-white/80 underline hover:text-white"
-                      >
-                        Kembalikan ke pilihan sebelumnya
-                      </button>
-                    ) : null}
-                  </div>
+                      <span className="text-sm leading-tight font-bold">{p} poin</span>
+                      <span className={cx("mt-0.5 text-[11px] leading-tight", current ? "text-sky-700" : "text-white/75")}>
+                        {s} suara
+                      </span>
+                    </div>
+                  );
+                })}
+              </div>
+            </div>
+
+            {canVote ? (
+              <div className="hidden flex-col gap-2 border-t border-white/20 pt-4 lg:flex">
+                <Button
+                  variant="primary"
+                  size="lg"
+                  disabled={!dirty || !!busy}
+                  onClick={() => setPanel("check")}
+                  className="w-full"
+                >
+                  {ballot?.receiptHash ? "Simpan perubahan" : "Simpan pilihan saya"}
+                </Button>
+                {dirty ? (
+                  <button
+                    type="button"
+                    onClick={() => setAlloc(saved)}
+                    className="inline-flex min-h-10 items-center justify-center gap-2 text-sm font-semibold text-white/85 hover:text-white"
+                  >
+                    <RotateCcw className="size-3.5" /> Kembalikan ke pilihan sebelumnya
+                  </button>
                 ) : null}
               </div>
-
-              {/* Modul Putih: Skala Titik Kuadratik */}
-              <div className="flex flex-col justify-between gap-4 bg-white p-5 text-charcoal sm:flex-row sm:items-end sm:p-6">
-                <div className="space-y-1">
-                  <span className="block font-mono text-xs text-cobalt">Skala poin</span>
-                  <p className="text-xl leading-[1.06] font-normal tracking-[-0.03em] text-charcoal">
-                    Makin kuat,
-                    <br />
-                    makin menanjak.
-                  </p>
-                  <p className="font-mono text-xs text-muted">s = suara, p = poin</p>
-                </div>
-                <div className="grid grid-cols-6 gap-2.5" aria-label="Tangga biaya poin 1 sampai 6 suara">
-                  {CURVE_STEPS.map((s) => {
-                    const p = s * s;
-                    const current = highlightedVotes === s;
-                    return (
-                      <div key={s} className="flex flex-col items-center gap-1.5">
-                        <div className="flex h-12 w-5 flex-col items-center justify-end">
-                          <span
-                            style={{ marginBottom: `${Math.round((p / 36) * 34)}px` }}
-                            className={cx(
-                              "block rounded-full transition-all",
-                              current ? "size-3 border-2 border-cobalt bg-white" : "size-2 bg-cobalt",
-                            )}
-                          />
-                        </div>
-                        <span className={cx("num font-mono text-xs font-semibold", current ? "text-cobalt" : "text-charcoal")}>
-                          {p}p
-                        </span>
-                        <span className="num font-mono text-xs text-muted">{s}s</span>
-                      </div>
-                    );
-                  })}
-                </div>
-              </div>
-
-              {/* Modul Arang Matte: Bukti Pilihan Keluarga */}
-              {ballot?.receiptHash ? (
-                <div className="space-y-3 bg-charcoal p-5 text-white sm:p-6">
-                  <div className="flex items-center justify-between gap-3">
-                    <p className="text-base font-normal tracking-[-0.02em]">Bukti pilihan keluarga Anda.</p>
-                    <DualDotMark className="text-white/80" />
-                  </div>
-                  <p className="font-mono text-xs leading-relaxed text-white/70">
-                    Tersimpan pada {formatDateTime(ballot.submittedAt)}. Cek keaslian suara keluarga Anda kapan saja di halaman Hasil Suara.
-                  </p>
-                  <HashBadge hash={ballot.receiptHash} tone="dark" />
-                </div>
-              ) : null}
-
-              {/* Modul Putih: Urutan Suara Desa Saat Ini */}
-              <div className="bg-white p-5 text-charcoal sm:p-6">
-                <div className="flex items-baseline justify-between gap-3 border-b border-frame pb-3">
-                  <div>
-                    <span className="block font-mono text-xs text-cobalt">Peringkat desa</span>
-                    <h3 className="mt-0.5 text-xl font-normal tracking-[-0.025em]">Urutan suara saat ini.</h3>
-                  </div>
-                  <span className="font-mono text-xs text-muted">{dirty && canVote ? "pratinjau" : "tersimpan"}</span>
-                </div>
-                <ol className="mt-4 flex flex-col gap-3">
-                  {live.map((p) => (
-                    <li key={p.id} className="grid grid-cols-[2rem_1fr_2.5rem] items-center gap-2 text-sm">
-                      <span className="num font-mono text-xs text-cobalt">#{p.rankOrder}</span>
-                      <div className="min-w-0">
-                        <p className="truncate font-medium text-charcoal">{p.title}</p>
-                        <div className="mt-1 h-1.5 overflow-hidden bg-frame">
-                          <div
-                            className="h-full bg-cobalt transition-all duration-500"
-                            style={{ width: `${(p.qvTotalVotes / maxVotes) * 100}%` }}
-                          />
-                        </div>
-                      </div>
-                      <span className="num text-right font-mono text-xs font-semibold text-charcoal">{p.qvTotalVotes}</span>
-                    </li>
-                  ))}
-                </ol>
-                <p className="mt-4 border-t border-frame pt-3 font-mono text-xs leading-relaxed text-muted">
-                  Jika jumlah suara sama, usulan yang dipilih lebih banyak keluarga dan biayanya lebih hemat ditempatkan lebih atas.
-                </p>
-              </div>
-            </aside>
+            ) : null}
           </div>
-        </div>
+
+          {ballot?.receiptHash ? (
+            <Card className="p-5">
+              <p className="flex items-center gap-2 text-sm font-bold">
+                <Receipt className="size-4 text-sky-700" /> Bukti pilihan Anda
+              </p>
+              <p className="mt-1 text-sm text-muted">
+                Disimpan pada {formatDateTime(ballot.submittedAt)}. Setelah pemilihan ditutup, buka halaman Hasil Suara lalu cek suara Anda.
+              </p>
+              <HashBadge hash={ballot.receiptHash} className="mt-3" />
+            </Card>
+          ) : null}
+
+          <Card className="p-5">
+            <div className="flex items-center justify-between">
+              <p className="flex items-center gap-2 text-sm font-bold">
+                <Trophy className="size-4 text-sky-700" /> Urutan suara saat ini
+              </p>
+              {dirty && canVote ? (
+                <span className="rounded-md bg-warn-50 px-2 py-0.5 text-xs font-semibold text-warn">belum disimpan</span>
+              ) : (
+                <span className="flex items-center gap-1 text-xs font-semibold text-ok">
+                  <BadgeCheck className="size-3.5" /> tersimpan
+                </span>
+              )}
+            </div>
+            <ol className="mt-4 flex flex-col gap-3">
+              {live.map((p) => (
+                <li key={p.id} className="grid grid-cols-[1.75rem_1fr_2.5rem] items-center gap-2 text-sm">
+                  <span className="num text-xs font-bold text-muted">#{p.rankOrder}</span>
+                  <div className="min-w-0">
+                    <p className="truncate font-medium">{p.title}</p>
+                    <div className="mt-1 h-1.5 overflow-hidden rounded-[3px] bg-cloud">
+                      <div
+                        className="h-full rounded-[3px] bg-sky-700 transition-all duration-500"
+                        style={{ width: `${(p.qvTotalVotes / maxVotes) * 100}%` }}
+                      />
+                    </div>
+                  </div>
+                  <span className="num text-right font-semibold">{p.qvTotalVotes}</span>
+                </li>
+              ))}
+            </ol>
+            <p className="mt-4 text-xs text-muted">
+              Jika jumlah suara sama, usulan yang dipilih lebih banyak keluarga dan biayanya lebih hemat ditempatkan lebih atas.
+            </p>
+          </Card>
+        </aside>
       </div>
 
-      {/* Bilah Bawah HP: Tajam & Kontras Tinggi */}
+      {/* HP: sisa poin & tombol simpan selalu terlihat tanpa harus menggulir ke bawah */}
       {canVote ? (
-        <div className="fixed inset-x-0 bottom-0 z-30 border-t border-charcoal/15 bg-white lg:hidden print:hidden">
+        <div className="fixed inset-x-0 bottom-0 z-30 border-t border-line bg-white/95 shadow-lift backdrop-blur-xl lg:hidden print:hidden">
           <div className="gutter flex items-center justify-between gap-4 py-3">
-            <p className="font-mono leading-tight" aria-live="polite">
-              <span className="block text-xs text-muted">Tersisa</span>
-              <span className={cx("num text-2xl font-semibold", remaining === 0 ? "text-scarlet-700" : "text-cobalt")}>
+            <p className="leading-tight" aria-live="polite">
+              <span className="block text-sm text-muted">Sisa poin</span>
+              <span className={cx("num text-2xl font-bold", remaining === 0 ? "text-scarlet-700" : "text-sky-700")}>
                 {remaining}
               </span>
-              <span className="num text-xs text-muted">/{quota}</span>
+              <span className="num text-sm text-muted"> dari {quota}</span>
             </p>
-            <button
-              type="button"
+            <Button
+              variant="primary"
+              size="lg"
               disabled={!dirty || !!busy}
               onClick={() => setPanel("check")}
-              className="flex h-12 flex-1 items-center justify-center gap-2 bg-cobalt px-6 text-sm font-semibold text-white transition hover:bg-cobalt-700 disabled:bg-frame disabled:text-muted sm:flex-none"
+              className="flex-1 sm:flex-none"
             >
               {!dirty && ballot?.receiptHash ? "Sudah tersimpan" : "Simpan pilihan"}
-            </button>
+            </Button>
           </div>
         </div>
       ) : null}
@@ -507,84 +506,94 @@ export function VotingView() {
       <Drawer open={panel !== null} onClose={closePanel} title={panel === "done" ? "Pilihan tersimpan" : "Periksa pilihan Anda"}>
         {panel === "done" ? (
           <div className="flex flex-col gap-5 p-6">
-            <CheckCircle2 className="size-14 text-cobalt" />
+            <CheckCircle2 className="size-16 text-ok" />
             <div>
-              <p className="text-2xl font-normal tracking-[-0.03em] text-charcoal">
-                Terima kasih, pilihan keluarga Anda sudah tersimpan.
-              </p>
+              <p className="text-2xl font-bold">Terima kasih, pilihan keluarga Anda sudah tersimpan.</p>
               <p className="mt-2 text-base text-muted">
                 Anda tidak perlu melakukan apa-apa lagi. Kalau berubah pikiran, pilihan masih bisa diubah selama pemilihan belum ditutup.
               </p>
             </div>
             {ballot?.receiptHash ? (
-              <div className="border border-frame bg-white p-4">
-                <p className="text-base font-semibold text-charcoal">Bukti pilihan keluarga Anda</p>
+              <div className="rounded-2xl border border-line bg-white p-4">
+                <p className="text-base font-bold">Bukti pilihan Anda</p>
                 <p className="mt-1 mb-3 text-sm text-muted">
                   Tidak perlu dicatat manual. Setelah pemilihan ditutup, masuk lagi dengan kartu yang sama lalu cek di halaman Hasil Suara.
                 </p>
                 <HashBadge hash={ballot.receiptHash} />
               </div>
             ) : null}
-            <Link
-              href={`/c/${id}`}
-              className="flex h-12 items-center justify-center bg-charcoal px-6 text-sm font-semibold text-white transition hover:bg-cobalt"
-            >
-              Selesai & kembali ke ringkasan
-            </Link>
-            <button
-              type="button"
-              onClick={closePanel}
-              className="flex h-12 items-center justify-center border border-charcoal/25 bg-white px-6 text-sm font-semibold text-charcoal transition hover:bg-cloud"
-            >
+            <ButtonLink href={`/c/${id}`} variant="dark" size="lg">
+              Selesai
+            </ButtonLink>
+            <Button variant="outline" size="lg" onClick={closePanel}>
               Kembali ke daftar usulan
-            </button>
+            </Button>
           </div>
         ) : (
           <div className="flex flex-col gap-5 p-6">
             {chosen.length > 0 ? (
               <>
-                <p className="text-base text-muted">Anda memilih {chosen.length} usulan kegiatan. Apakah sudah sesuai?</p>
-                <ul className="divide-y divide-frame border border-frame bg-white">
+                <p className="text-base text-muted">Anda memilih {chosen.length} usulan. Apakah sudah benar?</p>
+                <ul className="divide-y divide-line rounded-2xl border border-line bg-white">
                   {chosen.map((p) => {
                     const v = alloc[p.id] ?? 0;
                     return (
                       <li key={p.id} className="flex items-center justify-between gap-4 p-4">
-                        <span className="text-base font-medium text-charcoal">{p.title}</span>
-                        <span className="num shrink-0 text-right font-mono">
-                          <span className="block text-sm font-semibold text-cobalt">{v} suara</span>
+                        <span className="text-base font-semibold">{p.title}</span>
+                        <span className="num shrink-0 text-right">
+                          <span className="block text-base font-bold text-sky-700">{v} suara</span>
                           <span className="block text-xs text-muted">{v * v} poin</span>
                         </span>
                       </li>
                     );
                   })}
                 </ul>
-                {remaining > 0 ? (
-                  <p className="font-mono text-xs text-muted">Masih ada sisa {remaining} poin. Sisa poin tidak wajib dihabiskan.</p>
-                ) : null}
+                {remaining > 0 ? <p className="text-base text-muted">Masih ada sisa {remaining} poin. Tidak harus dihabiskan.</p> : null}
               </>
             ) : (
-              <p className="text-base text-charcoal">Anda belum memilih usulan apa pun. Kalau disimpan, pilihan sebelumnya akan dikosongkan.</p>
+              <p className="text-base">Anda belum memilih usulan apa pun. Kalau disimpan, pilihan sebelumnya akan dikosongkan.</p>
             )}
-            <button
-              type="button"
-              disabled={!!busy}
-              onClick={() => void save()}
-              className="flex h-12 items-center justify-center gap-2 bg-cobalt px-6 text-sm font-semibold text-white transition hover:bg-cobalt-700 disabled:opacity-50"
-            >
-              {busy ? <Loader2 className="size-4 animate-spin" /> : null} Ya, simpan pilihan <ArrowRight className="size-4" />
-            </button>
-            <button
-              type="button"
-              disabled={!!busy}
-              onClick={closePanel}
-              className="flex h-12 items-center justify-center border border-charcoal/25 bg-white px-6 text-sm font-semibold text-charcoal transition hover:bg-cloud disabled:opacity-50"
-            >
+            <Button variant="primary" size="lg" disabled={!!busy} onClick={() => void save()}>
+              {busy ? <Loader2 className="size-5 animate-spin" /> : null} Ya, simpan pilihan <ArrowRight className="size-5" />
+            </Button>
+            <Button variant="outline" size="lg" disabled={!!busy} onClick={closePanel}>
               Belum, saya mau ubah lagi
-            </button>
+            </Button>
           </div>
         )}
       </Drawer>
     </>
+  );
+}
+
+/** Petunjuk singkat tiga langkah; rincian hitungan poin disembunyikan agar tidak membingungkan. */
+function HowToVote({ quota }: { quota: number }) {
+  return (
+    <Card className="p-5 md:p-6">
+      <h2 className="text-lg font-bold">Caranya mudah</h2>
+      <ol className="mt-3 grid gap-3 md:grid-cols-3">
+        {[
+          "Baca daftar usulan di bawah.",
+          "Ketuk kotak angka 1–10 atau tombol + untuk memberi suara.",
+          "Tekan tombol merah “Simpan pilihan”.",
+        ].map((t, i) => (
+          <li key={t} className="flex items-start gap-3 text-base">
+            <span className="num flex size-8 shrink-0 items-center justify-center rounded-lg bg-sky-700 font-bold text-white">
+              {i + 1}
+            </span>
+            <span className="pt-0.5">{t}</span>
+          </li>
+        ))}
+      </ol>
+      <details className="mt-4 border-t border-line pt-3">
+        <summary className="min-h-11 cursor-pointer content-center text-base font-semibold text-sky-700">
+          Bagaimana poin dihitung?
+        </summary>
+        <p className="mt-1 text-base text-muted">
+          Setiap keluarga punya {quota} poin. Memberi 1 suara memakai 1 poin, 2 suara memakai 4 poin, dan 3 suara memakai 9 poin. Makin banyak suara untuk satu usulan, makin besar poinnya, supaya pilihan terbagi adil.
+        </p>
+      </details>
+    </Card>
   );
 }
 
@@ -593,5 +602,9 @@ function creditsUsed(allocations: Record<string, number>): number {
 }
 
 function normalize(a: Record<string, number>) {
-  return Object.fromEntries(Object.entries(a).filter(([, v]) => v > 0).sort(([x], [y]) => x.localeCompare(y)));
+  return Object.fromEntries(
+    Object.entries(a)
+      .filter(([, v]) => v > 0)
+      .sort(([x], [y]) => x.localeCompare(y)),
+  );
 }
