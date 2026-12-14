@@ -1,13 +1,12 @@
 import { NextResponse, type NextRequest } from "next/server";
 import { jwtVerify } from "jose";
+// Satu sumber aturan kunci rahasia dengan lib/auth/session.ts agar proxy & API selalu sepakat.
+import { getSessionSecretBytes } from "./lib/env";
 
 const SESSION_COOKIE_NAME = "sandira_session";
 
 function getJwtSecret(): Uint8Array {
-  const raw =
-    process.env.SESSION_SECRET ||
-    "sandira-dev-session-secret-minimum-32-bytes-long";
-  return new TextEncoder().encode(raw);
+  return getSessionSecretBytes();
 }
 
 export async function proxy(request: NextRequest) {

@@ -55,7 +55,7 @@ flowchart LR
 ## Keunggulan Utama
 
 - **Ramah Orang Tua & Warga Awam** — Bebas istilah kriptografi/teknis yang membingungkan di layar warga, dilengkapi fitur **Ukuran Huruf 3 Tingkat** (`Biasa`, `Besar`, `Sangat Besar`), pembeda status berbasis **warna + ikon + teks**, serta tata letak responsif dari layar HP `375px` hingga desktop `1440px`.
-- **Privasi Keluarga Terjaga (Tanpa NIK / Nomor KK)** — Kartu Suara Keluarga memakai kode 12 karakter (`XXXX-XXXX-XXXX` tanpa huruf mirip `0/O/1/I/L`). Server hanya menyimpan sidik `HMAC-SHA256`, dan catatan riwayat suara hanya memuat kode tanda terima tanpa membocorkan pilihan keluarga.
+- **Privasi Keluarga Terjaga (Tanpa NIK / Nomor KK)** — Kartu Suara Keluarga memakai kode 12 karakter (`XXXX-XXXX-XXXX` tanpa huruf mirip `0/O/1/I/L`). Server hanya menyimpan sidik `HMAC-SHA256` dari kode kartu (bukan kodenya), dan catatan riwayat publik hanya memuat kode tanda terima tanpa rincian pilihan. Pilihan tersimpan secara *pseudonim* (terikat ke sidik kartu, bukan ke identitas keluarga) — lihat [Keterbatasan](#keterbatasan--rencana-pengembangan).
 - **Pencocokan Cerdas 100% Deterministik (Tanpa AI Eksternal)** — Mengenali singkatan dan sinonim anggaran desa bahasa Indonesia (*saluran/selokan/got* → *drainase*, *rehab/normalisasi* → *perbaikan*, *pju*, *ape*, dll.) serta mencegah salah pasang antar-lokasi berbeda (`RW 03` vs `RW 05`) dalam waktu **< 250 ms** untuk 500×500 baris.
 - **Catatan Saling Mengunci & Simulasi Uji Manipulasi** — Setiap perubahan mengikat kode segel catatan sebelumnya (*append-only hash chain*) yang dijaga trigger PostgreSQL. Pengunjung bahkan dapat mencoba tombol **"Coba simulasi ubah data diam-diam"** di halaman Riwayat untuk melihat browser mendeteksi perubahan secara langsung melalui Web Crypto API.
 - **Mode Simulasi 1-Klik & Ganti Peran Instan** — Juri maupun warga dapat mencoba seluruh alur dari awal sampai terbit PDF Berita Acara dalam sesi latihan terisolasi dan berpindah peran (*Warga*, *Perangkat Desa*, *Pengawas BPD*) kapan saja tanpa keluar-masuk akun.
@@ -109,10 +109,11 @@ pnpm dev
 | `DIRECT_URL` | Opsional | Koneksi langsung PostgreSQL (`:5432`) untuk menjalankan migrasi skema. |
 | `SUPABASE_URL` | Opsional | URL proyek Supabase untuk penyimpanan berkas privat (`imports` & `reports`). Jika kosong, otomatis memakai penyimpanan lokal `.data/storage`. |
 | `SUPABASE_SERVICE_ROLE_KEY` | Opsional | Kunci *service role* Supabase (hanya di server, tidak pernah diekspos ke klien). |
-| `SESSION_SECRET` | Ya | Kunci rahasia penandatangan JWT cookie sesi `httpOnly` (minimal 32 karakter). |
-| `VOTER_TOKEN_PEPPER` | Ya | Kunci rahasia `HMAC-SHA256` untuk menyandikan kode Kartu Suara Keluarga (minimal 32 karakter). |
-| `CRON_SECRET` | Opsional | Token otorisasi endpoint pembersih sesi simulasi kedaluwarsa (`/api/cron/cleanup`). |
-| `SANDBOX_ENABLED` | Tidak (`"true"`) | Mengaktifkan fitur Simulasi 1-Klik & pemindah peran instan. |
+| `SESSION_SECRET` | Ya | Kunci rahasia penandatangan JWT cookie sesi `httpOnly` (minimal 32 karakter). Di produksi server **menolak berjalan** bila kosong/placeholder. |
+| `VOTER_TOKEN_PEPPER` | Ya | Kunci rahasia `HMAC-SHA256` untuk menyandikan kode Kartu Suara Keluarga (minimal 32 karakter). Mengganti nilainya membuat kartu lama tidak berlaku. |
+| `CRON_SECRET` | Ya | Token otorisasi endpoint pembersih sesi simulasi kedaluwarsa (`/api/cron/cleanup`). Opsional di lokal. |
+| `SANDBOX_ENABLED` | Tidak (`"true"`) | Mengaktifkan fitur Simulasi 1-Klik & pemindah peran instan (dibatasi 30 peluncuran/jam per IP). |
+| `SEED_DEMO` | Tidak | Mengisi otomatis akun demo & 3 contoh desa saat database kosong. Aktif di lokal, **nonaktif di produksi** kecuali disetel `"true"` (misalnya server demo juri). |
 | `NEXT_PUBLIC_APP_URL` | Tidak | Alamat dasar publik aplikasi yang dicetak pada kode QR Berita Acara & Kartu Suara. |
 
 </details>
@@ -300,6 +301,16 @@ Seluruh tahapan pada [`docs/ROADMAP-FASE.md`](./docs/ROADMAP-FASE.md) telah sele
 - [x] **Fase 3** — Layanan Backend Transaksional, Autentikasi JWT `httpOnly` & RBAC, Simulasi 1-Klik, serta 39 Endpoint API (`apps/web`)
 - [x] **Fase 4** — Antarmuka Beranda, Simulasi, Halaman Masuk, Ringkasan Desa, Daftar Usulan, Pembagian 100 Poin Suara, & Kunci Hasil Suara Warga
 - [x] **Fase 5** — Panduan Unggah Anggaran 3 Langkah, Perbandingan Anggaran Berdampingan, Tanya Jawab & Penjelasan Resmi, Riwayat Berantai Segel, Berita Acara PDF Ber-QR, Halaman Pengurus Desa, Pengatur Ukuran Huruf Lansia & Penyederhanaan Bahasa Warga
+
+---
+
+## Keterbatasan & Rencana Pengembangan
+
+Sandira dirancang untuk skala desa/kelurahan dan sengaja sederhana. Beberapa batas yang kami sadari:
+
+- **Kerahasiaan pilihan bersifat pseudonim, bukan anonim penuh.** Server tidak pernah menyimpan NIK, Nomor KK, maupun kode kartu asli; pilihan terikat ke sidik `HMAC-SHA256` kartu. Namun pihak yang memegang **sekaligus** daftar pembagian kartu fisik, akses database, dan kunci `VOTER_TOKEN_PEPPER` secara teori dapat menghubungkan kartu dengan pilihannya. Mitigasi saat ini: kunci hanya ada di server dan kartu dibagikan acak tanpa pencatatan nama. Rencana: skema *blind signature* agar server tidak dapat menautkan surat suara ke kartu sama sekali.
+- **Sesi berbasis JWT tanpa daftar pencabutan.** Keluar akun menghapus cookie, tetapi token yang tersalin tetap berlaku hingga kedaluwarsa (maks. 8 jam untuk pengurus). Rencana: tabel sesi di server untuk pencabutan seketika.
+- **Kartu suara dicetak oleh Admin.** Proses distribusi kartu bergantung pada prosedur fisik di balai desa (disaksikan BPD).
 
 ---
 

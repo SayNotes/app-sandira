@@ -40,6 +40,34 @@ async function assertWithinRateLimit(identifier: string): Promise<void> {
   }
 }
 
+/**
+ * Rate limit umum berbasis tabel login_attempts: menolak bila sudah ada `max` catatan untuk
+ * `identifier` dalam `windowMinutes` terakhir, lalu mencatat permintaan ini.
+ */
+export async function consumeRateLimit(
+  identifier: string,
+  max: number,
+  windowMinutes: number,
+  message: string,
+): Promise<void> {
+  const db = await getReadyDb();
+  const windowStart = new Date(Date.now() - windowMinutes * 60 * 1000);
+  const [row] = await db
+    .select({ total: count() })
+    .from(loginAttempts)
+    .where(
+      and(
+        eq(loginAttempts.identifier, identifier),
+        gte(loginAttempts.attemptedAt, windowStart),
+      ),
+    );
+
+  if (Number(row?.total ?? 0) >= max) {
+    throw new SandiraError("RATE_LIMITED", message);
+  }
+  await db.insert(loginAttempts).values({ identifier });
+}
+
 async function recordFailedAttempt(identifier: string): Promise<void> {
   const db = await getReadyDb();
   await db.insert(loginAttempts).values({ identifier });
