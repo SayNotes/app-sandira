@@ -99,7 +99,10 @@ export function Card({ className = "", ...props }: ComponentProps<"div">) {
  * Induk wajib `relative` dan tidak `overflow-hidden`: bentuknya sengaja lebih beberapa piksel
  * ke bagian sebelah agar tidak muncul garis rambut di sambungan.
  */
-export function SectionCurve({ edge, className }: { edge: "top" | "bottom"; className: string }) {
+/** Satu gelombang landai (puncak di kiri, lembah di kanan) untuk tepi bawah; pengganti lengkungan bila `shape="wave"`. */
+const WAVE_BOTTOM = "M0 37C240 -3 480 -3 720 37S1200 77 1440 37V79H0Z";
+
+export function SectionCurve({ edge, shape = "arc", className }: { edge: "top" | "bottom"; shape?: "arc" | "wave"; className: string }) {
   return (
     <svg
       aria-hidden
@@ -107,7 +110,7 @@ export function SectionCurve({ edge, className }: { edge: "top" | "bottom"; clas
       preserveAspectRatio="none"
       className={cx("pointer-events-none absolute inset-x-0 h-[clamp(28px,6vw,96px)] w-full overflow-visible", edge === "top" ? "top-0" : "bottom-0", className)}
     >
-      <path fill="currentColor" d={edge === "top" ? "M0 -4V0C360 100 1080 100 1440 0V-4Z" : "M0 0C360 100 1080 100 1440 0V79H0Z"} />
+      <path fill="currentColor" d={edge === "top" ? "M0 -4V0C360 100 1080 100 1440 0V-4Z" : shape === "wave" ? WAVE_BOTTOM : "M0 0C360 100 1080 100 1440 0V79H0Z"} />
     </svg>
   );
 }
