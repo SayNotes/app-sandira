@@ -15,10 +15,13 @@ const CAN_PIN = "(prefers-reduced-motion: no-preference) and (min-height: 30rem)
 const PHOTO_MIN_STAGE = 720;
 /** Jeda scroll (bagian dari tinggi layar), dibagi rata sebelum kartu bergeser dan setelah kartu terakhir tiba. */
 const DWELL = 0.3;
+/** Layar lebar: judul diam di kiri dan kartu memudar saat bergeser melewatinya. Di bawah ini judul ikut bergeser. */
+const CAN_DOCK = "(min-width: 64rem)";
 
 /**
  * Bagian "Pembagian tugas" bergaya galeri mendatar: saat di-scroll, layar berhenti (sticky),
- * lalu judul dan kartu peran bergeser ke kiri di atas video udara IKN yang ikut bergeser pelan.
+ * lalu kartu peran bergeser ke kiri di atas video udara IKN yang ikut bergeser pelan. Di layar lebar
+ * judul diam di kiri dan kartu memudar saat mendekatinya; di layar sempit judul ikut bergeser.
  * Tampil biasa (judul di atas, kartu dalam grid) bila JS belum jalan, `prefers-reduced-motion`,
  * layar terlalu pendek, atau kartu tidak muat setinggi layar (mis. pilihan huruf besar).
  */
@@ -42,6 +45,8 @@ export function RolesScroller({
   const stageRef = useRef<HTMLDivElement>(null);
   const frameRef = useRef<HTMLDivElement>(null);
   const trackRef = useRef<HTMLDivElement>(null);
+  const introRef = useRef<HTMLDivElement>(null);
+  const cardRefs = useRef<(HTMLDivElement | null)[]>([]);
   const mediaRef = useRef<HTMLDivElement>(null);
   const fadeTopRef = useRef<HTMLDivElement>(null);
   const fadeBottomRef = useRef<HTMLDivElement>(null);
@@ -49,12 +54,16 @@ export function RolesScroller({
   const videoRef = useRef<HTMLVideoElement>(null);
 
   const [pinned, setPinned] = useState(false);
+  const [dockable, setDockable] = useState(false);
+  const docked = pinned && dockable;
   const [moving, setMoving] = useState(false);
   const [playing, setPlaying] = useState(false);
   const [ready, setReady] = useState(false);
 
-  const geo = useRef({ travel: 0, dwell: 0 });
+  /** `fadeAt`: titik (px dari kiri panggung) tempat kartu mulai memudar; `cards`: posisi awal tiap kartu. */
+  const geo = useRef({ travel: 0, dwell: 0, fadeAt: 0, cards: [] as { left: number; width: number }[] });
   const blockedFor = useRef<string | null>(null);
+  const dockBlockedFor = useRef<string | null>(null);
   const wantPlay = useRef(false);
   const inView = useRef(false);
 
@@ -76,6 +85,15 @@ export function RolesScroller({
     const scrolled = Math.max(-section.getBoundingClientRect().top, 0);
     const p = travel > 0 ? Math.min(1, Math.max(0, (scrolled - dwell / 2) / travel)) : 0;
     track.style.transform = `translate3d(${(-p * travel).toFixed(1)}px,0,0)`;
+    // Kartu yang melewati titik pudar meredup dan sedikit mengecil, hilang sebelum menyentuh judul.
+    for (const [i, card] of geo.current.cards.entries()) {
+      const el = cardRefs.current[i];
+      if (!el) continue;
+      const span = card.width * 0.8;
+      const o = Math.min(1, Math.max(0, (card.left - p * travel - (geo.current.fadeAt - span)) / span));
+      el.style.opacity = o.toFixed(3);
+      el.style.transform = o < 1 ? `scale(${(0.92 + 0.08 * o).toFixed(4)})` : "";
+    }
     mediaRef.current?.style.setProperty("transform", `translate3d(${((0.5 - p) * 0.1 * stageW).toFixed(1)}px,0,0)`);
     // Gradasi sambungan menempel di tepi bagian, bukan di layar: yang atas tergulir keluar begitu layar
     // berhenti, yang bawah baru naik menjelang bagian ini selesai. Selama kartu bergeser video tetap terang.
@@ -101,25 +119,51 @@ export function RolesScroller({
       setPinned(false);
       return;
     }
+    const intro = introRef.current;
+    let fadeAt = 0;
+    let cards: { left: number; width: number }[] = [];
+    if (docked && intro) {
+      // Judul diam harus muat setinggi panggung; bila tidak (huruf besar, layar pendek), judul ikut bergeser.
+      if (intro.offsetHeight > stage.clientHeight - 48) {
+        dockBlockedFor.current = envKey();
+        setDockable(false);
+        return;
+      }
+      const introRight = Math.ceil(intro.getBoundingClientRect().right - stage.getBoundingClientRect().left);
+      const gap = Math.round(Math.min(112, Math.max(48, stage.clientWidth * 0.06)));
+      fadeAt = introRight + gap;
+      track.style.paddingLeft = `${fadeAt}px`;
+      // Tidak ada kartu yang terlihat di atas judul: tepi kiri bingkai memudar ke transparan.
+      const mask = `linear-gradient(to right, transparent ${introRight}px, #000 ${fadeAt}px)`;
+      frame.style.setProperty("mask-image", mask);
+      frame.style.setProperty("-webkit-mask-image", mask);
+      cards = cardRefs.current.map((el) => ({ left: el?.offsetLeft ?? 0, width: el?.offsetWidth ?? 0 }));
+    }
     const travel = Math.max(0, Math.ceil(track.offsetWidth - stage.clientWidth));
     const dwell = travel > 0 ? Math.round(stage.clientHeight * DWELL) : 0;
-    geo.current = { travel, dwell };
+    geo.current = { travel, dwell, fadeAt, cards };
     section.style.height = travel > 0 ? `calc(100svh + ${travel + dwell}px)` : "";
     setMoving(travel > 0);
     update();
-  }, [envKey, update]);
+  }, [docked, envKey, update]);
 
   // Pilih mode: geser mendatar bila diizinkan dan belum terbukti tidak muat untuk ukuran layar ini.
   useEffect(() => {
     const mq = window.matchMedia(CAN_PIN);
     let timer = 0;
-    const sync = () => setPinned(mq.matches && blockedFor.current !== envKey());
+    const wide = window.matchMedia(CAN_DOCK);
+    const sync = () => {
+      const key = envKey();
+      setPinned(mq.matches && blockedFor.current !== key);
+      setDockable(wide.matches && dockBlockedFor.current !== key);
+    };
     const later = () => {
       window.clearTimeout(timer);
       timer = window.setTimeout(sync, 150);
     };
     sync();
     mq.addEventListener("change", sync);
+    wide.addEventListener("change", sync);
     window.addEventListener("resize", later);
     // Pilihan ukuran huruf (html[data-text]) mengubah tinggi kartu tanpa memicu resize.
     const mo = new MutationObserver(later);
@@ -127,6 +171,7 @@ export function RolesScroller({
     return () => {
       window.clearTimeout(timer);
       mq.removeEventListener("change", sync);
+      wide.removeEventListener("change", sync);
       window.removeEventListener("resize", later);
       mo.disconnect();
     };
@@ -137,7 +182,16 @@ export function RolesScroller({
     const section = sectionRef.current;
     const stage = stageRef.current;
     const track = trackRef.current;
-    if (!section || !stage || !track) return;
+    const frame = frameRef.current;
+    if (!section || !stage || !track || !frame) return;
+    // Lepas gaya mode judul diam (dipasang lagi oleh measure bila masih berlaku).
+    track.style.removeProperty("padding-left");
+    frame.style.removeProperty("mask-image");
+    frame.style.removeProperty("-webkit-mask-image");
+    for (const el of cardRefs.current) {
+      el?.style.removeProperty("opacity");
+      el?.style.removeProperty("transform");
+    }
     if (!pinned) {
       section.style.removeProperty("height");
       track.style.removeProperty("transform");
@@ -145,7 +199,7 @@ export function RolesScroller({
       fadeTopRef.current?.style.removeProperty("transform");
       fadeBottomRef.current?.style.removeProperty("transform");
       delete track.dataset.compact;
-      geo.current = { travel: 0, dwell: 0 };
+      geo.current = { travel: 0, dwell: 0, fadeAt: 0, cards: [] };
       setMoving(false);
       return;
     }
@@ -153,6 +207,7 @@ export function RolesScroller({
     const ro = new ResizeObserver(() => measure());
     ro.observe(stage);
     ro.observe(track);
+    if (introRef.current) ro.observe(introRef.current);
     let raf = 0;
     const onScroll = () => {
       if (!raf)
@@ -167,7 +222,7 @@ export function RolesScroller({
       window.removeEventListener("scroll", onScroll);
       cancelAnimationFrame(raf);
     };
-  }, [pinned, measure, update]);
+  }, [pinned, docked, measure, update]);
 
   /** Video hanya diputar saat bagian ini dekat layar, dan tidak otomatis bila gerak dikurangi atau mode hemat data. */
   const syncVideo = useCallback(() => {
@@ -208,13 +263,15 @@ export function RolesScroller({
     const section = sectionRef.current;
     const stage = stageRef.current;
     const track = trackRef.current;
-    const { travel, dwell } = geo.current;
+    const { travel, dwell, fadeAt } = geo.current;
     if (!pinned || travel <= 0 || !section || !stage || !track) return;
     const box = stage.getBoundingClientRect();
     const el = event.target.getBoundingClientRect();
-    if (el.left >= box.left && el.right <= box.right) return;
+    // Area terlihat dimulai setelah judul (mode judul diam) atau dari tepi kiri panggung.
+    const visibleLeft = box.left + fadeAt;
+    if (el.left >= visibleLeft && el.right <= box.right) return;
     const offset = el.left - track.getBoundingClientRect().left;
-    const p = Math.min(1, Math.max(0, (offset - box.width / 4) / travel));
+    const p = Math.min(1, Math.max(0, (offset - (fadeAt || box.width / 4)) / travel));
     window.scrollTo({ top: window.scrollY + section.getBoundingClientRect().top + dwell / 2 + p * travel });
   };
 
@@ -265,6 +322,14 @@ export function RolesScroller({
           <div ref={fadeBottomRef} className="fade-ink-up absolute inset-x-0 bottom-0 h-[45svh] will-change-transform" />
         </div>
 
+        {docked ? (
+          <div className="gutter pointer-events-none absolute inset-y-0 left-0 flex items-center">
+            <div ref={introRef} className="pointer-events-auto w-[clamp(20rem,34vw,36rem)]">
+              {intro}
+            </div>
+          </div>
+        ) : null}
+
         <div ref={frameRef} onFocus={onFocus} className={cx(pinned && "flex h-full items-center py-12 md:py-20")}>
           <div
             ref={trackRef}
@@ -274,12 +339,20 @@ export function RolesScroller({
             )}
           >
             {/* di HP lebar judul dibatasi agar ujung kartu pertama mengintip: tanda bahwa isinya bergeser */}
-            <div className={pinned ? "mr-[clamp(1rem,6vw,7rem)] w-[min(36rem,76vw)] shrink-0 self-center" : "col-span-full mb-8 max-w-2xl"}>
-              {intro}
-            </div>
+            {docked ? null : (
+              <div className={pinned ? "mr-[clamp(1rem,6vw,7rem)] w-[min(36rem,76vw)] shrink-0 self-center" : "col-span-full mb-8 max-w-2xl"}>
+                {intro}
+              </div>
+            )}
             {items.map((item, i) => (
               // kartu sengaja lebar agar geseran (dan scroll) di bagian ini terasa panjang
-              <div key={i} className={cx(pinned && "w-[min(26rem,86vw)] shrink-0 md:w-[clamp(24rem,36vw,32rem)]")}>
+              <div
+                key={i}
+                ref={(el) => {
+                  cardRefs.current[i] = el;
+                }}
+                className={cx(pinned && "w-[min(26rem,86vw)] shrink-0 origin-left md:w-[clamp(24rem,36vw,32rem)]")}
+              >
                 {item}
               </div>
             ))}
