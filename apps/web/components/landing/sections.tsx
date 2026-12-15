@@ -522,7 +522,7 @@ export function CtaSection() {
         <div className="pointer-events-none absolute -bottom-40 left-1/3 size-[440px] rounded-full bg-sky-600/40" />
         <div className="relative grid items-end gap-8 md:grid-cols-[1fr_auto]">
           <div>
-            <p className="inline-flex rounded-full bg-white px-3 py-1 text-xs font-bold tracking-[0.14em] text-sky-800 uppercase">Langsung coba tanpa daftar akun</p>
+            <p className="text-xs font-bold tracking-[0.14em] text-white/90 uppercase">Langsung coba tanpa daftar akun</p>
             <h2 className="mt-5 max-w-4xl text-[clamp(2.25rem,5.6vw,5.25rem)] leading-[1.02] font-bold tracking-[-0.035em] text-balance">
               Coba langsung sebagai warga, perangkat desa, atau pengawas BPD.
             </h2>

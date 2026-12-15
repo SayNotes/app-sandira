@@ -69,12 +69,11 @@ export function Eyebrow({ children, tone = "light", className }: { children: Rea
   return (
     <span
       className={cx(
-        "inline-flex w-fit items-center gap-2 self-start rounded-full px-3 py-1 text-xs font-semibold tracking-[0.14em] uppercase",
-        tone === "light" ? "border border-line bg-white text-muted" : "border border-white/30 bg-white/10 text-white/85",
+        "block w-fit self-start text-xs font-semibold tracking-[0.14em] uppercase",
+        tone === "light" ? "text-muted" : "text-white/85",
         className,
       )}
     >
-      <span className={cx("size-1.5 rounded-full", tone === "light" ? "bg-sky" : "bg-white")} />
       {children}
     </span>
   );
