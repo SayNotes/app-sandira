@@ -61,6 +61,8 @@
   --animate-intro-curtain: intro-curtain 1.5s cubic-bezier(0.16, 1, 0.3, 1) both;
   --animate-hero-scene: hero-scene 1.5s cubic-bezier(0.16, 1, 0.3, 1) both;
   --animate-hero-letter: hero-letter 0.8s cubic-bezier(0.16, 1, 0.3, 1) both;
+  /* Awan hero berarak ke kanan, satu lebar foto per putaran (components/landing/hero.tsx). */
+  --animate-cloud-drift: cloud-drift 150s linear infinite;
 
   @keyframes rise {
     from {
@@ -117,6 +119,11 @@
     }
     to {
       transform: none;
+    }
+  }
+  @keyframes cloud-drift {
+    to {
+      transform: translateX(50%);
     }
   }
   @keyframes hero-letter {

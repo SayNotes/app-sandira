@@ -1,6 +1,8 @@
 /** Foto IKN di /public/images/ikn. Kredit lengkap: /public/images/ikn/CREDITS.md */
 export const PHOTOS = {
-  heroBg: "/images/ikn/hero-bg.webp",
+  /** Hero tiga lapis dari satu foto: langit tanpa awan + gedung, awan saja (alfa), potongan gedung (alfa). */
+  heroSky: "/images/ikn/hero-sky.webp",
+  heroClouds: "/images/ikn/hero-clouds.webp",
   heroFg: "/images/ikn/hero-fg.webp",
   istanaGaruda: "/images/ikn/istana-garuda.webp",
   kawasanInti: "/images/ikn/kawasan-inti.webp",

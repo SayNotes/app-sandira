@@ -14,11 +14,30 @@ const NAV = [
 ];
 
 /*
- * Hero ala poster: foto gedung IKN dua lapis. Lapisan belakang = foto penuh,
- * lapisan depan = potongan gedung (alpha) di atas teks, jadi menara "menembus" huruf.
- * Kedua lapisan memakai object-position yang sama supaya selalu sejajar.
+ * Hero ala poster: foto gedung IKN berlapis. Paling belakang langit tanpa awan + gedung, lalu awan yang berarak,
+ * judul, dan paling depan potongan gedung (alpha), jadi menara "menembus" huruf dan awan lewat di baliknya.
+ * Semua lapisan memakai ukuran & object-position yang sama supaya selalu sejajar.
+ * PHOTO_SIZES: di layar tegak foto tampil selebar ±144% tinggi layar (object-cover), bukan 100vw,
+ * jadi HP & tablet butuh berkas yang lebih lebar agar tidak buram.
  */
 const PHOTO_POS = "object-cover object-[50%_32%]";
+const PHOTO_SIZES = "(max-aspect-ratio: 1672/1166) 144vh, 100vw";
+
+/*
+ * Awan berarak: awan asli foto dipisah jadi lapisan sendiri (ukuran sama dengan fotonya). Dua salinan berjajar dan
+ * seluruh jajaran bergeser satu lebar foto per putaran, jadi putarannya mulus (tepi kiri-kanan lapisan awan sudah
+ * dipudarkan). Ukuran & posisi tiap salinan meniru object-cover + object-[50%_32%] foto 1672 × 1166 dengan satuan cq;
+ * bingkainya seukuran hero. Posisi awal: salinan kanan tepat di tempat foto, jadi saat diam (gerak dikurangi) awan
+ * ada di posisi aslinya.
+ */
+const PHOTO_W = "max(100cqw, 100cqh * 1672 / 1166)";
+const PHOTO_H = "max(100cqw * 1166 / 1672, 100cqh)";
+const CLOUD_STRIP = {
+  width: `calc(${PHOTO_W} * 2)`,
+  height: PHOTO_H,
+  left: `calc((100cqw - ${PHOTO_W}) / 2 - ${PHOTO_W})`,
+  top: `calc((100cqh - ${PHOTO_H}) * 0.32)`,
+};
 
 /*
  * Urutan pembuka (ms sejak halaman tampil):
@@ -40,16 +59,25 @@ export function Hero() {
   return (
     <section className="relative isolate h-[100svh] min-h-[600px] w-full overflow-hidden bg-sky-800 text-white" aria-label="Sandira">
       <Image
-        src={PHOTOS.heroBg}
+        src={PHOTOS.heroSky}
         alt="Gedung pemerintahan di Ibu Kota Nusantara dengan lambang Garuda Pancasila"
         fill
         preload
         fetchPriority="high"
         quality={85}
-        sizes="100vw"
+        sizes={PHOTO_SIZES}
         className={`${PHOTO_POS} ${SCENE_IN}`}
         style={SCENE_DELAY}
       />
+      <div aria-hidden className={`pointer-events-none absolute inset-0 overflow-hidden [container-type:size] ${SCENE_IN}`} style={SCENE_DELAY}>
+        <div className="absolute flex animate-cloud-drift will-change-transform motion-reduce:animate-none" style={CLOUD_STRIP}>
+          {[0, 1].map((i) => (
+            <div key={i} className="relative h-full flex-1">
+              <Image src={PHOTOS.heroClouds} alt="" fill loading="eager" quality={85} sizes={PHOTO_SIZES} />
+            </div>
+          ))}
+        </div>
+      </div>
       <div className="absolute inset-0 bg-[linear-gradient(180deg,rgb(14_68_102/0.55)_0%,rgb(14_68_102/0.08)_28%,transparent_45%)]" />
 
       <h1 className="pointer-events-none absolute inset-x-0 top-[25%] text-center md:top-[17%] lg:top-[18%]">
@@ -77,7 +105,7 @@ export function Hero() {
         fill
         preload
         quality={85}
-        sizes="100vw"
+        sizes={PHOTO_SIZES}
         className={`${PHOTO_POS} ${SCENE_IN} pointer-events-none`}
         style={SCENE_DELAY}
       />
