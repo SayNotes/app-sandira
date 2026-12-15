@@ -20,6 +20,17 @@ const NAV = [
  */
 const PHOTO_POS = "object-cover object-[50%_32%]";
 
+/*
+ * Urutan pembuka (ms sejak halaman tampil): kedua lapisan foto terbuka bersama sehingga gedung masuk
+ * lebih dulu, huruf SANDIRA menyusul bergantian dari kiri, lalu menu dan ajakan di bawah.
+ * Gerak dikurangi: semua langsung tampil di posisi akhir (animate-none).
+ */
+const SCENE_IN = "animate-hero-scene motion-reduce:animate-none";
+const LETTERS = [..."SANDIRA"];
+const LETTER_START = 550;
+const LETTER_STEP = 70;
+const UI_START = 1100;
+
 export function Hero() {
   return (
     <section className="relative isolate h-[100svh] min-h-[600px] w-full overflow-hidden bg-sky-800 text-white" aria-label="Sandira">
@@ -31,15 +42,26 @@ export function Hero() {
         fetchPriority="high"
         quality={85}
         sizes="100vw"
-        className={PHOTO_POS}
+        className={`${PHOTO_POS} ${SCENE_IN}`}
       />
       <div className="absolute inset-0 bg-[linear-gradient(180deg,rgb(14_68_102/0.55)_0%,rgb(14_68_102/0.08)_28%,transparent_45%)]" />
 
       <h1 className="pointer-events-none absolute inset-x-0 top-[25%] text-center md:top-[17%] lg:top-[18%]">
-        <span className="display-xxl block animate-rise text-[19.4vw] text-white drop-shadow-[0_10px_40px_rgb(14_68_102/0.25)]">
-          SANDIRA
+        <span aria-hidden className="display-xxl block text-[19.4vw] text-white drop-shadow-[0_10px_40px_rgb(14_68_102/0.25)]">
+          {/* Celah di garis dasar: hanya tepi bawah yang memotong, jadi huruf terlihat naik dari baliknya. */}
+          <span className="block [clip-path:inset(-25%_-5%_-0.06em_-5%)]">
+            {LETTERS.map((letter, i) => (
+              <span
+                key={i}
+                className="inline-block animate-hero-letter motion-reduce:animate-none"
+                style={{ animationDelay: `${LETTER_START + i * LETTER_STEP}ms` }}
+              >
+                {letter}
+              </span>
+            ))}
+          </span>
         </span>
-        <span className="sr-only">Sanding &amp; Suara</span>
+        <span className="sr-only">Sandira: Sanding &amp; Suara</span>
       </h1>
 
       <Image
@@ -50,13 +72,16 @@ export function Hero() {
         preload
         quality={85}
         sizes="100vw"
-        className={`${PHOTO_POS} pointer-events-none`}
+        className={`${PHOTO_POS} ${SCENE_IN} pointer-events-none`}
       />
       <div className="pointer-events-none absolute inset-x-0 bottom-0 h-[62%] bg-[linear-gradient(0deg,rgb(11_31_51/0.9)_0%,rgb(11_31_51/0.72)_42%,transparent_100%)] md:hidden" />
       <div className="pointer-events-none absolute inset-0 bg-[radial-gradient(120%_70%_at_0%_100%,rgb(11_31_51/0.82)_0%,rgb(11_31_51/0.45)_38%,transparent_62%),radial-gradient(40%_35%_at_100%_100%,rgb(11_31_51/0.6)_0%,transparent_100%)]" />
 
       {/* bilah atas */}
-      <header className="gutter absolute inset-x-0 top-0 z-20 flex h-20 items-center justify-between md:h-24">
+      <header
+        className="gutter absolute inset-x-0 top-0 z-20 flex h-20 animate-fade items-center justify-between motion-reduce:animate-none md:h-24"
+        style={{ animationDelay: `${UI_START}ms` }}
+      >
         <Link href="/" className="flex items-center gap-3" aria-label="Sandira, beranda">
           <LogoMark tone="light" className="size-9" />
           <span className="leading-tight">
@@ -81,7 +106,7 @@ export function Hero() {
 
       {/* bawah */}
       <div className="gutter absolute inset-x-0 bottom-0 z-20 pb-8 md:pb-10">
-        <div className="max-w-xl animate-rise" style={{ animationDelay: "180ms" }}>
+        <div className="max-w-xl animate-rise motion-reduce:animate-none" style={{ animationDelay: `${UI_START + 100}ms` }}>
           <p className="text-[clamp(1.15rem,1.9vw,1.6rem)] leading-snug font-semibold text-balance">
             Mengawal usulan warga dari musyawarah desa sampai anggaran resmi disahkan.
           </p>
