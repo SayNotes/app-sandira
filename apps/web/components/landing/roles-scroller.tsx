@@ -2,7 +2,6 @@
 
 import Image from "next/image";
 import { useCallback, useEffect, useLayoutEffect, useRef, useState, type FocusEvent, type ReactNode } from "react";
-import { Pause, Play } from "lucide-react";
 import { cx } from "@/components/ui";
 
 type Clip = { src: string; poster: string };
@@ -50,14 +49,11 @@ export function RolesScroller({
   const mediaRef = useRef<HTMLDivElement>(null);
   const fadeTopRef = useRef<HTMLDivElement>(null);
   const fadeBottomRef = useRef<HTMLDivElement>(null);
-  const barRef = useRef<HTMLSpanElement>(null);
   const videoRef = useRef<HTMLVideoElement>(null);
 
   const [pinned, setPinned] = useState(false);
   const [dockable, setDockable] = useState(false);
   const docked = pinned && dockable;
-  const [moving, setMoving] = useState(false);
-  const [playing, setPlaying] = useState(false);
   const [ready, setReady] = useState(false);
 
   /** `fadeAt`: titik (px dari kiri panggung) tempat kartu mulai memudar; `cards`: posisi awal tiap kartu. */
@@ -73,7 +69,7 @@ export function RolesScroller({
     [],
   );
 
-  /** Terapkan posisi scroll: kartu bergeser ke kiri, latar bergeser pelan, bilah kemajuan terisi. */
+  /** Terapkan posisi scroll: kartu bergeser ke kiri, latar bergeser pelan. */
   const update = useCallback(() => {
     const section = sectionRef.current;
     const stage = stageRef.current;
@@ -101,7 +97,6 @@ export function RolesScroller({
     const drop = Math.min(Math.max(travel + dwell - scrolled, 0), stageH);
     fadeTopRef.current?.style.setProperty("transform", `translate3d(0,${(-lift).toFixed(1)}px,0)`);
     fadeBottomRef.current?.style.setProperty("transform", `translate3d(0,${drop.toFixed(1)}px,0)`);
-    barRef.current?.style.setProperty("transform", `scaleX(${p.toFixed(4)})`);
   }, []);
 
   /** Ukur jarak geser. Bila kartu lebih tinggi dari ruang yang ada, kembali ke tampilan biasa. */
@@ -143,7 +138,6 @@ export function RolesScroller({
     const dwell = travel > 0 ? Math.round(stage.clientHeight * DWELL) : 0;
     geo.current = { travel, dwell, fadeAt, cards };
     section.style.height = travel > 0 ? `calc(100svh + ${travel + dwell}px)` : "";
-    setMoving(travel > 0);
     update();
   }, [docked, envKey, update]);
 
@@ -200,7 +194,6 @@ export function RolesScroller({
       fadeBottomRef.current?.style.removeProperty("transform");
       delete track.dataset.compact;
       geo.current = { travel: 0, dwell: 0, fadeAt: 0, cards: [] };
-      setMoving(false);
       return;
     }
     measure();
@@ -230,7 +223,7 @@ export function RolesScroller({
     if (!video) return;
     if (wantPlay.current && inView.current) {
       video.muted = true;
-      video.play().catch(() => setPlaying(false));
+      video.play().catch(() => undefined);
     } else if (!video.paused) {
       video.pause();
     }
@@ -253,11 +246,6 @@ export function RolesScroller({
     return () => io.disconnect();
   }, [syncVideo]);
 
-  const toggleVideo = () => {
-    wantPlay.current = !playing;
-    syncVideo();
-  };
-
   /** Fokus keyboard ke elemen yang masih di luar layar: scroll halaman sampai elemen itu bergeser masuk. */
   const onFocus = (event: FocusEvent<HTMLDivElement>) => {
     const section = sectionRef.current;
@@ -274,8 +262,6 @@ export function RolesScroller({
     const p = Math.min(1, Math.max(0, (offset - (fadeAt || box.width / 4)) / travel));
     window.scrollTo({ top: window.scrollY + section.getBoundingClientRect().top + dwell / 2 + p * travel });
   };
-
-  const videoLabel = playing ? "Jeda video latar" : "Putar video latar";
 
   return (
     <section
@@ -302,11 +288,7 @@ export function RolesScroller({
               disablePictureInPicture
               disableRemotePlayback
               tabIndex={-1}
-              onPlaying={() => {
-                setPlaying(true);
-                setReady(true);
-              }}
-              onPause={() => setPlaying(false)}
+              onPlaying={() => setReady(true)}
               className={cx("absolute inset-0 size-full object-cover transition-opacity duration-1000", ready ? "opacity-100" : "opacity-0")}
             >
               <source src={tall.src} type="video/mp4" media={PORTRAIT} />
@@ -357,28 +339,6 @@ export function RolesScroller({
               </div>
             ))}
           </div>
-        </div>
-
-        <div className="gutter pointer-events-none absolute inset-x-0 bottom-3 flex items-center gap-3 md:bottom-7">
-          {moving ? (
-            <div aria-hidden className="flex items-center gap-3 text-xs font-medium text-white/75">
-              <span className="h-0.5 w-24 overflow-hidden rounded-full bg-white/25 md:w-48">
-                <span ref={barRef} className="block h-full origin-left scale-x-0 rounded-full bg-white" />
-              </span>
-              <span>
-                Gulir untuk melihat <span className="hidden sm:inline">semua </span>peran
-              </span>
-            </div>
-          ) : null}
-          <button
-            type="button"
-            onClick={toggleVideo}
-            aria-label={videoLabel}
-            title={videoLabel}
-            className="pointer-events-auto ml-auto flex size-9 items-center justify-center rounded-full bg-white/10 text-white ring-1 ring-white/35 backdrop-blur transition hover:bg-white/20 md:size-10"
-          >
-            {playing ? <Pause className="size-4" aria-hidden /> : <Play className="size-4" aria-hidden />}
-          </button>
         </div>
       </div>
     </section>
