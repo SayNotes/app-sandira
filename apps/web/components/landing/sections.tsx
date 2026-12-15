@@ -297,10 +297,11 @@ export function DiffPreviewSection() {
 export function CaseStudiesSection() {
   const slugs: CaseSlug[] = ["sukamaju-2026", "tembalang-2026", "wanasari-2026"];
   return (
-    <section id="studi-kasus" className="gutter relative scroll-mt-6 pt-24 pb-16 md:pt-36 md:pb-20 flex min-h-svh flex-col justify-center">
-      <SectionCurve edge="top" className="text-ink" />
+    // Latar ink sama dengan "Perbandingan terbuka" di atasnya; di bawahnya video "Pembagian tugas" mulai dari ink lalu memudar.
+    <section id="studi-kasus" className="gutter relative scroll-mt-6 flex min-h-svh flex-col justify-center bg-ink py-16 text-white md:py-20">
       <SectionTitle
         align="center"
+        tone="dark"
         eyebrow="Coba simulasi langsung"
         title="Tiga contoh desa, tiga cerita anggaran."
         className="max-w-3xl"
@@ -309,7 +310,7 @@ export function CaseStudiesSection() {
         {slugs.map((slug) => {
           const { def, summary } = caseSnapshot(slug);
           return (
-            <Link key={slug} href={`/sandbox?kasus=${slug}`} className="group flex flex-col overflow-hidden rounded-[28px] border border-line bg-white shadow-soft transition hover:-translate-y-1 hover:shadow-lift">
+            <Link key={slug} href={`/sandbox?kasus=${slug}`} className="group flex flex-col overflow-hidden rounded-[28px] bg-white text-ink shadow-soft transition hover:-translate-y-1 hover:shadow-lift">
               <div className="relative aspect-[16/10] overflow-hidden lg:aspect-auto lg:h-[clamp(200px,30svh,340px)]">
                 <Image src={CASE_PHOTOS[slug]!} alt="" fill sizes="(min-width: 768px) 33vw, 100vw" className="object-cover transition duration-700 group-hover:scale-105" />
                 <div className="absolute inset-0 bg-gradient-to-t from-ink/55 to-transparent" />

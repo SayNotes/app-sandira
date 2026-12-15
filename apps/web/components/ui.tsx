@@ -112,12 +112,25 @@ export function SectionCurve({ edge, className }: { edge: "top" | "bottom"; clas
   );
 }
 
-export function SectionTitle({ eyebrow, title, align = "left", className }: { eyebrow?: string; title: ReactNode; align?: "left" | "center"; className?: string }) {
+export function SectionTitle({
+  eyebrow,
+  title,
+  align = "left",
+  tone = "light",
+  className,
+}: {
+  eyebrow?: string;
+  title: ReactNode;
+  align?: "left" | "center";
+  /** `dark` untuk bagian berlatar gelap: label ikut gelap, warna judul mengikuti teks bagian (putih). */
+  tone?: "light" | "dark";
+  className?: string;
+}) {
   return (
     <div className={cx("flex flex-col gap-4", align === "center" && "mx-auto items-center text-center", className)}>
       {eyebrow ? (
         <div>
-          <Eyebrow>{eyebrow}</Eyebrow>
+          <Eyebrow tone={tone}>{eyebrow}</Eyebrow>
         </div>
       ) : null}
       <h2 className="text-[clamp(2rem,4.2vw,3.75rem)] leading-[1.02] font-bold tracking-[-0.035em] text-balance">{title}</h2>

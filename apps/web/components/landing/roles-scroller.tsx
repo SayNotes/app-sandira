@@ -43,6 +43,7 @@ export function RolesScroller({
   const frameRef = useRef<HTMLDivElement>(null);
   const trackRef = useRef<HTMLDivElement>(null);
   const mediaRef = useRef<HTMLDivElement>(null);
+  const fadeRef = useRef<HTMLDivElement>(null);
   const barRef = useRef<HTMLSpanElement>(null);
   const videoRef = useRef<HTMLVideoElement>(null);
 
@@ -73,6 +74,8 @@ export function RolesScroller({
     const p = travel > 0 ? Math.min(1, Math.max(0, (scrolled - dwell / 2) / travel)) : 0;
     track.style.transform = `translate3d(${(-p * travel).toFixed(1)}px,0,0)`;
     mediaRef.current?.style.setProperty("transform", `translate3d(${((0.5 - p) * 0.1 * stage.clientWidth).toFixed(1)}px,0,0)`);
+    const lift = Math.min(Math.max(scrolled, 0), stage.clientHeight);
+    fadeRef.current?.style.setProperty("transform", `translate3d(0,${(-lift).toFixed(1)}px,0)`);
     barRef.current?.style.setProperty("transform", `scaleX(${p.toFixed(4)})`);
   }, []);
 
@@ -132,6 +135,7 @@ export function RolesScroller({
       section.style.removeProperty("height");
       track.style.removeProperty("transform");
       mediaRef.current?.style.removeProperty("transform");
+      fadeRef.current?.style.removeProperty("transform");
       delete track.dataset.compact;
       geo.current = { travel: 0, dwell: 0 };
       setMoving(false);
@@ -247,7 +251,9 @@ export function RolesScroller({
           {/* peneduh: tulisan putih tetap terbaca di atas video yang terang */}
           <div className="absolute inset-0 bg-ink/65 md:bg-ink/45" />
           <div className="absolute inset-0 hidden bg-linear-to-r from-ink/85 via-ink/40 to-transparent md:block" />
-          <div className="absolute inset-x-0 top-0 h-1/4 bg-linear-to-b from-ink/60 to-transparent" />
+          {/* Sambungan bergradasi dari bagian "Coba simulasi langsung" (ink). Menempel di tepi atas bagian ini:
+              saat layar berhenti, gradasi ikut tergulir keluar (lihat update) dan tetap di bawah kartu. */}
+          <div ref={fadeRef} className="absolute inset-x-0 top-0 h-[45svh] bg-linear-to-b from-ink via-ink/70 to-transparent will-change-transform" />
           {/* bawah menggelap ke ink agar bilah kemajuan terbaca dan sambungan datar ke bagian berikutnya rapi */}
           <div className="absolute inset-x-0 bottom-0 h-1/3 bg-linear-to-t from-ink to-transparent" />
         </div>
