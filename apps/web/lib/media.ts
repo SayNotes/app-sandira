@@ -13,9 +13,9 @@ export const PHOTOS = {
 } as const;
 
 /**
- * Langit hero yang bergerak (20 detik, berulang mulus, 30 fps = setengah kecepatan video aslinya): awan dari video tim
- * ditempel ke langit foto gedung IKN, ukurannya sama dengan foto (1672 × 1166). `tall` = potongan tengah selebar 900 px
- * untuk layar tegak. Kredit: CREDITS.md
+ * Langit hero yang bergerak (40 detik, berulang mulus, 30 fps = seperempat kecepatan video aslinya, frame di antaranya
+ * campuran dua frame bersebelahan): awan dari video tim ditempel ke langit foto gedung IKN, ukurannya sama dengan foto
+ * (1672 × 1166). `tall` = potongan tengah selebar 900 px untuk layar tegak. Kredit: CREDITS.md
  */
 export const HERO_VIDEO = { wide: "/videos/hero-awan-lebar.mp4", tall: "/videos/hero-awan-tegak.mp4" } as const;
 

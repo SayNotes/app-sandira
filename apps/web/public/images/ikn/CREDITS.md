@@ -6,7 +6,7 @@ Video latar ada di `public/videos/` (lihat baris terakhir tabel).
 | File | Judul asli | Pembuat | Lisensi | Sumber |
 |---|---|---|---|---|
 | hero-awan.webp, hero-fg.webp | Gedung IKN (foto dari tim) | — | Perlu dikonfirmasi tim | Disediakan tim; langit diganti (hero-awan = frame pertama video langit di bawah), gedung dipotong untuk efek hero |
-| ../../videos/hero-awan-lebar.mp4, hero-awan-tegak.mp4 | Video awan berulang 16:9, 10 detik (dari tim) | Belum dicatat | Perlu dikonfirmasi tim | Disediakan tim; awan dipisah dari langit birunya lalu ditempel ke langit foto gedung, dua bekas sambungan dirapikan, diperlambat jadi setengah kecepatan (20 detik); versi tegak = potongan tengah untuk HP |
+| ../../videos/hero-awan-lebar.mp4, hero-awan-tegak.mp4 | Video awan berulang 16:9, 10 detik (dari tim) | Belum dicatat | Perlu dikonfirmasi tim | Disediakan tim; awan dipisah dari langit birunya lalu ditempel ke langit foto gedung, dua bekas sambungan dirapikan, diperlambat jadi seperempat kecepatan (40 detik); versi tegak = potongan tengah untuk HP |
 | pemungutan-suara.webp | Inserting ballot in Nusantara (2024).jpg | Humas Otorita Ibu Kota Nusantara | Public domain | https://commons.wikimedia.org/wiki/File:Inserting_ballot_in_Nusantara_(2024).jpg |
 | istana-garuda.webp | Istana Garuda IKN.png | Dianrana | CC0 | https://commons.wikimedia.org/wiki/File:Istana_Garuda_IKN.png |
 | kemenko-konstruksi.webp | Kemenko1 di IKN.jpg | Gov. of Indonesia | Public domain | https://commons.wikimedia.org/wiki/File:Kemenko1_di_IKN.jpg |
