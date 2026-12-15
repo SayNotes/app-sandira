@@ -21,15 +21,20 @@ const NAV = [
 const PHOTO_POS = "object-cover object-[50%_32%]";
 
 /*
- * Urutan pembuka (ms sejak halaman tampil): kedua lapisan foto terbuka bersama sehingga gedung masuk
- * lebih dulu, huruf SANDIRA menyusul bergantian dari kiri, lalu menu dan ajakan di bawah.
- * Gerak dikurangi: semua langsung tampil di posisi akhir (animate-none).
+ * Urutan pembuka (ms sejak halaman tampil):
+ * 1. layar putih bertuliskan "sandira" muncul lalu memudar kabur (0–1000);
+ * 2. mulai CURTAIN_START, tirai putih terangkat dari bawah ke atas sementara kedua lapisan foto naik
+ *    ke tempatnya, jadi gedung terlihat lebih dulu (tirai & foto berdurasi dan berkurva sama, lihat globals.css);
+ * 3. huruf SANDIRA naik bergantian dari kiri, lalu menu dan ajakan di bawah.
+ * Gerak dikurangi: tirai tidak ditampilkan dan semuanya langsung di posisi akhir.
  */
+const CURTAIN_START = 900;
 const SCENE_IN = "animate-hero-scene motion-reduce:animate-none";
+const SCENE_DELAY = { animationDelay: `${CURTAIN_START}ms` };
 const LETTERS = [..."SANDIRA"];
-const LETTER_START = 550;
-const LETTER_STEP = 70;
-const UI_START = 1100;
+const LETTER_START = 1250;
+const LETTER_STEP = 65;
+const UI_START = 1750;
 
 export function Hero() {
   return (
@@ -43,6 +48,7 @@ export function Hero() {
         quality={85}
         sizes="100vw"
         className={`${PHOTO_POS} ${SCENE_IN}`}
+        style={SCENE_DELAY}
       />
       <div className="absolute inset-0 bg-[linear-gradient(180deg,rgb(14_68_102/0.55)_0%,rgb(14_68_102/0.08)_28%,transparent_45%)]" />
 
@@ -73,6 +79,7 @@ export function Hero() {
         quality={85}
         sizes="100vw"
         className={`${PHOTO_POS} ${SCENE_IN} pointer-events-none`}
+        style={SCENE_DELAY}
       />
       <div className="pointer-events-none absolute inset-x-0 bottom-0 h-[62%] bg-[linear-gradient(0deg,rgb(11_31_51/0.9)_0%,rgb(11_31_51/0.72)_42%,transparent_100%)] md:hidden" />
       <div className="pointer-events-none absolute inset-0 bg-[radial-gradient(120%_70%_at_0%_100%,rgb(11_31_51/0.82)_0%,rgb(11_31_51/0.45)_38%,transparent_62%),radial-gradient(40%_35%_at_100%_100%,rgb(11_31_51/0.6)_0%,transparent_100%)]" />
@@ -120,6 +127,20 @@ export function Hero() {
             </Link>
           </div>
         </div>
+      </div>
+
+      {/* Layar pembuka: putih dengan nama Sandira, lalu terangkat dari bawah memperlihatkan gedung. */}
+      <div
+        aria-hidden
+        className="pointer-events-none absolute inset-0 z-30 flex animate-intro-curtain items-center justify-center bg-white motion-reduce:hidden"
+        style={{ animationDelay: `${CURTAIN_START}ms` }}
+      >
+        <span className="relative animate-intro-word text-[clamp(3.25rem,10vw,9rem)] leading-none font-semibold tracking-[-0.045em] text-ink">
+          sandira
+          <span className="absolute right-[0.04em] bottom-[86%] text-[max(0.75rem,0.13em)] font-medium tracking-normal text-muted">
+            sanding &amp; suara
+          </span>
+        </span>
       </div>
     </section>
   );

@@ -53,8 +53,12 @@
   --animate-rise: rise 0.9s cubic-bezier(0.16, 1, 0.3, 1) both;
   --animate-fade: fade 1.2s ease both;
   --animate-drawer: drawer 0.35s cubic-bezier(0.16, 1, 0.3, 1) both;
-  /* Pembuka beranda (components/landing/hero.tsx): gedung terbuka dari bawah sambil naik ke tempatnya,
-     lalu huruf SANDIRA naik satu per satu dari balik garis dasar. */
+  /* Pembuka beranda (components/landing/hero.tsx): layar putih "sandira" muncul lalu memudar kabur, tirainya
+     terangkat dari bawah sementara gedung naik ke tempatnya, lalu huruf SANDIRA naik satu per satu dari balik
+     garis dasar. intro-curtain dan hero-scene wajib sama durasi, kurva, dan jedanya: tepi bawah tirai selalu
+     di bawah celah atas foto yang masih bergeser, jadi celah itu tidak pernah terlihat. */
+  --animate-intro-word: intro-word 1s ease-in-out both;
+  --animate-intro-curtain: intro-curtain 1.5s cubic-bezier(0.16, 1, 0.3, 1) both;
   --animate-hero-scene: hero-scene 1.5s cubic-bezier(0.16, 1, 0.3, 1) both;
   --animate-hero-letter: hero-letter 0.8s cubic-bezier(0.16, 1, 0.3, 1) both;
 
@@ -84,14 +88,34 @@
       transform: translateX(0);
     }
   }
-  /* Bukaan dan geseran berjalan bersama: bagian atas foto yang belum menutup layar selalu masih terpotong. */
+  @keyframes intro-word {
+    0% {
+      opacity: 0;
+      filter: blur(14px);
+    }
+    30%,
+    70% {
+      opacity: 1;
+      filter: blur(0);
+    }
+    100% {
+      opacity: 0;
+      filter: blur(12px);
+    }
+  }
+  @keyframes intro-curtain {
+    from {
+      clip-path: inset(0 0 0 0);
+    }
+    to {
+      clip-path: inset(0 0 100% 0);
+    }
+  }
   @keyframes hero-scene {
     from {
-      clip-path: inset(100% 0 0 0);
       transform: translateY(12%) scale(1.08);
     }
     to {
-      clip-path: inset(0);
       transform: none;
     }
   }
