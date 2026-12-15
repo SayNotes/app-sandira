@@ -17,11 +17,12 @@ import {
   Vote,
 } from "lucide-react";
 import { DIFF_STATUS_LABELS } from "@sandira/shared/enums";
-import { CASE_PHOTOS, PHOTOS } from "@/lib/media";
+import { AERIAL_VIDEO, CASE_PHOTOS, PHOTOS } from "@/lib/media";
 import { caseSnapshot, type CaseSlug } from "@/lib/case-snapshot";
 import { formatPct, formatRupiah, formatRupiahShort, formatSignedPct } from "@/lib/format";
 import { ButtonLink, Card, DIFF_STYLE, Eyebrow, SectionCurve, SectionTitle, StatusChip, cx } from "@/components/ui";
 import { QvPlayground } from "./qv-playground";
+import { RolesScroller } from "./roles-scroller";
 
 /* ------------------------------------------------------------- tentang */
 
@@ -353,64 +354,89 @@ const ROLES = [
     who: "Perwakilan tiap keluarga (1 KK), masuk memakai kartu kode dari ketua RT/RW.",
     can: ["Memilih usulan penting", "Melihat hasil & perbandingan", "Mengirim pertanyaan ke desa"],
     icon: UsersRound,
+    photo: PHOTOS.pemungutanSuara,
   },
   {
     name: "Masyarakat & BPD",
     who: "Semua warga bisa memantau. Pengawas BPD memeriksa kegiatan yang namanya mirip.",
     can: ["Melihat semua hasil secara terbuka", "Memastikan kecocokan nama kegiatan", "Mengecek keaslian laporan ber-QR"],
     icon: ShieldCheck,
+    photo: PHOTOS.plazaSeremoni,
   },
   {
     name: "Perangkat Desa",
     who: "Petugas kantor desa yang mencatat usulan musyawarah dan mengunggah anggaran.",
     can: ["Mencatat daftar usulan awal", "Mengunggah dokumen anggaran akhir", "Menulis alasan jika ada perubahan"],
     icon: Landmark,
+    photo: PHOTOS.kemenko,
   },
   {
     name: "Pengurus Utama",
     who: "Pengelola sistem musyawarah anggaran di desa.",
     can: ["Membuka waktu pemilihan warga", "Mengunci hasil suara warga", "Mengumumkan laporan Berita Acara"],
     icon: Fingerprint,
+    photo: PHOTOS.istanaGaruda,
   },
 ];
 
+/** Layar berhenti lalu kartu peran bergeser ke samping di atas video udara IKN (lihat RolesScroller). */
 export function RolesSection() {
   return (
-    <section className="py-16 md:py-20 flex min-h-svh flex-col justify-center">
-      <div className="gutter">
-        <SectionTitle
-          align="center"
-          eyebrow="Pembagian tugas"
-          title="Setiap pihak punya tugas jelas dan saling mengawasi."
-          className="max-w-3xl"
-        />
-        <div className="mt-12 grid gap-px overflow-hidden rounded-[28px] border border-line bg-line sm:grid-cols-2 lg:grid-cols-4">
-          {ROLES.map((r) => {
-            const Icon = r.icon;
-            return (
-              <div key={r.name} className="row-span-3 grid grid-rows-subgrid justify-items-center gap-6 bg-white p-6 text-center md:p-8 lg:px-8 lg:py-12">
-                <span className="flex size-14 items-center justify-center rounded-2xl bg-sky-50 text-sky-700">
-                  <Icon className="size-7" strokeWidth={1.75} />
-                </span>
-                <div>
-                  <h3 className="text-2xl font-bold tracking-tight">{r.name}</h3>
-                  <p className="mt-3 text-base leading-relaxed text-muted">{r.who}</p>
-                </div>
-                <div className="flex w-full justify-center border-t border-line pt-6">
-                  <ul className="flex flex-col gap-3 text-left text-base">
-                    {r.can.map((c) => (
-                      <li key={c} className="flex items-start gap-2.5">
-                        <Check className="mt-1 size-4 shrink-0 text-sky" strokeWidth={2.5} /> {c}
-                      </li>
-                    ))}
-                  </ul>
-                </div>
-              </div>
-            );
-          })}
+    <RolesScroller
+      id="peran"
+      labelledBy="peran-judul"
+      wide={AERIAL_VIDEO.wide}
+      tall={AERIAL_VIDEO.tall}
+      intro={
+        <div className="flex flex-col items-start gap-5">
+          <Eyebrow tone="dark">Pembagian tugas</Eyebrow>
+          <h2 id="peran-judul" className="text-[clamp(2rem,4.2vw,3.75rem)] leading-[1.02] font-bold tracking-[-0.035em] text-balance">
+            Setiap pihak punya tugas jelas dan saling mengawasi.
+          </h2>
+          <p className="max-w-md text-base leading-relaxed text-white/80 md:text-lg">
+            Empat peran dengan hak berbeda. Perangkat desa yang menyusun anggaran tidak bisa memeriksa pekerjaannya sendiri, jadi selalu ada pihak lain yang mengawasi.
+          </p>
+          <ButtonLink href="/sandbox" variant="outline" size="lg" className="mt-1">
+            Coba semua peran <ArrowUpRight className="size-4" />
+          </ButtonLink>
         </div>
+      }
+      items={ROLES.map((role, i) => (
+        <RoleCard key={role.name} role={role} index={i} />
+      ))}
+    />
+  );
+}
+
+function RoleCard({ role, index }: { role: (typeof ROLES)[number]; index: number }) {
+  const Icon = role.icon;
+  return (
+    <article className="flex h-full flex-col overflow-hidden rounded-[var(--radius-card)] bg-white text-ink shadow-lift">
+      <div className="flex flex-1 flex-col gap-5 p-6 md:p-7">
+        <div className="flex items-center justify-between">
+          <span className="flex size-12 items-center justify-center rounded-2xl bg-sky-50 text-sky-700">
+            <Icon className="size-6" strokeWidth={1.75} />
+          </span>
+          <span className="num font-mono text-sm font-semibold text-muted">0{index + 1}</span>
+        </div>
+        <div>
+          <h3 className="text-2xl font-bold tracking-tight">{role.name}</h3>
+          {/* minimal 3 baris agar garis pembatas di semua kartu sejajar */}
+          <p className="mt-2 min-h-[4.875em] text-base leading-relaxed text-muted">{role.who}</p>
+        </div>
+        <ul className="flex flex-col gap-2.5 border-t border-line pt-5 text-base">
+          {role.can.map((c) => (
+            <li key={c} className="flex items-start gap-2.5">
+              <Check className="mt-1 size-4 shrink-0 text-sky" strokeWidth={2.5} /> {c}
+            </li>
+          ))}
+        </ul>
       </div>
-    </section>
+      {/* foto disembunyikan di layar pendek agar kartu tetap muat saat bergeser */}
+      <div className="relative h-32 shrink-0 md:h-44 group-data-[compact=true]/track:hidden">
+        <Image src={role.photo} alt="" fill sizes="(min-width: 768px) 32rem, 86vw" className="object-cover" />
+      </div>
+    </article>
   );
 }
 
@@ -426,7 +452,6 @@ export function VerifySection() {
     <section id="verifikasi" className="relative isolate scroll-mt-6">
       <Image src={PHOTOS.rsNusantara} alt="" fill sizes="100vw" className="-z-10 object-cover" />
       <div className="absolute inset-0 -z-10 bg-[linear-gradient(90deg,rgb(11_31_51/0.92)_0%,rgb(11_31_51/0.78)_45%,rgb(19_90_133/0.35)_100%)]" />
-      <SectionCurve edge="top" className="text-cloud" />
       <SectionCurve edge="bottom" className="text-cloud" />
       <div className="gutter grid min-h-svh grid-cols-1 items-center gap-12 py-24 text-white md:py-36 lg:grid-cols-12">
         <div className="lg:col-span-6">

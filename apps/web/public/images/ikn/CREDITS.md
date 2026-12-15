@@ -1,6 +1,7 @@
-# Kredit Foto
+# Kredit Foto & Video
 
 Foto pendukung diambil dari Wikimedia Commons dan diperkecil (maks. 1600 px, WebP).
+Video latar ada di `public/videos/` (lihat baris terakhir tabel).
 
 | File | Judul asli | Pembuat | Lisensi | Sumber |
 |---|---|---|---|---|
@@ -12,3 +13,4 @@ Foto pendukung diambil dari Wikimedia Commons dan diperkecil (maks. 1600 px, Web
 | plaza-seremoni.webp | Plaza Seremoni.jpg | Nusantara city gov. office | Public domain | https://commons.wikimedia.org/wiki/File:Plaza_Seremoni.jpg |
 | rs-nusantara.webp | RSUP Ibu Kota Nusantara.jpg | Hukmas RSIKN | CC BY 4.0 | https://commons.wikimedia.org/wiki/File:RSUP_Ibu_Kota_Nusantara.jpg |
 | trem-otonom.webp | Trem otonom terpadu IKN.jpg | Nusantara gov. city office in Indonesia | Public domain | https://commons.wikimedia.org/wiki/File:Trem_otonom_terpadu_IKN.jpg |
+| ../../videos/ikn-udara-lebar.mp4, ikn-udara-tegak.mp4 (+ sampul .webp) | Rekaman udara kompleks perkantoran pemerintah di IKN | Kanal YouTube belum dicatat | Perlu dikonfirmasi tim | Rekaman layar dari YouTube (disediakan tim); dipakai detik 8–32 tanpa tombol pemutar, dipotong 16:9 dan 9:16, 23 detik berulang |

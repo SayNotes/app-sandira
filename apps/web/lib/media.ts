@@ -11,6 +11,15 @@ export const PHOTOS = {
   trem: "/images/ikn/trem-otonom.webp",
 } as const;
 
+/**
+ * Video udara kompleks perkantoran pemerintah di IKN untuk latar bagian "Pembagian tugas" (23 detik, berulang mulus).
+ * `wide` 16:9 untuk layar mendatar, `tall` 9:16 untuk HP tegak. Kredit: /public/images/ikn/CREDITS.md
+ */
+export const AERIAL_VIDEO = {
+  wide: { src: "/videos/ikn-udara-lebar.mp4", poster: "/videos/ikn-udara-lebar.webp" },
+  tall: { src: "/videos/ikn-udara-tegak.mp4", poster: "/videos/ikn-udara-tegak.webp" },
+} as const;
+
 export const PHOTO_CREDITS: ReadonlyArray<{ label: string; author: string; license: string; url: string }> = [
   {
     label: "Pemungutan suara di Nusantara",
