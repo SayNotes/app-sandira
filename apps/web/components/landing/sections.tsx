@@ -210,7 +210,7 @@ export function DiffPreviewSection() {
 
   return (
     <section className="relative bg-ink pt-28 pb-20 text-white md:pt-40 md:pb-28 flex min-h-svh flex-col justify-center">
-      <SectionCurve edge="top" className="text-cloud" />
+      <SectionCurve edge="top" shape="wave" className="text-cloud" />
       <div className="gutter grid grid-cols-1 gap-10 lg:grid-cols-12">
         <div className="flex flex-col gap-6 lg:col-span-4">
           <Eyebrow tone="dark">Perbandingan terbuka</Eyebrow>
