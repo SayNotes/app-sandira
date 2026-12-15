@@ -14,13 +14,13 @@ const CAN_PIN = "(prefers-reduced-motion: no-preference) and (min-height: 30rem)
 const PHOTO_MIN_STAGE = 720;
 /** Jeda scroll (bagian dari tinggi layar), dibagi rata sebelum kartu bergeser dan setelah kartu terakhir tiba. */
 const DWELL = 0.3;
-/** Layar lebar: judul diam di kiri dan kartu memudar saat bergeser melewatinya. Di bawah ini judul ikut bergeser. */
+/** Layar lebar: judul diam di kiri dan kartu bergeser lewat di sampingnya. Di bawah ini judul ikut bergeser. */
 const CAN_DOCK = "(min-width: 64rem)";
 
 /**
  * Bagian "Pembagian tugas" bergaya galeri mendatar: saat di-scroll, layar berhenti (sticky),
  * lalu kartu peran bergeser ke kiri di atas video udara IKN yang ikut bergeser pelan. Di layar lebar
- * judul diam di kiri dan kartu memudar saat mendekatinya; di layar sempit judul ikut bergeser.
+ * judul diam di kiri dan kartu lewat sampai habis di balik tepinya; di layar sempit judul ikut bergeser.
  * Tampil biasa (judul di atas, kartu dalam grid) bila JS belum jalan, `prefers-reduced-motion`,
  * layar terlalu pendek, atau kartu tidak muat setinggi layar (mis. pilihan huruf besar).
  */
@@ -56,8 +56,8 @@ export function RolesScroller({
   const docked = pinned && dockable;
   const [ready, setReady] = useState(false);
 
-  /** `fadeAt`: titik (px dari kiri panggung) tempat kartu mulai memudar; `cards`: posisi awal tiap kartu. */
-  const geo = useRef({ travel: 0, dwell: 0, fadeAt: 0, cards: [] as { left: number; width: number }[] });
+  /** `fadeAt`: titik (px dari kiri panggung) tempat area kartu dimulai pada mode judul diam. */
+  const geo = useRef({ travel: 0, dwell: 0, fadeAt: 0 });
   const blockedFor = useRef<string | null>(null);
   const dockBlockedFor = useRef<string | null>(null);
   const wantPlay = useRef(false);
@@ -81,15 +81,6 @@ export function RolesScroller({
     const scrolled = Math.max(-section.getBoundingClientRect().top, 0);
     const p = travel > 0 ? Math.min(1, Math.max(0, (scrolled - dwell / 2) / travel)) : 0;
     track.style.transform = `translate3d(${(-p * travel).toFixed(1)}px,0,0)`;
-    // Kartu yang melewati titik pudar meredup dan sedikit mengecil, hilang sebelum menyentuh judul.
-    for (const [i, card] of geo.current.cards.entries()) {
-      const el = cardRefs.current[i];
-      if (!el) continue;
-      const span = card.width * 0.8;
-      const o = Math.min(1, Math.max(0, (card.left - p * travel - (geo.current.fadeAt - span)) / span));
-      el.style.opacity = o.toFixed(3);
-      el.style.transform = o < 1 ? `scale(${(0.92 + 0.08 * o).toFixed(4)})` : "";
-    }
     mediaRef.current?.style.setProperty("transform", `translate3d(${((0.5 - p) * 0.1 * stageW).toFixed(1)}px,0,0)`);
     // Gradasi sambungan menempel di tepi bagian, bukan di layar: yang atas tergulir keluar begitu layar
     // berhenti, yang bawah baru naik menjelang bagian ini selesai. Selama kartu bergeser video tetap terang.
@@ -116,7 +107,7 @@ export function RolesScroller({
     }
     const intro = introRef.current;
     let fadeAt = 0;
-    let cards: { left: number; width: number }[] = [];
+    let travel = Math.max(0, Math.ceil(track.offsetWidth - stage.clientWidth));
     if (docked && intro) {
       // Judul diam harus muat setinggi panggung; bila tidak (huruf besar, layar pendek), judul ikut bergeser.
       if (intro.offsetHeight > stage.clientHeight - 48) {
@@ -128,15 +119,16 @@ export function RolesScroller({
       const gap = Math.round(Math.min(112, Math.max(48, stage.clientWidth * 0.06)));
       fadeAt = introRight + gap;
       track.style.paddingLeft = `${fadeAt}px`;
-      // Tidak ada kartu yang terlihat di atas judul: tepi kiri bingkai memudar ke transparan.
+      // Kartu tidak pernah tampil di atas judul: tepi kiri bingkai menyembunyikannya di samping teks.
       const mask = `linear-gradient(to right, transparent ${introRight}px, #000 ${fadeAt}px)`;
       frame.style.setProperty("mask-image", mask);
       frame.style.setProperty("-webkit-mask-image", mask);
-      cards = cardRefs.current.map((el) => ({ left: el?.offsetLeft ?? 0, width: el?.offsetWidth ?? 0 }));
+      // Geser sampai kartu terakhir habis lewat ke balik tepi judul.
+      const last = cardRefs.current.at(-1);
+      if (last) travel = Math.max(0, Math.ceil(last.offsetLeft + last.offsetWidth - introRight));
     }
-    const travel = Math.max(0, Math.ceil(track.offsetWidth - stage.clientWidth));
     const dwell = travel > 0 ? Math.round(stage.clientHeight * DWELL) : 0;
-    geo.current = { travel, dwell, fadeAt, cards };
+    geo.current = { travel, dwell, fadeAt };
     section.style.height = travel > 0 ? `calc(100svh + ${travel + dwell}px)` : "";
     update();
   }, [docked, envKey, update]);
@@ -182,10 +174,6 @@ export function RolesScroller({
     track.style.removeProperty("padding-left");
     frame.style.removeProperty("mask-image");
     frame.style.removeProperty("-webkit-mask-image");
-    for (const el of cardRefs.current) {
-      el?.style.removeProperty("opacity");
-      el?.style.removeProperty("transform");
-    }
     if (!pinned) {
       section.style.removeProperty("height");
       track.style.removeProperty("transform");
@@ -193,7 +181,7 @@ export function RolesScroller({
       fadeTopRef.current?.style.removeProperty("transform");
       fadeBottomRef.current?.style.removeProperty("transform");
       delete track.dataset.compact;
-      geo.current = { travel: 0, dwell: 0, fadeAt: 0, cards: [] };
+      geo.current = { travel: 0, dwell: 0, fadeAt: 0 };
       return;
     }
     measure();
@@ -333,7 +321,7 @@ export function RolesScroller({
                 ref={(el) => {
                   cardRefs.current[i] = el;
                 }}
-                className={cx(pinned && "w-[min(26rem,86vw)] shrink-0 origin-left md:w-[clamp(24rem,36vw,32rem)]")}
+                className={cx(pinned && "w-[min(26rem,86vw)] shrink-0 md:w-[clamp(24rem,36vw,32rem)]")}
               >
                 {item}
               </div>
