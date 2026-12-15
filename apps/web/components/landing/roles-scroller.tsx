@@ -43,7 +43,8 @@ export function RolesScroller({
   const frameRef = useRef<HTMLDivElement>(null);
   const trackRef = useRef<HTMLDivElement>(null);
   const mediaRef = useRef<HTMLDivElement>(null);
-  const fadeRef = useRef<HTMLDivElement>(null);
+  const fadeTopRef = useRef<HTMLDivElement>(null);
+  const fadeBottomRef = useRef<HTMLDivElement>(null);
   const barRef = useRef<HTMLSpanElement>(null);
   const videoRef = useRef<HTMLVideoElement>(null);
 
@@ -70,12 +71,18 @@ export function RolesScroller({
     const track = trackRef.current;
     if (!section || !stage || !track) return;
     const { travel, dwell } = geo.current;
-    const scrolled = -section.getBoundingClientRect().top;
+    const stageW = stage.clientWidth;
+    const stageH = stage.clientHeight;
+    const scrolled = Math.max(-section.getBoundingClientRect().top, 0);
     const p = travel > 0 ? Math.min(1, Math.max(0, (scrolled - dwell / 2) / travel)) : 0;
     track.style.transform = `translate3d(${(-p * travel).toFixed(1)}px,0,0)`;
-    mediaRef.current?.style.setProperty("transform", `translate3d(${((0.5 - p) * 0.1 * stage.clientWidth).toFixed(1)}px,0,0)`);
-    const lift = Math.min(Math.max(scrolled, 0), stage.clientHeight);
-    fadeRef.current?.style.setProperty("transform", `translate3d(0,${(-lift).toFixed(1)}px,0)`);
+    mediaRef.current?.style.setProperty("transform", `translate3d(${((0.5 - p) * 0.1 * stageW).toFixed(1)}px,0,0)`);
+    // Gradasi sambungan menempel di tepi bagian, bukan di layar: yang atas tergulir keluar begitu layar
+    // berhenti, yang bawah baru naik menjelang bagian ini selesai. Selama kartu bergeser video tetap terang.
+    const lift = Math.min(scrolled, stageH);
+    const drop = Math.min(Math.max(travel + dwell - scrolled, 0), stageH);
+    fadeTopRef.current?.style.setProperty("transform", `translate3d(0,${(-lift).toFixed(1)}px,0)`);
+    fadeBottomRef.current?.style.setProperty("transform", `translate3d(0,${drop.toFixed(1)}px,0)`);
     barRef.current?.style.setProperty("transform", `scaleX(${p.toFixed(4)})`);
   }, []);
 
@@ -135,7 +142,8 @@ export function RolesScroller({
       section.style.removeProperty("height");
       track.style.removeProperty("transform");
       mediaRef.current?.style.removeProperty("transform");
-      fadeRef.current?.style.removeProperty("transform");
+      fadeTopRef.current?.style.removeProperty("transform");
+      fadeBottomRef.current?.style.removeProperty("transform");
       delete track.dataset.compact;
       geo.current = { travel: 0, dwell: 0 };
       setMoving(false);
@@ -251,11 +259,10 @@ export function RolesScroller({
           {/* peneduh: tulisan putih tetap terbaca di atas video yang terang */}
           <div className="absolute inset-0 bg-ink/65 md:bg-ink/45" />
           <div className="absolute inset-0 hidden bg-linear-to-r from-ink/85 via-ink/40 to-transparent md:block" />
-          {/* Sambungan bergradasi dari bagian "Coba simulasi langsung" (ink). Menempel di tepi atas bagian ini:
-              saat layar berhenti, gradasi ikut tergulir keluar (lihat update) dan tetap di bawah kartu. */}
-          <div ref={fadeRef} className="absolute inset-x-0 top-0 h-[45svh] bg-linear-to-b from-ink via-ink/70 to-transparent will-change-transform" />
-          {/* bawah menggelap ke ink agar bilah kemajuan terbaca dan sambungan datar ke bagian berikutnya rapi */}
-          <div className="absolute inset-x-0 bottom-0 h-1/3 bg-linear-to-t from-ink to-transparent" />
+          {/* Sambungan tanpa batas: ink pekat di tepi atas (dari "Coba simulasi langsung") dan di tepi bawah
+              (ke "Keamanan catatan" yang juga mulai dari ink). Posisinya mengikuti tepi bagian, lihat update. */}
+          <div ref={fadeTopRef} className="fade-ink-down absolute inset-x-0 top-0 h-[45svh] will-change-transform" />
+          <div ref={fadeBottomRef} className="fade-ink-up absolute inset-x-0 bottom-0 h-[45svh] will-change-transform" />
         </div>
 
         <div ref={frameRef} onFocus={onFocus} className={cx(pinned && "flex h-full items-center py-12 md:py-20")}>

@@ -450,9 +450,11 @@ export function VerifySection() {
     { seq: 9, tag: "Catatan #9", hash: "5d1e0c72…bb4a61", label: "Laporan Berita Acara resmi terbit" },
   ];
   return (
-    <section id="verifikasi" className="relative isolate scroll-mt-6">
+    <section id="verifikasi" className="relative isolate scroll-mt-6 bg-ink">
       <Image src={PHOTOS.rsNusantara} alt="" fill sizes="100vw" className="-z-10 object-cover" />
       <div className="absolute inset-0 -z-10 bg-[linear-gradient(90deg,rgb(11_31_51/0.92)_0%,rgb(11_31_51/0.78)_45%,rgb(19_90_133/0.35)_100%)]" />
+      {/* Lanjutan gradasi dari video "Pembagian tugas" di atasnya: mulai dari ink yang sama lalu membuka ke foto. */}
+      <div aria-hidden className="fade-ink-down absolute inset-x-0 top-0 -z-10 h-[45svh]" />
       <SectionCurve edge="bottom" className="text-cloud" />
       <div className="gutter grid min-h-svh grid-cols-1 items-center gap-12 py-24 text-white md:py-36 lg:grid-cols-12">
         <div className="lg:col-span-6">

@@ -94,6 +94,14 @@
     scroll-behavior: smooth;
     -webkit-tap-highlight-color: transparent;
   }
+  /* Titik warna fade-ink-*: ink pekat lalu memudar mengikuti kurva smoothstep (1 - 3t² + 2t³). */
+  :root {
+    --fade-ink-stops:
+      var(--color-ink) 0%, color-mix(in oklab, var(--color-ink) 94%, transparent) 15%,
+      color-mix(in oklab, var(--color-ink) 78%, transparent) 30%, color-mix(in oklab, var(--color-ink) 58%, transparent) 45%,
+      color-mix(in oklab, var(--color-ink) 35%, transparent) 60%, color-mix(in oklab, var(--color-ink) 16%, transparent) 75%,
+      color-mix(in oklab, var(--color-ink) 3%, transparent) 90%, transparent 100%;
+  }
   /* Setiap halaman mengisi satu layar penuh: isi utama minimal setinggi layar
      dikurangi header (h-16), sehingga footer baru terlihat saat di-scroll. */
   body > main {
@@ -166,6 +174,18 @@ select {
   @media (width >= 80rem) {
     padding-inline: 3rem;
   }
+}
+
+/*
+ * Sambungan antar bagian gelap (video/foto): pasang berpasangan, fade-ink-up di dasar bagian atas dan
+ * fade-ink-down di puncak bagian bawah. Keduanya pekat dan datar tepat di garis sambungan, jadi batasnya
+ * hilang, lalu memudar tanpa garis pita di ujung gradasi.
+ */
+@utility fade-ink-down {
+  background-image: linear-gradient(to bottom, var(--fade-ink-stops));
+}
+@utility fade-ink-up {
+  background-image: linear-gradient(to top, var(--fade-ink-stops));
 }
 
 /* Judul hero raksasa ala poster: dipakai untuk "SANDIRA" */
