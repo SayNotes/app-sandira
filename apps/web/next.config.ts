@@ -31,6 +31,11 @@ const nextConfig: NextConfig = {
     "@react-pdf/renderer",
     "bcryptjs",
   ],
+  // Video latar di public/videos hanya disajikan CDN. Pembacaan berkas dinamis di lib/storage.ts membuat
+  // Next menelusuri seluruh proyek, jadi video dikecualikan agar tidak ikut masuk paket fungsi server.
+  outputFileTracingExcludes: {
+    "/*": ["public/videos/**/*"],
+  },
   images: {
     formats: ["image/avif", "image/webp"],
     qualities: [75, 85],
