@@ -1,8 +1,7 @@
 /** Foto IKN di /public/images/ikn. Kredit lengkap: /public/images/ikn/CREDITS.md */
 export const PHOTOS = {
-  /** Hero tiga lapis dari satu foto: langit tanpa awan + gedung, awan saja (alfa), potongan gedung (alfa). */
-  heroSky: "/images/ikn/hero-sky.webp",
-  heroClouds: "/images/ikn/hero-clouds.webp",
+  /** Hero: foto langit berawan + gedung (= frame pertama video langit hero) dan potongan gedung (alfa). */
+  heroBg: "/images/ikn/hero-awan.webp",
   heroFg: "/images/ikn/hero-fg.webp",
   istanaGaruda: "/images/ikn/istana-garuda.webp",
   kawasanInti: "/images/ikn/kawasan-inti.webp",
@@ -12,6 +11,13 @@ export const PHOTOS = {
   plazaSeremoni: "/images/ikn/plaza-seremoni.webp",
   trem: "/images/ikn/trem-otonom.webp",
 } as const;
+
+/**
+ * Langit hero yang bergerak (20 detik, berulang mulus, 30 fps = setengah kecepatan video aslinya): awan dari video tim
+ * ditempel ke langit foto gedung IKN, ukurannya sama dengan foto (1672 × 1166). `tall` = potongan tengah selebar 900 px
+ * untuk layar tegak. Kredit: CREDITS.md
+ */
+export const HERO_VIDEO = { wide: "/videos/hero-awan-lebar.mp4", tall: "/videos/hero-awan-tegak.mp4" } as const;
 
 /**
  * Video udara kompleks perkantoran pemerintah di IKN untuk latar bagian "Pembagian tugas" (23 detik, berulang mulus).
