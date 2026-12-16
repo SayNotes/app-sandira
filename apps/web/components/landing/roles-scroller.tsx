@@ -61,6 +61,8 @@ export function RolesScroller({
   const blockedFor = useRef<string | null>(null);
   const dockBlockedFor = useRef<string | null>(null);
   const wantPlay = useRef(false);
+  /** Posisi sudah pernah diterapkan untuk ukuran saat ini (lihat update & measure). */
+  const applied = useRef(false);
   const inView = useRef(false);
 
   /** Ukuran yang menentukan muat-tidaknya kartu. Tinggi diukur dalam svh agar bilah alamat HP tidak memicu ulang. */
@@ -76,9 +78,14 @@ export function RolesScroller({
     const track = trackRef.current;
     if (!section || !stage || !track) return;
     const { travel, dwell } = geo.current;
+    const rect = section.getBoundingClientRect();
+    // Jauh di luar layar: tidak ada yang perlu digeser. Batasnya longgar agar posisi ujungnya sempat diterapkan.
+    const far = window.innerHeight;
+    if (applied.current && (rect.top > far * 2 || rect.bottom < -far)) return;
+    applied.current = true;
     const stageW = stage.clientWidth;
     const stageH = stage.clientHeight;
-    const scrolled = Math.max(-section.getBoundingClientRect().top, 0);
+    const scrolled = Math.max(-rect.top, 0);
     const p = travel > 0 ? Math.min(1, Math.max(0, (scrolled - dwell / 2) / travel)) : 0;
     track.style.transform = `translate3d(${(-p * travel).toFixed(1)}px,0,0)`;
     mediaRef.current?.style.setProperty("transform", `translate3d(${((0.5 - p) * 0.1 * stageW).toFixed(1)}px,0,0)`);
@@ -130,6 +137,7 @@ export function RolesScroller({
     const dwell = travel > 0 ? Math.round(stage.clientHeight * DWELL) : 0;
     geo.current = { travel, dwell, fadeAt };
     section.style.height = travel > 0 ? `calc(100svh + ${travel + dwell}px)` : "";
+    applied.current = false;
     update();
   }, [docked, envKey, update]);
 

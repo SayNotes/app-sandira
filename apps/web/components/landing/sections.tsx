@@ -292,7 +292,7 @@ export function CaseStudiesSection() {
               <div className="relative aspect-[16/10] overflow-hidden lg:aspect-auto lg:h-[clamp(200px,30svh,340px)]">
                 <Image src={CASE_PHOTOS[slug]!} alt="" fill sizes="(min-width: 768px) 33vw, 100vw" className="object-cover transition duration-700 group-hover:scale-105" />
                 <div className="absolute inset-0 bg-gradient-to-t from-ink/55 to-transparent" />
-                <span className="absolute top-4 left-4 rounded-full bg-white/90 px-3 py-1 text-xs font-semibold backdrop-blur">{def.badge}</span>
+                <span className="absolute top-4 left-4 rounded-full bg-white/90 px-3 py-1 text-xs font-semibold">{def.badge}</span>
                 <div className="absolute right-4 bottom-4 left-4 flex items-end justify-between text-white">
                   <div>
                     <p className="text-xs text-white/75">
@@ -447,7 +447,7 @@ export function VerifySection() {
               { icon: QrCode, t: "Laporan cetak ber-QR", d: "Arahkan kamera HP ke kode QR di kertas laporan untuk mengecek keasliannya." },
               { icon: ShieldCheck, t: "Privasi keluarga terjaga", d: "Sistem sama sekali tidak meminta atau menyimpan NIK maupun nomor Kartu Keluarga." },
             ].map(({ icon: Icon, t, d }) => (
-              <li key={t} className="rounded-2xl bg-white/[0.07] p-5 ring-1 ring-white/15 backdrop-blur-sm">
+              <li key={t} className="rounded-2xl bg-white/[0.07] p-5 ring-1 ring-white/15">
                 <Icon className="size-5 text-sky-300" />
                 <p className="mt-3 font-semibold">{t}</p>
                 <p className="mt-1 text-sm leading-relaxed text-white/70">{d}</p>

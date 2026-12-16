@@ -58,11 +58,17 @@ export function Hero() {
       <div className="absolute inset-0 bg-[linear-gradient(180deg,rgb(14_68_102/0.55)_0%,rgb(14_68_102/0.08)_28%,transparent_45%)]" />
 
       <h1 className="pointer-events-none absolute inset-x-0 top-[25%] text-center md:top-[17%] lg:top-[18%]">
-        {/* Bayangan gelap lembut: huruf putih tetap terbaca saat awan putih lewat di belakangnya. */}
+        {/* Bayangan gelap lembut: huruf putih tetap terbaca saat awan putih lewat di belakangnya. Lapisan diam sendiri
+            (text-shadow), bukan filter pada judul: filter di atas video dihitung ulang di setiap frame video.
+            font-kerning dimatikan agar jaraknya sama dengan huruf inline-block di bawah. */}
         <span
           aria-hidden
-          className="display-xxl block text-[19.4vw] text-white [filter:drop-shadow(0_4px_22px_rgb(11_31_51/0.55))_drop-shadow(0_1px_3px_rgb(11_31_51/0.25))]"
+          className="display-xxl absolute inset-x-0 top-0 block animate-fade text-[19.4vw] text-transparent will-change-transform [font-kerning:none] [text-shadow:0_4px_44px_rgb(11_31_51/0.55),0_1px_6px_rgb(11_31_51/0.25)] motion-reduce:animate-none"
+          style={{ animationDelay: `${LETTER_START + 250}ms` }}
         >
+          SANDIRA
+        </span>
+        <span aria-hidden className="display-xxl relative block text-[19.4vw] text-white">
           {/* Celah di garis dasar: hanya tepi bawah yang memotong, jadi huruf terlihat naik dari baliknya. */}
           <span className="block [clip-path:inset(-25%_-5%_-0.06em_-5%)]">
             {LETTERS.map((letter, i) => (

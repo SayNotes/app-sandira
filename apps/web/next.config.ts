@@ -43,6 +43,14 @@ const nextConfig: NextConfig = {
   async headers() {
     return [
       {
+        // Bawaan Next untuk /public adalah max-age=0: foto & video dicek ulang di setiap kunjungan.
+        // Sehari saja (bukan immutable) karena nama berkasnya tetap saat isinya diganti.
+        source: "/:dir(images|videos|brand)/:path*",
+        headers: [
+          { key: "Cache-Control", value: "public, max-age=86400, stale-while-revalidate=604800" },
+        ],
+      },
+      {
         source: "/(.*)",
         headers: [
           { key: "Content-Security-Policy", value: cspHeader },

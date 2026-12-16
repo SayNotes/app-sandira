@@ -30,7 +30,7 @@ export function SiteHeader() {
     router.push("/");
   };
   return (
-    <header className="sticky top-0 z-40 border-b border-line bg-white/90 backdrop-blur-xl print:hidden">
+    <header className="sticky top-0 z-40 border-b border-line bg-white/95 print:hidden">
       <div className="gutter flex h-16 items-center justify-between gap-4">
         <Link href="/" className="flex items-center gap-2.5 font-bold tracking-tight">
           <LogoMark /> Sandira

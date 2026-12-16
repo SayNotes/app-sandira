@@ -28,7 +28,7 @@ const VARIANTS: Record<Variant, string> = {
   dark: "bg-ink text-white hover:bg-ink-soft",
   outline: "border border-line-strong bg-white text-ink hover:border-ink/40",
   ghost: "text-ink hover:bg-ink/5",
-  light: "bg-white/15 text-white ring-1 ring-white/40 backdrop-blur hover:bg-white/25",
+  light: "bg-white/15 text-white ring-1 ring-white/40 hover:bg-white/25",
 };
 const SIZES: Record<Size, string> = {
   sm: "min-h-10 px-4 py-1.5 text-sm gap-1.5",

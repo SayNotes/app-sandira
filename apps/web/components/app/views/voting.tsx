@@ -481,7 +481,7 @@ export function VotingView() {
 
       {/* HP: sisa poin & tombol simpan selalu terlihat tanpa harus menggulir ke bawah */}
       {canVote ? (
-        <div className="fixed inset-x-0 bottom-0 z-30 border-t border-line bg-white/95 shadow-lift backdrop-blur-xl lg:hidden print:hidden">
+        <div className="fixed inset-x-0 bottom-0 z-30 border-t border-line bg-white shadow-lift lg:hidden print:hidden">
           <div className="gutter flex items-center justify-between gap-4 py-3">
             <p className="leading-tight" aria-live="polite">
               <span className="block text-sm text-muted">Sisa poin</span>

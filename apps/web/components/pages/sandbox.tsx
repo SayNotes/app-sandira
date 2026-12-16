@@ -128,7 +128,7 @@ export function SandboxView({ initialCase }: { initialCase: CaseSlug | null }) {
               >
                 <div className="relative aspect-[16/9] w-full overflow-hidden">
                   <Image src={CASE_PHOTOS[c.slug]!} alt="" fill sizes="(min-width:1024px) 33vw, 100vw" className="object-cover transition duration-700 group-hover:scale-[1.03]" />
-                  <span className="absolute top-3 left-3 rounded-full bg-white/90 px-3 py-1 text-xs font-bold tracking-wide text-ink backdrop-blur">{c.badge}</span>
+                  <span className="absolute top-3 left-3 rounded-full bg-white/90 px-3 py-1 text-xs font-bold tracking-wide text-ink">{c.badge}</span>
                   {active ? (
                     <span className="absolute top-3 right-3 flex size-8 items-center justify-center rounded-full bg-sky text-white">
                       <Check className="size-4" strokeWidth={3} />
@@ -222,7 +222,7 @@ export function SandboxView({ initialCase }: { initialCase: CaseSlug | null }) {
         </div>
       </section>
 
-      <div className="fixed inset-x-0 bottom-0 z-30 border-t border-line bg-white/95 backdrop-blur-xl">
+      <div className="fixed inset-x-0 bottom-0 z-30 border-t border-line bg-white">
         <div className="gutter flex flex-col items-start justify-between gap-3 py-3 sm:flex-row sm:py-4 sm:items-center">
           <p className="text-sm" aria-live="polite">
             {progress ? <b className="text-sky-700">{progress}</b> : <>

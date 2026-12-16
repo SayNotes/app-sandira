@@ -18,9 +18,8 @@ const LINKS = [
 ];
 
 /*
- * Menu dirender lewat portal ke <body>: header yang memakai backdrop-blur
- * menjadi containing block untuk elemen `fixed`, sehingga menu layar penuh
- * akan terkurung setinggi header bila dirender di dalamnya.
+ * Menu dirender lewat portal ke <body>: header sticky (z-40) membentuk stacking context
+ * sendiri, sehingga menu layar penuh bisa tertutup elemen lain bila dirender di dalamnya.
  */
 export function MenuButton({ tone = "light" }: { tone?: "light" | "dark" }) {
   const [open, setOpen] = useState(false);
