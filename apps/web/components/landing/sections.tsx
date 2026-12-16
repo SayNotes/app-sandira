@@ -358,7 +358,7 @@ const ROLES = [
   },
 ];
 
-/** Layar berhenti lalu kartu peran bergeser ke samping di atas video udara IKN (lihat RolesScroller). */
+/** Layar berhenti lalu kartu peran menumpuk satu per satu di atas video udara IKN (lihat RolesScroller). */
 export function RolesSection() {
   return (
     <RolesScroller
@@ -372,7 +372,7 @@ export function RolesSection() {
           <h2 id="peran-judul" className="text-[clamp(2rem,4.2vw,3.75rem)] leading-[1.02] font-bold tracking-[-0.035em] text-balance">
             Setiap pihak punya tugas jelas dan saling mengawasi.
           </h2>
-          <p className="max-w-md text-base leading-relaxed text-white/80 md:text-lg">
+          <p className="max-w-md text-base leading-relaxed text-white/90 md:text-lg">
             Empat peran dengan hak berbeda. Perangkat desa yang menyusun anggaran tidak bisa memeriksa pekerjaannya sendiri, jadi selalu ada pihak lain yang mengawasi.
           </p>
           <ButtonLink href="/sandbox" variant="outline" size="lg" className="mt-1">
