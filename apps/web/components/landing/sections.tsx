@@ -19,8 +19,9 @@ import {
 import { DIFF_STATUS_LABELS } from "@sandira/shared/enums";
 import { AERIAL_VIDEO, CASE_PHOTOS, PHOTOS } from "@/lib/media";
 import { caseSnapshot, type CaseSlug } from "@/lib/case-snapshot";
-import { formatPct, formatRupiah, formatRupiahShort, formatSignedPct } from "@/lib/format";
-import { ButtonLink, Card, DIFF_STYLE, Eyebrow, SectionCurve, SectionTitle, StatusChip, cx } from "@/components/ui";
+import { formatPct, formatRupiahShort } from "@/lib/format";
+import { ButtonLink, Card, Eyebrow, SectionCurve, SectionTitle } from "@/components/ui";
+import { DiffSimulation, type SimulationRow } from "./diff-simulation";
 import { QvPlayground } from "./qv-playground";
 import { RolesScroller } from "./roles-scroller";
 
@@ -206,7 +207,20 @@ export function DiffPreviewSection() {
   const { proposals, items, rows, summary } = caseSnapshot("sukamaju-2026");
   const byV1 = new Map(proposals.map((p) => [p.id, p]));
   const byV2 = new Map(items.map((i) => [i.id, i]));
-  const visible = rows.filter((r) => r.diffStatus !== "OUT_OF_SCOPE").slice(0, 9);
+  const simulation = rows
+    .filter((r) => r.diffStatus !== "OUT_OF_SCOPE")
+    .slice(0, 9)
+    .map((r, i): SimulationRow => {
+      const v1 = r.v1Id ? byV1.get(r.v1Id) : null;
+      const v2 = r.v2Id ? byV2.get(r.v2Id) : null;
+      return {
+        id: r.v1Id ?? r.v2Id ?? String(i),
+        status: r.diffStatus,
+        deltaPct: r.deltaPct,
+        v1: v1 ? { title: v1.title, budget: v1.estBudget, votes: v1.qvTotalVotes, startIndex: proposals.indexOf(v1) } : null,
+        v2: v2 ? { title: v2.title, budget: v2.finalBudget } : null,
+      };
+    });
 
   return (
     <section className="relative bg-ink pt-28 pb-20 text-white md:pt-40 md:pb-28 flex min-h-svh flex-col justify-center">
@@ -249,43 +263,7 @@ export function DiffPreviewSection() {
                 .join(" · ")}
             </span>
           </div>
-          <div className="divide-y divide-line">
-            {visible.map((r, i) => {
-              const v1 = r.v1Id ? byV1.get(r.v1Id) : null;
-              const v2 = r.v2Id ? byV2.get(r.v2Id) : null;
-              return (
-                <div key={i} className="grid grid-cols-[2.25rem_1fr] items-center gap-x-3 gap-y-2 px-5 py-3.5 text-sm md:grid-cols-[2.25rem_1fr_9.5rem_1fr_5.5rem]">
-                  <span className={cx("num font-mono text-xs", v1 ? "text-muted" : "text-inject")}>{v1 ? `#${v1.rankOrder}` : "+"}</span>
-                  <div className={cx("min-w-0", !v1 && "text-muted/60")}>
-                    {v1 ? (
-                      <>
-                        <p className="truncate font-semibold">{v1.title}</p>
-                        <p className="num text-xs text-muted">{formatRupiah(v1.estBudget)} · {v1.qvTotalVotes} suara</p>
-                      </>
-                    ) : (
-                      <p className="text-xs italic">tidak ada di usulan warga</p>
-                    )}
-                  </div>
-                  <div className="col-start-2 md:col-start-auto">
-                    <StatusChip status={r.diffStatus} deltaPct={r.deltaPct} />
-                  </div>
-                  <div className={cx("col-start-2 min-w-0 md:col-start-auto", !v2 && "text-muted/60")}>
-                    {v2 ? (
-                      <>
-                        <p className="truncate font-medium">{v2.title}</p>
-                        <p className="num text-xs text-muted">{formatRupiah(v2.finalBudget)}</p>
-                      </>
-                    ) : (
-                      <p className="text-xs italic">tidak masuk anggaran akhir desa</p>
-                    )}
-                  </div>
-                  <span className={cx("num col-start-2 text-xs font-semibold md:col-start-auto md:text-right", DIFF_STYLE[r.diffStatus].text)}>
-                    {r.deltaPct !== null ? formatSignedPct(r.deltaPct) : r.diffStatus === "DROPPED" ? "−100%" : "baru"}
-                  </span>
-                </div>
-              );
-            })}
-          </div>
+          <DiffSimulation rows={simulation} />
         </div>
       </div>
     </section>

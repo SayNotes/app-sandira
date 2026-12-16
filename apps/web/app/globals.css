@@ -61,6 +61,13 @@
   --animate-intro-curtain: intro-curtain 1.5s cubic-bezier(0.16, 1, 0.3, 1) both;
   --animate-hero-scene: hero-scene 1.5s cubic-bezier(0.16, 1, 0.3, 1) both;
   --animate-hero-letter: hero-letter 0.8s cubic-bezier(0.16, 1, 0.3, 1) both;
+  /* Simulasi "Perbandingan terbuka" (components/landing/diff-simulation.tsx), babak perbandingan: garis pemindai
+     menyapu baris, status dicap saat garis lewat, lalu sisi anggaran akhir terisi. */
+  --animate-diff-rise: diff-rise 0.5s cubic-bezier(0.16, 1, 0.3, 1) both;
+  --animate-diff-scan: diff-scan 0.8s cubic-bezier(0.45, 0, 0.55, 1) both;
+  --animate-diff-stamp: diff-stamp 0.35s cubic-bezier(0.16, 1, 0.3, 1) both;
+  --animate-diff-strike: diff-strike 1.1s cubic-bezier(0.16, 1, 0.3, 1) both;
+  --animate-diff-slide: diff-slide 0.5s cubic-bezier(0.16, 1, 0.3, 1) both;
 
   @keyframes rise {
     from {
@@ -124,6 +131,64 @@
       transform: translateY(110%);
     }
     to {
+      transform: none;
+    }
+  }
+  @keyframes diff-rise {
+    from {
+      opacity: 0;
+      transform: translateY(10px);
+    }
+    to {
+      opacity: 1;
+      transform: none;
+    }
+  }
+  /* Lebar pita 1/3 baris: -100% = tepat di luar tepi kiri, 300% = tepat di luar tepi kanan. Dilebihkan sedikit
+     agar garisnya tidak mengintip akibat pembulatan piksel. */
+  @keyframes diff-scan {
+    from {
+      opacity: 1;
+      transform: translateX(-103%);
+    }
+    to {
+      opacity: 1;
+      transform: translateX(303%);
+    }
+  }
+  @keyframes diff-stamp {
+    from {
+      opacity: 0;
+      transform: scale(0.7);
+    }
+    to {
+      opacity: 1;
+      transform: none;
+    }
+  }
+  /* Coretan usulan yang dicoret: tergambar, berhenti sebentar, lalu memudar agar judul tetap mudah dibaca. */
+  @keyframes diff-strike {
+    0% {
+      opacity: 1;
+      transform: scaleX(0);
+    }
+    40%,
+    70% {
+      opacity: 1;
+      transform: none;
+    }
+    100% {
+      opacity: 0;
+      transform: none;
+    }
+  }
+  @keyframes diff-slide {
+    from {
+      opacity: 0;
+      transform: translateX(-16px);
+    }
+    to {
+      opacity: 1;
       transform: none;
     }
   }
