@@ -21,6 +21,7 @@ import { AERIAL_VIDEO, CASE_PHOTOS, PHOTOS } from "@/lib/media";
 import { caseSnapshot, type CaseSlug } from "@/lib/case-snapshot";
 import { formatPct, formatRupiahShort } from "@/lib/format";
 import { ButtonLink, Card, Eyebrow, SectionCurve, SectionTitle } from "@/components/ui";
+import { DemoVideo } from "./demo-video";
 import { DiffSimulation, type SimulationRow } from "./diff-simulation";
 import { QvPlayground } from "./qv-playground";
 import { RolesScroller } from "./roles-scroller";
@@ -37,12 +38,13 @@ export function AboutSection() {
   return (
     <section id="tentang" className="gutter scroll-mt-6 py-16 md:py-20 flex min-h-svh flex-col justify-center">
       <div className="grid grid-cols-1 items-center gap-12 lg:grid-cols-12 lg:gap-10">
-        <div className="lg:col-span-7">
+        <div className="lg:col-span-6">
           <SectionTitle
             eyebrow="Mengapa Sandira"
             title={<>Usulan warga di musyawarah sering hilang saat anggaran desa disahkan.</>}
           />
-          <dl className="mt-14 grid grid-cols-2 gap-px overflow-hidden rounded-[var(--radius-card)] border border-line bg-line md:grid-cols-4">
+          {/* Di samping video (lg–2xl) kolomnya sempit, jadi angka disusun 2 × 2 supaya keterangannya tidak terpotong-potong. */}
+          <dl className="mt-14 grid grid-cols-2 gap-px overflow-hidden rounded-[var(--radius-card)] border border-line bg-line md:grid-cols-4 lg:grid-cols-2 2xl:grid-cols-4">
             {stats.map((s) => (
               <div key={s.label} className="flex min-w-0 flex-col gap-2 bg-white p-5 md:p-6 lg:py-8">
                 <dt className="order-2 text-sm leading-snug text-muted">{s.label}</dt>
@@ -54,16 +56,7 @@ export function AboutSection() {
             ))}
           </dl>
         </div>
-        <figure className="relative min-h-[420px] overflow-hidden rounded-[28px] lg:col-span-5 lg:min-h-[62svh]">
-          <Image src={PHOTOS.pemungutanSuara} alt="Warga memasukkan surat suara di Nusantara" fill sizes="(min-width: 1024px) 40vw, 100vw" className="object-cover" />
-          <div className="absolute inset-0 bg-gradient-to-t from-ink/80 via-ink/10 to-transparent" />
-          <figcaption className="absolute inset-x-0 bottom-0 p-6 text-white">
-            <p className="text-xs font-semibold tracking-[0.16em] text-white/70 uppercase">1 Keluarga = 1 Hak Suara</p>
-            <p className="mt-2 max-w-sm text-lg leading-snug font-semibold">
-              Warga memilih memakai kartu kode dari ketua RT/RW tanpa perlu memasukkan NIK atau data pribadi.
-            </p>
-          </figcaption>
-        </figure>
+        <DemoVideo className="lg:col-span-6" sizes="(min-width: 1024px) 50vw, 100vw" />
       </div>
     </section>
   );

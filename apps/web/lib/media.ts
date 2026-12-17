@@ -28,6 +28,19 @@ export const AERIAL_VIDEO = {
   tall: { src: "/videos/ikn-udara-tegak.mp4", poster: "/videos/ikn-udara-tegak.webp" },
 } as const;
 
+/**
+ * Video demo aplikasi di YouTube (https://youtu.be/DWicZfLmHxs, 2:54) untuk bagian "Mengapa Sandira". `poster` = thumbnail
+ * yang sama dengan di YouTube (1920 × 1080). Pemutar baru dimuat dari youtube-nocookie.com saat tombol putar ditekan
+ * (components/landing/demo-video.tsx).
+ */
+export const DEMO_VIDEO = {
+  youtubeId: "DWicZfLmHxs",
+  title: "Video demo Sandira",
+  poster: "/images/demo-sampul.jpg",
+  durationLabel: "2:54",
+  durationText: "2 menit 54 detik",
+} as const;
+
 export const PHOTO_CREDITS: ReadonlyArray<{ label: string; author: string; license: string; url: string }> = [
   {
     label: "Pemungutan suara di Nusantara",

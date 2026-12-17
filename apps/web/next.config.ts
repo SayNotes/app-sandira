@@ -11,6 +11,8 @@ const cspHeader = [
   "img-src 'self' data: blob:",
   "font-src 'self' data:",
   "connect-src 'self'",
+  // Hanya pemutar video demo (YouTube mode privasi) yang boleh tampil di dalam halaman.
+  "frame-src https://www.youtube-nocookie.com",
   "frame-ancestors 'none'",
   "base-uri 'self'",
   "form-action 'self'",
