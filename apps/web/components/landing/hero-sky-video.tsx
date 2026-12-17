@@ -3,9 +3,10 @@
 import { useEffect, useRef, useState, type CSSProperties } from "react";
 import { cx } from "@/components/ui";
 import { HERO_VIDEO } from "@/lib/media";
+import { INTRO_CURTAIN, INTRO_SEEN_ATTR } from "@/lib/intro";
 
-/** Animasi pembuka hero (hero.tsx) selesai kira-kira sekian ms sejak halaman dibuka. */
-const INTRO_END = 2800;
+/** Animasi pembuka hero (hero.tsx) selesai kira-kira sekian ms setelah tirai mulai terangkat. */
+const AFTER_CURTAIN = 1900;
 /** HP & tablet tegak memakai potongan tengah video (lebih ringan), sama seperti video bagian "Pembagian tugas". */
 const PORTRAIT = "(max-aspect-ratio: 3/4)";
 
@@ -35,8 +36,9 @@ export function HeroSkyVideo({ className, style }: { className?: string; style?:
       }
     });
     let timer = 0;
+    const introEnd = (document.documentElement.hasAttribute(INTRO_SEEN_ATTR) ? 0 : INTRO_CURTAIN) + AFTER_CURTAIN;
     const start = () => {
-      timer = window.setTimeout(() => io.observe(video), Math.max(0, INTRO_END - performance.now()));
+      timer = window.setTimeout(() => io.observe(video), Math.max(0, introEnd - performance.now()));
     };
     if (document.readyState === "complete") start();
     else window.addEventListener("load", start, { once: true });

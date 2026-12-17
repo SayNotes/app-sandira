@@ -1,7 +1,10 @@
+import type { CSSProperties } from "react";
 import Image from "next/image";
 import Link from "next/link";
 import { ArrowUpRight } from "lucide-react";
 import { PHOTOS } from "@/lib/media";
+import { HeroIntro } from "@/components/landing/hero-intro";
+import { INTRO_CURTAIN } from "@/lib/intro";
 import { HeroSkyVideo } from "@/components/landing/hero-sky-video";
 import { PracticeButton } from "@/components/landing/practice-button";
 import { MenuButton } from "@/components/site-menu";
@@ -27,23 +30,31 @@ const PHOTO_SIZES = "(max-aspect-ratio: 1672/1166) 144vh, 100vw";
 
 /*
  * Urutan pembuka (ms sejak halaman tampil):
- * 1. layar putih bertuliskan "sandira" muncul lalu memudar kabur (0–1000);
+ * 1. layar putih: huruf "sandira" melompat menjadi titik yang berputar seperti tanda memuat, lalu tersusun lagi
+ *    (0–CURTAIN_START, hero-intro.tsx);
  * 2. mulai CURTAIN_START, tirai putih terangkat dari bawah ke atas sementara kedua lapisan foto naik
  *    ke tempatnya, jadi gedung terlihat lebih dulu (tirai & foto berdurasi dan berkurva sama, lihat globals.css);
  * 3. huruf SANDIRA naik bergantian dari kiri, lalu menu dan ajakan di bawah.
  * Gerak dikurangi: tirai tidak ditampilkan dan semuanya langsung di posisi akhir.
+ * Kunjungan berikutnya dalam sesi yang sama melewati layar putih: --intro-skip (globals.css) memajukan semua jeda
+ * sebesar CURTAIN_START, jadi gedung langsung naik.
  */
-const CURTAIN_START = 900;
+const CURTAIN_START = INTRO_CURTAIN;
+const at = (ms: number) => `calc(${ms}ms - var(--intro-skip, 0ms))`;
 const SCENE_IN = "animate-hero-scene motion-reduce:animate-none";
-const SCENE_DELAY = { animationDelay: `${CURTAIN_START}ms` };
+const SCENE_DELAY = { animationDelay: at(CURTAIN_START) };
 const LETTERS = [..."SANDIRA"];
-const LETTER_START = 1250;
+const LETTER_START = CURTAIN_START + 350;
 const LETTER_STEP = 65;
-const UI_START = 1750;
+const UI_START = CURTAIN_START + 850;
 
 export function Hero() {
   return (
-    <section className="relative isolate h-[100svh] min-h-[600px] w-full overflow-hidden bg-sky-800 text-white" aria-label="Sandira">
+    <section
+      className="hero-root relative isolate h-[100svh] min-h-[600px] w-full overflow-hidden bg-sky-800 text-white"
+      style={{ "--intro-len": `${CURTAIN_START}ms` } as CSSProperties}
+      aria-label="Sandira"
+    >
       <Image
         src={PHOTOS.heroBg}
         alt="Gedung pemerintahan di Ibu Kota Nusantara dengan lambang Garuda Pancasila"
@@ -65,7 +76,7 @@ export function Hero() {
         <span
           aria-hidden
           className="display-xxl absolute inset-x-0 top-0 block animate-fade text-[19.4vw] text-transparent will-change-transform [font-kerning:none] [text-shadow:0_4px_44px_rgb(11_31_51/0.55),0_1px_6px_rgb(11_31_51/0.25)] motion-reduce:animate-none"
-          style={{ animationDelay: `${LETTER_START + 250}ms` }}
+          style={{ animationDelay: at(LETTER_START + 250) }}
         >
           SANDIRA
         </span>
@@ -76,7 +87,7 @@ export function Hero() {
               <span
                 key={i}
                 className="inline-block animate-hero-letter motion-reduce:animate-none"
-                style={{ animationDelay: `${LETTER_START + i * LETTER_STEP}ms` }}
+                style={{ animationDelay: at(LETTER_START + i * LETTER_STEP) }}
               >
                 {letter}
               </span>
@@ -103,7 +114,7 @@ export function Hero() {
       {/* bilah atas */}
       <header
         className="gutter absolute inset-x-0 top-0 z-20 flex h-20 animate-fade items-center justify-between motion-reduce:animate-none md:h-24"
-        style={{ animationDelay: `${UI_START}ms` }}
+        style={{ animationDelay: at(UI_START) }}
       >
         <Link href="/" className="flex items-center gap-3" aria-label="Sandira, beranda">
           <LogoMark tone="light" className="size-9" />
@@ -129,7 +140,7 @@ export function Hero() {
 
       {/* bawah */}
       <div className="gutter absolute inset-x-0 bottom-0 z-20 pb-8 md:pb-10">
-        <div className="max-w-xl animate-rise motion-reduce:animate-none" style={{ animationDelay: `${UI_START + 100}ms` }}>
+        <div className="max-w-xl animate-rise motion-reduce:animate-none" style={{ animationDelay: at(UI_START + 100) }}>
           <p className="text-[clamp(1.15rem,1.9vw,1.6rem)] leading-snug font-semibold text-balance">
             Mengawal usulan warga dari musyawarah desa sampai anggaran resmi disahkan.
           </p>
@@ -144,18 +155,7 @@ export function Hero() {
       </div>
 
       {/* Layar pembuka: putih dengan nama Sandira, lalu terangkat dari bawah memperlihatkan gedung. */}
-      <div
-        aria-hidden
-        className="pointer-events-none absolute inset-0 z-30 flex animate-intro-curtain items-center justify-center bg-white motion-reduce:hidden"
-        style={{ animationDelay: `${CURTAIN_START}ms` }}
-      >
-        <span className="relative animate-intro-word text-[clamp(3.25rem,10vw,9rem)] leading-none font-semibold tracking-[-0.045em] text-ink">
-          sandira
-          <span className="absolute right-[0.04em] bottom-[86%] text-[max(0.75rem,0.13em)] font-medium tracking-normal text-muted">
-            sanding &amp; suara
-          </span>
-        </span>
-      </div>
+      <HeroIntro />
     </section>
   );
 }

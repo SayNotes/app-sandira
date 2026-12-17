@@ -1,6 +1,7 @@
 import type { Metadata, Viewport } from "next";
 import { JetBrains_Mono, Plus_Jakarta_Sans } from "next/font/google";
 import { Providers } from "@/components/providers";
+import { INTRO_SEEN_ATTR, INTRO_SEEN_KEY } from "@/lib/intro";
 import "./globals.css";
 
 const jakarta = Plus_Jakarta_Sans({
@@ -31,9 +32,15 @@ export const viewport: Viewport = {
   themeColor: "#2C99D6",
 };
 
+/** Dijalankan sebelum halaman tergambar: bila pembuka beranda sudah ditonton di sesi ini, jangan putar lagi. */
+const INTRO_SEEN_SCRIPT = `try{sessionStorage.getItem(${JSON.stringify(INTRO_SEEN_KEY)})&&document.documentElement.setAttribute(${JSON.stringify(INTRO_SEEN_ATTR)},"")}catch(e){}`;
+
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
-    <html lang="id" data-scroll-behavior="smooth" className={`${jakarta.variable} ${jetbrains.variable}`}>
+    <html lang="id" data-scroll-behavior="smooth" className={`${jakarta.variable} ${jetbrains.variable}`} suppressHydrationWarning>
+      <head>
+        <script dangerouslySetInnerHTML={{ __html: INTRO_SEEN_SCRIPT }} />
+      </head>
       <body className="flex min-h-svh flex-col font-sans">
         <Providers>{children}</Providers>
       </body>
