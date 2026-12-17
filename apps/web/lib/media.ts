@@ -40,12 +40,13 @@ export const DEMO_VIDEO = {
   durationText: "2 menit 53 detik",
 } as const;
 
-/** Foto asli kegiatan warga & musyawarah untuk bagian "Cara kerja" di /public/images/alur. Kredit: /public/images/alur/CREDITS.md */
+/** Foto asli musyawarah & diskusi warga untuk bagian "Cara kerja" di /public/images/alur. Kredit: /public/images/alur/CREDITS.md */
 export const ALUR_PHOTOS = {
   tahap1Musyawarah: "/images/alur/tahap-1-musyawarah.webp",
-  tahap3KotakTersegel: "/images/alur/tahap-3-kotak-tersegel.webp",
-  tahap4RekapBanding: "/images/alur/tahap-4-rekap-banding.webp",
-  tahap5LaporanResmi: "/images/alur/tahap-5-laporan-resmi.webp",
+  tahap2DiskusiWarga: "/images/alur/tahap-2-diskusi-warga.webp",
+  tahap3CatatHasil: "/images/alur/tahap-3-catat-hasil.webp",
+  tahap4CekAnggaran: "/images/alur/tahap-4-cek-anggaran.webp",
+  tahap5LaporanWarga: "/images/alur/tahap-5-laporan-warga.webp",
 } as const;
 
 /** Foto wilayah desa/kelurahan & aktivitas warga dari Wikimedia Commons di /public/images/desa. Kredit: /public/images/desa/CREDITS.md */
@@ -55,7 +56,6 @@ export const DESA_PHOTOS = {
   wanasariSemarang: "/images/desa/wanasari-semarang.webp",
   gotongRoyongWarga: "/images/desa/gotong-royong-desa.webp",
   perawatanSaluran: "/images/desa/perawatan-saluran.webp",
-  panitiaPenghitungan: "/images/desa/panitia-penghitungan.webp",
 } as const;
 
 export const CASE_PHOTOS: Record<string, string> = {

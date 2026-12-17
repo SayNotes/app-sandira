@@ -59,7 +59,7 @@ const FLOW = [
     title: "Warga memilih yang terpenting",
     desc: "Setiap keluarga membagi 100 poin suara ke usulan yang paling dibutuhkan. Urutan prioritas langsung terlihat.",
     actor: "Warga",
-    photo: PHOTOS.pemungutanSuara,
+    photo: ALUR_PHOTOS.tahap2DiskusiWarga,
     icon: Vote,
   },
   {
@@ -67,7 +67,7 @@ const FLOW = [
     title: "Hasil suara warga dikunci",
     desc: "Urutan pilihan warga disegel secara permanen sehingga tidak ada siapa pun yang bisa mengubahnya.",
     actor: "Pengurus Desa",
-    photo: ALUR_PHOTOS.tahap3KotakTersegel,
+    photo: ALUR_PHOTOS.tahap3CatatHasil,
     icon: Lock,
   },
   {
@@ -75,7 +75,7 @@ const FLOW = [
     title: "Dibandingkan dengan anggaran akhir",
     desc: "Saat anggaran desa selesai disusun, sistem langsung menunjukkan usulan mana yang disetujui, berubah biaya, atau dicoret.",
     actor: "Perangkat Desa",
-    photo: ALUR_PHOTOS.tahap4RekapBanding,
+    photo: ALUR_PHOTOS.tahap4CekAnggaran,
     icon: GitCompareArrows,
   },
   {
@@ -83,7 +83,7 @@ const FLOW = [
     title: "Laporan resmi & alasan terbuka",
     desc: "Setiap usulan yang dicoret atau berubah biaya wajib diberi alasan tertulis, lalu diumumkan dalam laporan resmi ber-QR.",
     actor: "Pengurus Desa",
-    photo: ALUR_PHOTOS.tahap5LaporanResmi,
+    photo: ALUR_PHOTOS.tahap5LaporanWarga,
     icon: FileCheck2,
   },
 ];
@@ -324,7 +324,7 @@ const ROLES = [
     who: "Perwakilan tiap keluarga (1 KK), masuk memakai kartu kode dari ketua RT/RW.",
     can: ["Memilih usulan penting", "Melihat hasil & perbandingan", "Mengirim pertanyaan ke desa"],
     icon: UsersRound,
-    photo: PHOTOS.pemungutanSuara,
+    photo: ALUR_PHOTOS.tahap1Musyawarah,
   },
   {
     name: "Masyarakat & BPD",
@@ -345,7 +345,7 @@ const ROLES = [
     who: "Pengelola sistem musyawarah anggaran di desa.",
     can: ["Membuka waktu pemilihan warga", "Mengunci hasil suara warga", "Mengumumkan laporan Berita Acara"],
     icon: Fingerprint,
-    photo: DESA_PHOTOS.panitiaPenghitungan,
+    photo: ALUR_PHOTOS.tahap5LaporanWarga,
   },
 ];
 
