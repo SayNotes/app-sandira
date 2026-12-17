@@ -29,35 +29,16 @@ import { RolesScroller } from "./roles-scroller";
 /* ------------------------------------------------------------- tentang */
 
 export function AboutSection() {
-  const stats = [
-    { value: "100", unit: "poin", label: "Jatah suara tiap keluarga (1 KK)" },
-    { value: "Terkunci", unit: "", label: "Hasil suara disegel, tak bisa diubah" },
-    { value: "Terbuka", unit: "", label: "Semua perubahan anggaran terlihat" },
-    { value: "Aman", unit: "", label: "Tanpa menyimpan NIK / nomor KK" },
-  ];
   return (
-    <section id="tentang" className="gutter scroll-mt-6 py-16 md:py-20 flex min-h-svh flex-col justify-center">
-      <div className="grid grid-cols-1 items-center gap-12 lg:grid-cols-12 lg:gap-10">
-        <div className="lg:col-span-6">
-          <SectionTitle
-            eyebrow="Mengapa Sandira"
-            title={<>Usulan warga di musyawarah sering hilang saat anggaran desa disahkan.</>}
-          />
-          {/* Di samping video (lg–2xl) kolomnya sempit, jadi angka disusun 2 × 2 supaya keterangannya tidak terpotong-potong. */}
-          <dl className="mt-14 grid grid-cols-2 gap-px overflow-hidden rounded-[var(--radius-card)] border border-line bg-line md:grid-cols-4 lg:grid-cols-2 2xl:grid-cols-4">
-            {stats.map((s) => (
-              <div key={s.label} className="flex min-w-0 flex-col gap-2 bg-white p-5 md:p-6 lg:py-8">
-                <dt className="order-2 text-sm leading-snug text-muted">{s.label}</dt>
-                <dd className="num order-1 text-[clamp(1.35rem,2vw,2.5rem)] font-bold tracking-tight whitespace-nowrap">
-                  {s.value}
-                  {s.unit ? <span className="ml-1 text-base font-semibold text-muted">{s.unit}</span> : null}
-                </dd>
-              </div>
-            ))}
-          </dl>
-        </div>
-        <DemoVideo className="lg:col-span-6" sizes="(min-width: 1024px) 50vw, 100vw" />
+    <section id="tentang" className="gutter scroll-mt-6 py-16 md:py-20 flex flex-col items-center justify-center md:min-h-svh">
+      <div className="flex justify-center">
+        <Eyebrow>Mengapa Sandira</Eyebrow>
       </div>
+      {/* Selebar mungkin, tetapi seluruh video (16:9) tetap muat dalam satu layar bersama labelnya. */}
+      <DemoVideo
+        className="mt-6 max-w-[min(72rem,calc((100svh-12rem)*16/9))] md:mt-8"
+        sizes="(min-width: 1280px) 72rem, 100vw"
+      />
     </section>
   );
 }
