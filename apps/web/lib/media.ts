@@ -47,7 +47,7 @@ export const DESA_PHOTOS = {
   wanasariSemarang: "/images/desa/wanasari-semarang.webp",
   gotongRoyongWarga: "/images/desa/gotong-royong-warga.webp",
   perawatanSaluran: "/images/desa/perawatan-saluran.webp",
-  pedesaanBatang: "/images/desa/pedesaan-batang.webp",
+  teraseringSelogriyo: "/images/desa/terasering-selogriyo.webp",
 } as const;
 
 export const CASE_PHOTOS: Record<string, string> = {

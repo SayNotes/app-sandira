@@ -328,7 +328,7 @@ const ROLES = [
     who: "Pengelola sistem musyawarah anggaran di desa.",
     can: ["Membuka waktu pemilihan warga", "Mengunci hasil suara warga", "Mengumumkan laporan Berita Acara"],
     icon: Fingerprint,
-    photo: DESA_PHOTOS.pedesaanBatang,
+    photo: DESA_PHOTOS.teraseringSelogriyo,
   },
 ];
 
@@ -387,7 +387,7 @@ function RoleCard({ role, index }: { role: (typeof ROLES)[number]; index: number
       </div>
       {/* foto disembunyikan di layar pendek agar kartu tetap muat saat bergeser */}
       <div className="relative h-32 shrink-0 md:h-44 group-data-[compact=true]/track:hidden">
-        <Image src={role.photo} alt="" fill sizes="(min-width: 768px) 32rem, 86vw" className="object-cover" />
+        <Image src={role.photo} alt="" fill loading="eager" sizes="(min-width: 768px) 32rem, 86vw" className="object-cover" />
       </div>
     </article>
   );
