@@ -123,7 +123,7 @@ export function Hero() {
             <span className="hidden text-xs font-semibold tracking-[0.2em] text-white/80 uppercase sm:block">Sanding &amp; Suara</span>
           </span>
         </Link>
-        <nav className="absolute left-1/2 hidden -translate-x-1/2 items-center gap-12 md:flex lg:gap-16" aria-label="Navigasi beranda">
+        <nav className="absolute left-1/2 hidden -translate-x-1/2 items-center gap-8 whitespace-nowrap lg:flex xl:gap-16" aria-label="Navigasi beranda">
           {NAV.map((n) => (
             <a key={n.href} href={n.href} className="text-[17px] font-medium text-white/95 transition hover:text-white hover:underline hover:underline-offset-8">
               {n.label}

@@ -3,7 +3,7 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import { Lock } from "lucide-react";
 import type { DiffStatus } from "@sandira/shared/enums";
-import { formatRupiah, formatSignedPct } from "@/lib/format";
+import { formatRupiah, formatRupiahShort, formatSignedPct } from "@/lib/format";
 import { DIFF_STYLE, StatusChip, cx } from "@/components/ui";
 
 export type SimulationRow = {
@@ -58,7 +58,7 @@ function votesAt(row: SimulationRow, index: number, tick: number) {
  * Supaya ringan: React hanya menggambar ulang saat babak berganti. Angka, batang, dan peringkat ditulis langsung ke
  * elemennya (paint), dan baris berpindah lewat `transform` tanpa mengubah urutan DOM, jadi tidak ada pergeseran layout.
  */
-export function DiffSimulation({ rows }: { rows: SimulationRow[] }) {
+export function DiffSimulation({ rows, mobileRows }: { rows: SimulationRow[]; mobileRows: number }) {
   const rootRef = useRef<HTMLDivElement>(null);
   const listRef = useRef<HTMLDivElement>(null);
   const clock = useRef(0);
@@ -210,7 +210,11 @@ export function DiffSimulation({ rows }: { rows: SimulationRow[] }) {
               key={row.id}
               data-reveal={phase ? (polling ? "wait" : "play") : undefined}
               style={{ ["--row-delay" as string]: `${index * ROW_STEP}ms` }}
-              className="group/row relative isolate grid grid-cols-[2.25rem_1fr] items-center gap-x-3 gap-y-2 overflow-hidden border-b border-line bg-white px-5 py-3.5 text-sm transition-transform duration-500 ease-[cubic-bezier(0.16,1,0.3,1)] md:grid-cols-[2.25rem_1fr_9.5rem_1fr_5.5rem]"
+              className={cx(
+                // HP: judul, lalu biaya + status, lalu anggaran akhir + selisih. Layar lebar: lima kolom sejajar.
+                "group/row relative isolate grid grid-cols-[1.75rem_minmax(0,1fr)_auto] items-center gap-x-2 gap-y-1 overflow-hidden border-b border-line bg-white px-4 py-3 text-sm transition-transform duration-500 ease-[cubic-bezier(0.16,1,0.3,1)] md:grid-cols-[2.25rem_1fr_9.5rem_1fr_5.5rem] md:gap-x-3 md:gap-y-2 md:px-5 md:py-3.5",
+                index >= mobileRows && "max-md:hidden",
+              )}
             >
               {/* perolehan suara sementara sebagai batang di belakang baris */}
               <span
@@ -226,10 +230,10 @@ export function DiffSimulation({ rows }: { rows: SimulationRow[] }) {
                 className={cx("pointer-events-none absolute inset-y-0 left-0 -z-10 w-1/3 border-r-2 border-sky-300 bg-linear-to-r from-transparent to-sky-100", REVEAL.scan)}
                 style={after(0)}
               />
-              <span className={cx("num font-mono text-xs", v1 ? "text-muted" : "text-inject")}>{v1 ? <>#<span data-rank>{index + 1}</span></> : "+"}</span>
+              <span className={cx("num col-start-1 row-start-1 font-mono text-xs", v1 ? "text-muted" : "text-inject")}>{v1 ? <>#<span data-rank>{index + 1}</span></> : "+"}</span>
               {v1 ? (
-                <div className="min-w-0">
-                  <div className="relative w-fit max-w-full">
+                <div className="contents md:col-start-2 md:row-start-1 md:block md:min-w-0">
+                  <div className="relative col-span-2 col-start-2 row-start-1 w-fit max-w-full min-w-0">
                     <p className="truncate font-semibold">{v1.title}</p>
                     {status === "DROPPED" ? (
                       <span
@@ -239,16 +243,16 @@ export function DiffSimulation({ rows }: { rows: SimulationRow[] }) {
                       />
                     ) : null}
                   </div>
-                  <p className="num text-xs text-muted">
-                    {formatRupiah(v1.budget)} · <span className={cx("transition-colors duration-300", polling && "font-semibold text-sky-700")}><span data-votes>{v1.votes}</span> suara</span>
+                  <p className="num col-start-2 row-start-2 min-w-0 text-xs text-muted">
+                    <RupiahText value={v1.budget} /> · <span className={cx("transition-colors duration-300", polling && "font-semibold text-sky-700")}><span data-votes>{v1.votes}</span> suara</span>
                   </p>
                 </div>
               ) : (
-                <p className={cx("min-w-0 text-xs text-muted/60 italic", REVEAL.slide)} style={after(400)}>
+                <p className={cx("col-span-2 col-start-2 row-start-1 min-w-0 text-xs text-muted/60 italic md:col-span-1", REVEAL.slide)} style={after(400)}>
                   tidak ada di usulan warga
                 </p>
               )}
-              <div className="relative col-start-2 md:col-start-auto">
+              <div className="relative col-start-3 row-start-2 md:row-start-1">
                 {v1 ? (
                   <Lock
                     aria-hidden
@@ -260,18 +264,20 @@ export function DiffSimulation({ rows }: { rows: SimulationRow[] }) {
                   <StatusChip status={status} deltaPct={row.deltaPct} />
                 </div>
               </div>
-              <div className={cx("col-start-2 min-w-0 md:col-start-auto", !v2 && "text-muted/60", REVEAL.slide)} style={after(400)}>
+              <div className={cx("col-start-2 row-start-3 min-w-0 md:col-start-4 md:row-start-1", v2 ? "max-md:col-[2/4] max-md:mt-1" : "text-muted/60", REVEAL.slide)} style={after(400)}>
                 {v2 ? (
                   <>
                     <p className="truncate font-medium">{v2.title}</p>
                     <p className="num text-xs text-muted">{formatRupiah(v2.budget)}</p>
                   </>
                 ) : (
-                  <p className="text-xs italic">tidak masuk anggaran akhir desa</p>
+                  <p className="text-xs italic">
+                    tidak masuk anggaran<span className="max-md:hidden"> akhir desa</span>
+                  </p>
                 )}
               </div>
               <span
-                className={cx("num col-start-2 text-xs font-semibold md:col-start-auto md:text-right", DIFF_STYLE[status].text, REVEAL.rise)}
+                className={cx("num col-start-3 row-start-3 self-end text-right text-xs font-semibold md:col-start-5 md:row-start-1 md:self-auto", DIFF_STYLE[status].text, REVEAL.rise)}
                 style={after(560)}
               >
                 {row.deltaPct !== null ? formatSignedPct(row.deltaPct) : status === "DROPPED" ? "−100%" : "baru"}
@@ -281,5 +287,15 @@ export function DiffSimulation({ rows }: { rows: SimulationRow[] }) {
         })}
       </div>
     </div>
+  );
+}
+
+/** Nominal penuh di layar lebar, singkat (Rp180 jt) di HP agar muat sebaris dengan label status. */
+function RupiahText({ value }: { value: number }) {
+  return (
+    <>
+      <span className="md:hidden">{formatRupiahShort(value)}</span>
+      <span className="max-md:hidden">{formatRupiah(value)}</span>
+    </>
   );
 }

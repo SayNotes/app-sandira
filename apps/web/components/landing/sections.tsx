@@ -20,7 +20,7 @@ import { DIFF_STATUS_LABELS } from "@sandira/shared/enums";
 import { AERIAL_VIDEO, CASE_PHOTOS, DESA_PHOTOS, PHOTOS } from "@/lib/media";
 import { caseSnapshot, type CaseSlug } from "@/lib/case-snapshot";
 import { formatPct, formatRupiahShort } from "@/lib/format";
-import { ButtonLink, Card, Eyebrow, SectionCurve, SectionTitle } from "@/components/ui";
+import { ButtonLink, Card, Eyebrow, SectionCurve, SectionTitle, cx } from "@/components/ui";
 import { DemoVideo } from "./demo-video";
 import { DiffSimulation, type SimulationRow } from "./diff-simulation";
 import { QvPlayground } from "./qv-playground";
@@ -91,7 +91,8 @@ const FLOW = [
 /**
  * Daftar tahap bertumpuk: setiap tahap menempel di bawah judul tahap sebelumnya,
  * lalu tahap berikutnya naik menutup isinya hingga tersisa tumpukan judul 01–05.
- * Murni CSS `sticky`; nonaktif pada layar pendek dan `prefers-reduced-motion`.
+ * Murni CSS `sticky`; nonaktif pada layar pendek dan `prefers-reduced-motion`. Di HP tiap tahap lebih pendek
+ * supaya bagian ini tidak menghabiskan empat layar.
  */
 export function FlowSection() {
   return (
@@ -113,8 +114,8 @@ export function FlowSection() {
           return (
             <li
               key={step.code}
-              style={{ top: `calc(var(--bar) * ${i})` }}
-              className="gutter relative isolate flex min-h-[calc(100svh-var(--bar)*4)] flex-col overflow-hidden border-t border-white/20 bg-ink text-white last:pb-8 motion-safe:[@media(min-height:600px)]:sticky md:last:pb-12"
+              style={{ ["--stick" as string]: `calc(var(--bar) * ${i})` }}
+              className="gutter relative isolate flex min-h-[21rem] flex-col overflow-hidden border-t border-white/20 bg-ink text-white last:pb-8 md:min-h-[calc(100svh-var(--bar)*4)] motion-safe:[@media(min-height:600px)]:sticky motion-safe:[@media(min-height:600px)]:top-[var(--stick)] md:last:pb-12"
             >
               <Image src={step.photo} alt="" fill sizes="100vw" className="-z-20 object-cover" />
               {/* peneduh: gelap di baris judul dan sisi teks agar tulisan selalu terbaca di atas foto */}
@@ -146,8 +147,8 @@ export function FlowSection() {
 
 export function QvSection() {
   return (
-    <section id="fitur" className="gutter scroll-mt-6 flex min-h-svh flex-col justify-center gap-10 py-16 md:py-20">
-      <div className="grid grid-cols-1 items-end gap-8 lg:grid-cols-12">
+    <section id="fitur" className="gutter scroll-mt-6 flex flex-col justify-center gap-7 py-14 md:min-h-svh md:gap-10 md:py-20">
+      <div className="grid grid-cols-1 items-end gap-6 md:gap-8 lg:grid-cols-12">
         <div className="lg:col-span-7">
           <SectionTitle
             eyebrow="Cara memilih yang adil"
@@ -160,8 +161,9 @@ export function QvSection() {
             "Sisa poin dan kebutuhan poin berikutnya langsung terlihat di layar",
             "Pilihan masih bebas diubah selama waktu pemilihan masih dibuka",
             "Setiap pemilih bisa mengecek sendiri bahwa suaranya tercatat",
-          ].map((t) => (
-            <li key={t} className="flex items-start gap-3">
+          ].map((t, i) => (
+            // dua butir di tengah sudah terlihat langsung dari papan di bawahnya, jadi di HP cukup butir pertama & terakhir
+            <li key={t} className={cx("flex items-start gap-3", (i === 1 || i === 2) && "max-md:hidden")}>
               <span className="mt-0.5 flex size-5 shrink-0 items-center justify-center rounded-md bg-sky text-white">
                 <Check className="size-3" strokeWidth={3} />
               </span>
@@ -176,6 +178,9 @@ export function QvSection() {
 }
 
 /* ---------------------------------------------------------- pratinjau diff */
+
+/** Di HP hanya sebanyak ini baris teratas yang tampil; sisanya lewat tautan ke perbandingan lengkap. */
+const MOBILE_ROWS = 5;
 
 export function DiffPreviewSection() {
   const { proposals, items, rows, summary } = caseSnapshot("sukamaju-2026");
@@ -197,38 +202,40 @@ export function DiffPreviewSection() {
     });
 
   return (
-    <section className="relative bg-ink pt-28 pb-20 text-white md:pt-40 md:pb-28 flex min-h-svh flex-col justify-center">
+    <section className="relative flex flex-col justify-center bg-ink pt-24 pb-14 text-white md:min-h-svh md:pt-40 md:pb-28">
       <SectionCurve edge="top" shape="wave" className="text-cloud" />
-      <div className="gutter grid grid-cols-1 gap-10 lg:grid-cols-12">
-        <div className="flex flex-col gap-6 lg:col-span-4">
+      <div className="gutter grid grid-cols-1 gap-7 md:gap-10 lg:grid-cols-12">
+        <div className="flex flex-col gap-5 md:gap-6 lg:col-span-4">
           <Eyebrow tone="dark">Perbandingan terbuka</Eyebrow>
           <h2 className="text-[clamp(2rem,4.2vw,3.75rem)] leading-[1.02] font-bold tracking-[-0.035em] text-balance">
             Terlihat jelas mana usulan yang masuk dan mana yang dicoret.
           </h2>
-          <div className="mt-2 grid grid-cols-2 gap-3">
-            <div className="rounded-2xl bg-white/5 p-5 ring-1 ring-white/10">
+          <div className="grid grid-cols-2 gap-3 md:mt-2">
+            <div className="rounded-2xl bg-white/5 p-4 ring-1 ring-white/10 md:p-5">
               <p className="text-xs font-semibold tracking-wider text-white/60 uppercase">Usulan Terwujud</p>
-              <p className="num mt-2 text-4xl font-bold text-sky-300">{formatPct(summary.alignmentScore)}</p>
+              <p className="num mt-1.5 text-[1.7rem] leading-tight font-bold whitespace-nowrap text-sky-300 md:mt-2 md:text-4xl md:leading-10">{formatPct(summary.alignmentScore)}</p>
               <p className="mt-1 text-xs text-white/55">{summary.topRealized} dari {summary.topCount} usulan teratas warga masuk anggaran</p>
             </div>
-            <div className="rounded-2xl bg-white/5 p-5 ring-1 ring-white/10">
+            <div className="rounded-2xl bg-white/5 p-4 ring-1 ring-white/10 md:p-5">
               <p className="text-xs font-semibold tracking-wider text-white/60 uppercase">Kegiatan baru</p>
-              <p className="num mt-2 text-4xl font-bold text-scarlet">{formatRupiahShort(summary.injectedTotal)}</p>
+              <p className="num mt-1.5 text-[1.7rem] leading-tight font-bold whitespace-nowrap text-scarlet md:mt-2 md:text-4xl md:leading-10">{formatRupiahShort(summary.injectedTotal)}</p>
               <p className="mt-1 text-xs text-white/55">{summary.counts.INJECTED} kegiatan muncul di luar usulan warga</p>
             </div>
           </div>
-          <ButtonLink href="/c/sukamaju-2026/diff" variant="sky" size="lg" className="mt-2 self-start">
+          <ButtonLink href="/c/sukamaju-2026/diff" variant="sky" size="lg" className="mt-2 self-start max-md:hidden">
             Lihat perbandingan lengkap <ArrowUpRight className="size-4" />
           </ButtonLink>
         </div>
 
         <div className="overflow-hidden rounded-[24px] bg-white text-ink ring-1 ring-white/10 lg:col-span-8">
-          <div className="flex items-center justify-between gap-3 border-b border-line px-5 py-3.5 text-xs font-semibold text-muted">
+          <div className="flex items-center justify-between gap-3 border-b border-line px-4 py-3 text-xs font-semibold text-muted md:px-5 md:py-3.5">
             <span className="flex items-center gap-2">
-              <span className="size-2.5 rounded-full bg-scarlet" />
-              <span className="size-2.5 rounded-full bg-warn" />
-              <span className="size-2.5 rounded-full bg-ok" />
-              <span className="ml-2">Daftar Usulan Warga ⟷ Anggaran Akhir Desa</span>
+              <span className="size-2.5 shrink-0 rounded-full bg-scarlet" />
+              <span className="size-2.5 shrink-0 rounded-full bg-warn" />
+              <span className="size-2.5 shrink-0 rounded-full bg-ok" />
+              <span className="ml-2">
+                <span className="max-sm:hidden">Daftar </span>Usulan Warga ⟷ Anggaran <span className="max-sm:hidden">Akhir </span>Desa
+              </span>
             </span>
             <span className="hidden sm:inline">
               {Object.entries(summary.counts)
@@ -237,7 +244,13 @@ export function DiffPreviewSection() {
                 .join(" · ")}
             </span>
           </div>
-          <DiffSimulation rows={simulation} />
+          <DiffSimulation rows={simulation} mobileRows={MOBILE_ROWS} />
+          <Link
+            href="/c/sukamaju-2026/diff"
+            className="relative flex min-h-12 items-center justify-center gap-1.5 bg-cloud px-4 py-3 text-sm font-semibold text-sky-700 md:hidden"
+          >
+            Lihat {simulation.length - MOBILE_ROWS} usulan lainnya <ArrowUpRight className="size-4" />
+          </Link>
         </div>
       </div>
     </section>
@@ -250,7 +263,7 @@ export function CaseStudiesSection() {
   const slugs: CaseSlug[] = ["sukamaju-2026", "tembalang-2026", "wanasari-2026"];
   return (
     // Latar ink sama dengan "Perbandingan terbuka" di atasnya; di bawahnya video "Pembagian tugas" mulai dari ink lalu memudar.
-    <section id="studi-kasus" className="gutter relative scroll-mt-6 flex min-h-svh flex-col justify-center bg-ink py-16 text-white md:py-20">
+    <section id="studi-kasus" className="gutter relative scroll-mt-6 flex flex-col justify-center bg-ink py-14 text-white md:py-20 lg:min-h-svh">
       <SectionTitle
         align="center"
         tone="dark"
@@ -258,12 +271,13 @@ export function CaseStudiesSection() {
         title="Tiga contoh desa, tiga cerita anggaran."
         className="max-w-3xl"
       />
-      <div className="mt-10 grid gap-5 md:grid-cols-3">
+      {/* HP dan tablet: digeser ke samping, kartu berikutnya mengintip di tepi. Mulai lg: tiga kolom. */}
+      <div className="no-scrollbar -mx-5 mt-7 flex snap-x snap-mandatory scroll-px-5 gap-3 overflow-x-auto px-5 pb-1 md:-mx-8 md:mt-10 md:scroll-px-8 md:px-8 lg:mx-0 lg:grid lg:snap-none lg:grid-cols-3 lg:gap-5 lg:overflow-visible lg:px-0 lg:pb-0">
         {slugs.map((slug) => {
           const { def, summary } = caseSnapshot(slug);
           return (
-            <Link key={slug} href={`/sandbox?kasus=${slug}`} className="group flex flex-col overflow-hidden rounded-[28px] bg-white text-ink shadow-soft transition hover:-translate-y-1 hover:shadow-lift">
-              <div className="relative aspect-[16/10] overflow-hidden lg:aspect-auto lg:h-[clamp(200px,30svh,340px)]">
+            <Link key={slug} href={`/sandbox?kasus=${slug}`} className="group flex w-[82%] max-w-sm shrink-0 snap-start flex-col overflow-hidden rounded-[24px] bg-white text-ink shadow-soft md:rounded-[28px] lg:w-auto lg:max-w-none transition hover:-translate-y-1 hover:shadow-lift">
+              <div className="relative h-44 overflow-hidden md:h-52 lg:h-[clamp(200px,30svh,340px)]">
                 <Image src={CASE_PHOTOS[slug]!} alt="" fill sizes="(min-width: 768px) 33vw, 100vw" className="object-cover transition duration-700 group-hover:scale-105" />
                 <div className="absolute inset-0 bg-gradient-to-t from-ink/55 to-transparent" />
                 <span className="absolute top-4 left-4 rounded-full bg-white/90 px-3 py-1 text-xs font-semibold">{def.badge}</span>
@@ -280,14 +294,17 @@ export function CaseStudiesSection() {
                   </p>
                 </div>
               </div>
-              <div className="flex flex-1 flex-col gap-4 p-6">
-                <p className="text-base leading-relaxed text-ink-soft">{def.summary}</p>
-                <div className="mt-auto flex items-center justify-between border-t border-line pt-4 text-sm">
-                  <span className="num text-muted">
-                    {def.proposalsV1.length} usulan · {def.simulatedBallotCount} KK memilih
+              <div className="flex flex-1 flex-col gap-4 p-5 md:p-6">
+                <p className="text-sm md:text-base leading-relaxed text-ink-soft">{def.summary}</p>
+                <div className="mt-auto flex flex-wrap items-center justify-between gap-x-2 gap-y-1 border-t border-line pt-4 text-sm">
+                  <span className="num text-muted max-md:text-xs max-md:whitespace-nowrap">
+                    {def.proposalsV1.length} usulan · {def.simulatedBallotCount} KK<span className="max-md:hidden"> memilih</span>
                   </span>
-                  <span className="inline-flex items-center gap-1.5 font-semibold text-scarlet">
-                    Coba sekarang <ArrowUpRight className="size-4 transition group-hover:translate-x-0.5 group-hover:-translate-y-0.5" />
+                  <span className="inline-flex items-center gap-1.5 font-semibold whitespace-nowrap text-scarlet">
+                    <span>
+                      Coba<span className="max-md:hidden"> sekarang</span>
+                    </span>
+                    <ArrowUpRight className="size-4 transition group-hover:translate-x-0.5 group-hover:-translate-y-0.5" />
                   </span>
                 </div>
               </div>
@@ -375,7 +392,7 @@ function RoleCard({ role, index }: { role: (typeof ROLES)[number]; index: number
         <div>
           <h3 className="text-2xl font-bold tracking-tight">{role.name}</h3>
           {/* minimal 3 baris agar garis pembatas di semua kartu sejajar */}
-          <p className="mt-2 min-h-[4.875em] text-base leading-relaxed text-muted">{role.who}</p>
+          <p className="mt-2 group-data-[pinned=true]/track:min-h-[4.875em] sm:min-h-[4.875em] text-base leading-relaxed text-muted">{role.who}</p>
         </div>
         <ul className="flex flex-col gap-2.5 border-t border-line pt-5 text-base">
           {role.can.map((c) => (
@@ -385,8 +402,8 @@ function RoleCard({ role, index }: { role: (typeof ROLES)[number]; index: number
           ))}
         </ul>
       </div>
-      {/* foto disembunyikan di layar pendek agar kartu tetap muat saat bergeser */}
-      <div className="relative h-32 shrink-0 md:h-44 group-data-[compact=true]/track:hidden">
+      {/* foto disembunyikan di layar pendek agar kartu tetap muat, dan di HP saat kartu tampil sebagai daftar biasa */}
+      <div className="relative h-32 shrink-0 group-data-[pinned=false]/track:max-sm:hidden md:h-44 group-data-[compact=true]/track:hidden">
         <Image src={role.photo} alt="" fill loading="eager" sizes="(min-width: 768px) 32rem, 86vw" className="object-cover" />
       </div>
     </article>
@@ -408,27 +425,28 @@ export function VerifySection() {
       {/* Lanjutan gradasi dari video "Pembagian tugas" di atasnya: mulai dari ink yang sama lalu membuka ke foto. */}
       <div aria-hidden className="fade-ink-down absolute inset-x-0 top-0 -z-10 h-[45svh]" />
       <SectionCurve edge="bottom" shape="wave" className="text-cloud" />
-      <div className="gutter grid min-h-svh grid-cols-1 items-center gap-12 py-24 text-white md:py-36 lg:grid-cols-12">
+      <div className="gutter grid grid-cols-1 items-center gap-8 py-20 text-white md:min-h-svh md:gap-12 md:py-36 lg:grid-cols-12">
         <div className="lg:col-span-6">
           <Eyebrow tone="dark">Keamanan catatan</Eyebrow>
           <h2 className="mt-5 text-[clamp(2rem,4.6vw,4rem)] leading-[1.02] font-bold tracking-[-0.035em] text-balance">
             Setiap perubahan tercatat rapi dan tidak bisa diubah diam-diam.
           </h2>
-          <ul className="mt-8 grid gap-4 sm:grid-cols-2">
+          {/* HP: satu panel berisi empat baris; mulai sm: empat kartu */}
+          <ul className="mt-6 grid divide-y divide-white/15 rounded-2xl bg-white/[0.07] px-4 ring-1 ring-white/15 sm:mt-8 sm:grid-cols-2 sm:gap-4 sm:divide-y-0 sm:bg-transparent sm:px-0 sm:ring-0">
             {[
               { icon: Link2, t: "Catatan saling mengunci", d: "Setiap catatan baru mengikat catatan sebelumnya. Jika satu angka diubah, segel langsung rusak." },
               { icon: Lock, t: "Hasil suara warga tersegel", d: "Begitu pemilihan selesai dikunci, urutan usulan warga tidak dapat diubah lagi." },
               { icon: QrCode, t: "Laporan cetak ber-QR", d: "Arahkan kamera HP ke kode QR di kertas laporan untuk mengecek keasliannya." },
               { icon: ShieldCheck, t: "Privasi keluarga terjaga", d: "Sistem sama sekali tidak meminta atau menyimpan NIK maupun nomor Kartu Keluarga." },
             ].map(({ icon: Icon, t, d }) => (
-              <li key={t} className="rounded-2xl bg-white/[0.07] p-5 ring-1 ring-white/15">
-                <Icon className="size-5 text-sky-300" />
-                <p className="mt-3 font-semibold">{t}</p>
-                <p className="mt-1 text-sm leading-relaxed text-white/70">{d}</p>
+              <li key={t} className="grid grid-cols-[1.25rem_1fr] gap-x-3 py-3.5 sm:block sm:rounded-2xl sm:bg-white/[0.07] sm:p-5 sm:ring-1 sm:ring-white/15">
+                <Icon className="row-span-2 mt-0.5 size-5 text-sky-300 sm:mt-0" />
+                <p className="font-semibold sm:mt-3">{t}</p>
+                <p className="mt-0.5 text-sm sm:mt-1 leading-relaxed text-white/70">{d}</p>
               </li>
             ))}
           </ul>
-          <div className="mt-8 flex flex-wrap gap-3">
+          <div className="mt-6 flex flex-wrap gap-3 sm:mt-8">
             <ButtonLink href="/verifikasi/laporan" variant="primary" size="lg">
               Cek keaslian laporan <QrCode className="size-4" />
             </ButtonLink>
@@ -440,20 +458,20 @@ export function VerifySection() {
         <div className="flex flex-col gap-0 lg:col-span-5 lg:col-start-8">
           {chain.map((c, i) => (
             <div key={c.seq} className="flex flex-col items-stretch">
-              <div className="rounded-2xl bg-white p-5 text-ink shadow-lift">
+              <div className="rounded-2xl bg-white px-4 py-3.5 text-ink shadow-lift sm:p-5">
                 <div className="flex items-center justify-between">
                   <span className="text-xs font-semibold text-muted">{c.tag}</span>
                   <span className="inline-flex items-center gap-1 rounded-full bg-ok-50 px-2 py-0.5 text-xs font-semibold text-ok">
                     <Check className="size-3" strokeWidth={3} /> asli &amp; aman
                   </span>
                 </div>
-                <p className="mt-2 font-semibold">{c.label}</p>
+                <p className="mt-1 font-semibold sm:mt-2">{c.label}</p>
                 <p className="mt-1 font-mono text-xs text-sky-700">Kode segel: {c.hash}</p>
               </div>
               {i < chain.length - 1 ? (
-                <div className="relative flex h-10 items-center justify-center">
+                <div className="relative flex h-4 items-center justify-center sm:h-10">
                   <span className="h-full w-px bg-white/40" />
-                  <span className="absolute left-1/2 ml-3 text-xs text-white/75">terkunci ke catatan berikutnya ↓</span>
+                  <span className="absolute left-1/2 ml-3 text-xs text-white/75 max-sm:hidden">terkunci ke catatan berikutnya ↓</span>
                 </div>
               ) : null}
             </div>
@@ -468,8 +486,8 @@ export function VerifySection() {
 
 export function CtaSection() {
   return (
-    <section className="gutter py-16 md:py-20 flex min-h-svh flex-col justify-center">
-      <Card className="relative flex min-h-[70svh] flex-col justify-end overflow-clip border-0 bg-sky p-8 text-white md:p-14 lg:p-20">
+    <section className="gutter flex flex-col justify-center py-12 md:min-h-svh md:py-20">
+      <Card className="relative flex flex-col md:min-h-[70svh] justify-end overflow-clip border-0 bg-sky px-6 py-10 text-white md:p-14 lg:p-20">
         <div className="pointer-events-none absolute -top-32 -right-32 size-[560px] rounded-full bg-white/10" />
         <div className="pointer-events-none absolute -bottom-40 left-1/3 size-[440px] rounded-full bg-sky-600/40" />
         <div className="relative grid items-end gap-8 md:grid-cols-[1fr_auto]">

@@ -52,10 +52,13 @@ export function QvPlayground() {
     <div className="grid grid-cols-1 items-stretch gap-5 lg:grid-cols-[minmax(0,1fr)_23rem] xl:grid-cols-[minmax(0,1fr)_24.5rem]">
       {/* Kiri: Daftar usulan & kotak pemilih 1-10 */}
       <div className="flex flex-col justify-between overflow-hidden rounded-[var(--radius-card)] border border-line bg-white text-ink shadow-soft">
-        <div className="flex flex-wrap items-center justify-between gap-3 border-b border-line bg-cloud/80 px-5 py-4 sm:px-6">
+        <div className="flex items-center justify-between gap-3 border-b sm:flex-wrap border-line bg-cloud/80 px-4 py-3.5 sm:px-6 sm:py-4">
           <div>
             <h3 className="text-lg font-bold tracking-tight text-ink sm:text-xl">Coba bagikan 100 poin suara keluarga</h3>
-            <p className="mt-0.5 text-xs text-muted">Ketuk kotak angka 1–10 atau tombol + / − pada tiap usulan.</p>
+            <p className="mt-0.5 text-xs text-muted">
+              <span className="sm:hidden">Tekan + atau − pada tiap usulan.</span>
+              <span className="max-sm:hidden">Ketuk kotak angka 1–10 atau tombol + / − pada tiap usulan.</span>
+            </p>
           </div>
           <button
             type="button"
@@ -63,9 +66,15 @@ export function QvPlayground() {
               setPreview(null);
               setVotes(used > 0 ? { a: 0, b: 0, c: 0, d: 0 } : INITIAL_VOTES);
             }}
-            className="inline-flex items-center gap-1.5 rounded-lg border border-line-strong bg-white px-3 py-1.5 text-xs font-semibold text-ink-soft transition hover:border-ink hover:text-ink"
+            className="inline-flex shrink-0 items-center gap-1.5 rounded-lg border border-line-strong bg-white px-3 py-1.5 text-xs max-sm:min-h-11 font-semibold text-ink-soft transition hover:border-ink hover:text-ink"
           >
-            <RotateCcw className="size-3.5" /> {used > 0 ? "Ulangi dari nol" : "Contoh awal"}
+            <RotateCcw className="size-3.5" /> {used > 0 ? (
+              <span>
+                Ulangi<span className="max-sm:hidden"> dari nol</span>
+              </span>
+            ) : (
+              "Contoh awal"
+            )}
           </button>
         </div>
 
@@ -78,15 +87,15 @@ export function QvPlayground() {
             const maxAffordable = remaining + pts;
 
             return (
-              <div key={item.id} className="px-5 py-4 sm:px-6">
+              <div key={item.id} className="px-4 py-3 sm:px-6 sm:py-4">
                 {/* Baris atas: nomor kotak + judul + ringkasan poin + tombol kotak -/+ */}
                 <div className="flex items-center justify-between gap-3">
                   <div className="flex min-w-0 items-center gap-2.5">
-                    <span className="num flex size-7 shrink-0 items-center justify-center rounded-md bg-sky-50 text-xs font-bold text-sky-700 ring-1 ring-inset ring-sky-200">
+                    <span className="num flex size-7 shrink-0 items-center justify-center rounded-md bg-sky-50 max-sm:hidden text-xs font-bold text-sky-700 ring-1 ring-inset ring-sky-200">
                       {String(idx + 1).padStart(2, "0")}
                     </span>
                     <div className="min-w-0">
-                      <p className="line-clamp-2 text-base leading-snug font-bold text-ink sm:truncate">{item.title}</p>
+                      <p className="text-base leading-snug font-bold text-ink sm:truncate">{item.title}</p>
                     </div>
                   </div>
 
@@ -102,11 +111,11 @@ export function QvPlayground() {
                         aria-label={`Kurangi suara ${item.title}`}
                         onClick={() => step(item.id, -1)}
                         disabled={v === 0}
-                        className="flex size-9 items-center justify-center text-ink transition hover:bg-cloud disabled:opacity-30 sm:size-10"
+                        className="flex size-9 items-center justify-center text-ink transition hover:bg-cloud disabled:opacity-30 max-sm:size-11 sm:size-10"
                       >
                         <Minus className="size-4" strokeWidth={2.5} />
                       </button>
-                      <span className="num flex h-9 w-9 items-center justify-center border-x border-line bg-cloud/60 text-base font-bold text-ink sm:h-10 sm:w-10">
+                      <span className="num flex h-9 w-9 items-center justify-center border-x border-line bg-cloud/60 text-base font-bold text-ink max-sm:h-11 sm:h-10 sm:w-10">
                         {v}
                       </span>
                       <button
@@ -118,7 +127,7 @@ export function QvPlayground() {
                         onBlur={() => setPreview(null)}
                         onClick={() => step(item.id, 1)}
                         disabled={!canAdd}
-                        className="flex size-9 items-center justify-center bg-ink text-white transition hover:bg-sky-700 disabled:bg-line-strong sm:size-10"
+                        className="flex size-9 items-center justify-center bg-ink text-white transition hover:bg-sky-700 disabled:bg-line-strong max-sm:size-11 sm:size-10"
                       >
                         <Plus className="size-4" strokeWidth={2.5} />
                       </button>
@@ -127,8 +136,14 @@ export function QvPlayground() {
                 </div>
 
                 {/* Baris bawah: 10 kotak suara seragam + keterangan biaya berikutnya */}
-                <div className="mt-3 flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between">
-                  <div className="grid grid-cols-10 gap-1 sm:flex sm:items-center sm:gap-1" role="group" aria-label={`Kotak suara ${item.title}`}>
+                <div className="mt-2.5 flex flex-col gap-1.5 sm:mt-3 sm:flex-row sm:items-center sm:justify-between sm:gap-2">
+                  {/* HP: kotak angka terlalu kecil untuk jari, jadi cukup bilah penanda; suara diatur lewat + dan − */}
+                  <div aria-hidden className="grid grid-cols-10 gap-1 sm:hidden">
+                    {Array.from({ length: MAX_VOTES }, (_, i) => (
+                      <span key={i} className={cx("h-1.5 rounded-full transition-colors", i < v ? "bg-sky-700" : "bg-line")} />
+                    ))}
+                  </div>
+                  <div className="hidden sm:flex sm:items-center sm:gap-1" role="group" aria-label={`Kotak suara ${item.title}`}>
                     {Array.from({ length: MAX_VOTES }, (_, i) => {
                       const target = i + 1;
                       const cost = target * target;
@@ -183,7 +198,7 @@ export function QvPlayground() {
       </div>
 
       {/* Kanan: Papan 100 kotak poin (10x10) & patokan kotak poin */}
-      <div className="flex flex-col justify-between gap-5 rounded-[var(--radius-card)] bg-sky-700 p-5 text-white shadow-soft sm:p-6">
+      <div className="flex flex-col justify-between gap-5 rounded-[var(--radius-card)] bg-sky-700 p-4 text-white shadow-soft sm:p-6">
         <div className="flex items-start justify-between gap-3">
           <div>
             <p className="text-xs font-semibold tracking-wider text-white/75 uppercase">Poin keluarga terpakai</p>
@@ -194,7 +209,7 @@ export function QvPlayground() {
           </div>
           <span
             className={cx(
-              "num rounded-lg px-3 py-1.5 text-sm font-bold",
+              "num shrink-0 rounded-lg px-3 py-1.5 text-sm font-bold",
               remaining === 0 ? "bg-scarlet text-white" : "bg-white/15 text-white ring-1 ring-inset ring-white/25",
             )}
           >
@@ -205,7 +220,7 @@ export function QvPlayground() {
         {/* Grid 10x10 kotak seragam */}
         <div className="space-y-2.5">
           <div
-            className="grid grid-cols-10 gap-1 sm:gap-1.5"
+            className="grid grid-cols-20 gap-[3px] sm:gap-1.5 lg:grid-cols-10"
             role="img"
             aria-label={`${used} dari ${QUOTA} kotak poin terpakai, tersisa ${remaining} poin`}
           >
@@ -216,7 +231,7 @@ export function QvPlayground() {
                 <span
                   key={idx}
                   className={cx(
-                    "aspect-square rounded-[4px] transition-colors duration-150",
+                    "aspect-square rounded-[3px] transition-colors sm:rounded-[4px] duration-150",
                     isFilled
                       ? "bg-white shadow-[0_1px_2px_rgb(11_31_51/0.14)]"
                       : isPreview
@@ -266,7 +281,7 @@ export function QvPlayground() {
                       : "bg-sky-800/55 text-white ring-1 ring-inset ring-white/15",
                   )}
                 >
-                  <span className="text-sm leading-tight font-bold">{p} poin</span>
+                  <span className="text-sm leading-tight font-bold whitespace-nowrap">{p}<span className="max-sm:hidden"> poin</span></span>
                   <span className={cx("mt-0.5 text-[11px] leading-tight", current ? "text-sky-700" : "text-white/75")}>
                     {s} suara
                   </span>

@@ -24,8 +24,8 @@ const COLUMNS = [
 export function SiteFooter() {
   return (
     <footer className="footer-dome bg-sky-700 text-white">
-      <div className="gutter grid gap-12 pt-24 pb-10 md:grid-cols-12 md:pt-40">
-        <div className="md:col-span-6">
+      <div className="gutter grid grid-cols-2 gap-x-6 gap-y-9 pt-20 pb-10 md:grid-cols-12 md:gap-12 md:pt-40">
+        <div className="col-span-2 md:col-span-6">
           <Link href="/" className="flex items-center gap-3 text-lg font-bold">
             <LogoMark tone="light" /> Sandira
           </Link>

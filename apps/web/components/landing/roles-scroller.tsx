@@ -327,6 +327,7 @@ export function RolesScroller({
         <div ref={frameRef} onFocus={onFocus} className={cx(pinned && "flex h-full items-center py-12 md:py-20")}>
           <div
             ref={trackRef}
+            data-pinned={pinned}
             className={cx(
               "group/track gutter",
               pinned ? "relative flex w-max items-stretch gap-5 md:gap-8 xl:gap-12" : "grid gap-4 sm:grid-cols-2 md:gap-5 lg:grid-cols-4",
