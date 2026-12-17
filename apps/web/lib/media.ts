@@ -40,8 +40,15 @@ export const DEMO_VIDEO = {
   durationText: "2 menit 54 detik",
 } as const;
 
+/** Foto wilayah desa/kelurahan asli dari Jawa Tengah di /public/images/desa. Kredit: /public/images/desa/CREDITS.md */
+export const DESA_PHOTOS = {
+  sukamajuKendal: "/images/desa/sukamaju-kendal.webp",
+  tembalangSemarang: "/images/desa/tembalang-semarang.webp",
+  wanasariSemarang: "/images/desa/wanasari-semarang.webp",
+} as const;
+
 export const CASE_PHOTOS: Record<string, string> = {
-  "sukamaju-2026": PHOTOS.kawasanInti,
-  "tembalang-2026": PHOTOS.istanaGaruda,
-  "wanasari-2026": PHOTOS.plazaSeremoni,
+  "sukamaju-2026": DESA_PHOTOS.sukamajuKendal,
+  "tembalang-2026": DESA_PHOTOS.tembalangSemarang,
+  "wanasari-2026": DESA_PHOTOS.wanasariSemarang,
 };
