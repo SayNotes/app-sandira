@@ -40,13 +40,11 @@ export const DEMO_VIDEO = {
   durationText: "2 menit 53 detik",
 } as const;
 
-/** Foto udara (drone view) desa di Indonesia untuk bagian "Cara kerja" di /public/images/alur. Kredit: /public/images/alur/CREDITS.md */
+/** Foto asli musyawarah & diskusi warga untuk bagian "Cara kerja" di /public/images/alur. Kredit: /public/images/alur/CREDITS.md */
 export const ALUR_PHOTOS = {
-  tahap1Drone: "/images/alur/tahap-1-drone.webp",
-  tahap2Drone: "/images/alur/tahap-2-drone.webp",
-  tahap3Drone: "/images/alur/tahap-3-drone.webp",
-  tahap4Drone: "/images/alur/tahap-4-drone.webp",
-  tahap5Drone: "/images/alur/tahap-5-drone.webp",
+  tahap2DiskusiWarga: "/images/alur/tahap-2-diskusi-warga.webp",
+  tahap3CatatHasil: "/images/alur/tahap-3-catat-hasil.webp",
+  tahap4CekAnggaran: "/images/alur/tahap-4-cek-anggaran.webp",
 } as const;
 
 /** Foto wilayah desa/kelurahan & aktivitas warga dari Wikimedia Commons di /public/images/desa. Kredit: /public/images/desa/CREDITS.md */

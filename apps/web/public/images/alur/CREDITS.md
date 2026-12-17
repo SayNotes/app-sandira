@@ -1,11 +1,9 @@
-# Kredit Foto Bagian Cara Kerja (Drone View Desa)
+# Kredit Foto Bagian Cara Kerja (Musyawarah & Diskusi Warga)
 
-Foto pendukung diambil dari Wikimedia Commons dan diperkecil (maks. 1600 px, WebP).
+Foto pendukung diambil dari Wikimedia Commons dan diperkecil (maks. 1600 px, WebP). Tahap 1 dan Tahap 5 juga berbagi berkas di `public/images/desa/CREDITS.md`.
 
 | File | Judul asli | Pembuat | Lisensi | Sumber |
 |---|---|---|---|---|
-| tahap-1-drone.webp | Aerial images of Ngawi City-5.jpg | YT Arty | CC BY-SA 4.0 | https://commons.wikimedia.org/wiki/File:Aerial_images_of_Ngawi_City-5.jpg |
-| tahap-2-drone.webp | Aerial photography @Banyuwangi.jpg | Hendri Wigiarto | CC BY-SA 4.0 | https://commons.wikimedia.org/wiki/File:Aerial_photography_@Banyuwangi.jpg |
-| tahap-3-drone.webp | Foto Drone Desa Tumbang Miri.jpg | Junius Karunia | CC BY-SA 4.0 | https://commons.wikimedia.org/wiki/File:Foto_Drone_Desa_Tumbang_Miri.jpg |
-| tahap-4-drone.webp | Skyline of Ngawi city at Bukit Kerek Indah.jpg | YT Arty | CC BY-SA 4.0 | https://commons.wikimedia.org/wiki/File:Skyline_of_Ngawi_city_at_Bukit_Kerek_Indah.jpg |
-| tahap-5-drone.webp | Dusun Ugan.png | Ogantulin | CC BY-SA 4.0 | https://commons.wikimedia.org/wiki/File:Dusun_Ugan.png |
+| tahap-2-diskusi-warga.webp | Rapat Umum Anggota XI 2018 di Jakarta; 19 Januari 2019 (04).jpg | Wikimedia Indonesia | CC BY-SA 3.0 | https://commons.wikimedia.org/wiki/File:Rapat_Umum_Anggota_XI_2018_di_Jakarta;_19_Januari_2019_(04).jpg |
+| tahap-3-catat-hasil.webp | Rapat Umum Anggota 2017 (05).jpg | Wikimedia Indonesia | CC BY-SA 3.0 | https://commons.wikimedia.org/wiki/File:Rapat_Umum_Anggota_2017_(05).jpg |
+| tahap-4-cek-anggaran.webp | Agenda Rapat di Makrab Karimunjawa.jpg | Danangtrihartanto | CC BY-SA 4.0 | https://commons.wikimedia.org/wiki/File:Agenda_Rapat_di_Makrab_Karimunjawa.jpg |
