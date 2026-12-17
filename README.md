@@ -2,7 +2,7 @@
 
 <img src="apps/web/public/brand/logo-sandira.png" alt="Logo Sandira" width="128" height="128" />
 
-# Sandira — Sanding & Suara
+# Sandira | Sanding & Suara
 
 **Platform Web Pengawalan Usulan Warga & Transparansi Anggaran Desa/Kelurahan**
 
