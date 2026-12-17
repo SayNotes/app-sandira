@@ -9,3 +9,5 @@ Foto pendukung wilayah desa/kelurahan diambil dari Wikimedia Commons dan diperke
 | wanasari-semarang.webp | Sunrise, Bandungan, Semarang Regency, 2014-10-01.jpg (Kab. Semarang) | Crisco 1492 | CC BY-SA 4.0 | https://commons.wikimedia.org/wiki/File:Sunrise,_Bandungan,_Semarang_Regency,_2014-10-01.jpg |
 | gotong-royong-desa.webp | Gotong Royong, Kerja Tanpa Pamrih.jpg | Adyagustian | CC BY-SA 4.0 | https://commons.wikimedia.org/wiki/File:Gotong_Royong,_Kerja_Tanpa_Pamrih.jpg |
 | perawatan-saluran.webp | Gotong Royong Membersihkan Sungai.jpg | Galeri ega | CC BY-SA 4.0 | https://commons.wikimedia.org/wiki/File:Gotong_Royong_Membersihkan_Sungai.jpg |
+| musyawarah-warga.webp | Rapat di Balai Desa.jpg | Agus Sis | CC BY-SA 4.0 | https://commons.wikimedia.org/wiki/File:Rapat_di_Balai_Desa.jpg |
+| pengurus-desa.webp | Pelatihan Pra Tugas Patriot Desa Jawa Barat 2024.jpg | Patriot Desa Jawa Barat | CC0 | https://commons.wikimedia.org/wiki/File:Pelatihan_Pra_Tugas_Patriot_Desa_Jawa_Barat_2024.jpg |
