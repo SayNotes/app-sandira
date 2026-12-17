@@ -59,7 +59,7 @@ const FLOW = [
     title: "Warga memilih yang terpenting",
     desc: "Setiap keluarga membagi 100 poin suara ke usulan yang paling dibutuhkan. Urutan prioritas langsung terlihat.",
     actor: "Warga",
-    photo: ALUR_PHOTOS.tahap2DiskusiWarga,
+    photo: ALUR_PHOTOS.tahap2PilihPrioritas,
     icon: Vote,
   },
   {
@@ -75,7 +75,7 @@ const FLOW = [
     title: "Dibandingkan dengan anggaran akhir",
     desc: "Saat anggaran desa selesai disusun, sistem langsung menunjukkan usulan mana yang disetujui, berubah biaya, atau dicoret.",
     actor: "Perangkat Desa",
-    photo: ALUR_PHOTOS.tahap4CekAnggaran,
+    photo: ALUR_PHOTOS.tahap4TelaahAnggaran,
     icon: GitCompareArrows,
   },
   {
@@ -83,7 +83,7 @@ const FLOW = [
     title: "Laporan resmi & alasan terbuka",
     desc: "Setiap usulan yang dicoret atau berubah biaya wajib diberi alasan tertulis, lalu diumumkan dalam laporan resmi ber-QR.",
     actor: "Pengurus Desa",
-    photo: DESA_PHOTOS.pengurusDesa,
+    photo: ALUR_PHOTOS.tahap5LaporanResmi,
     icon: FileCheck2,
   },
 ];

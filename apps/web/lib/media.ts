@@ -42,9 +42,10 @@ export const DEMO_VIDEO = {
 
 /** Foto asli musyawarah & diskusi warga untuk bagian "Cara kerja" di /public/images/alur. Kredit: /public/images/alur/CREDITS.md */
 export const ALUR_PHOTOS = {
-  tahap2DiskusiWarga: "/images/alur/tahap-2-diskusi-warga.webp",
+  tahap2PilihPrioritas: "/images/alur/tahap-2-pilih-prioritas.webp",
   tahap3CatatHasil: "/images/alur/tahap-3-catat-hasil.webp",
-  tahap4CekAnggaran: "/images/alur/tahap-4-cek-anggaran.webp",
+  tahap4TelaahAnggaran: "/images/alur/tahap-4-telaah-anggaran.webp",
+  tahap5LaporanResmi: "/images/alur/tahap-5-laporan-resmi.webp",
 } as const;
 
 /** Foto wilayah desa/kelurahan & aktivitas warga dari Wikimedia Commons di /public/images/desa. Kredit: /public/images/desa/CREDITS.md */
