@@ -417,7 +417,7 @@ select {
   }
 }
 
-/* Pembuka beranda sudah ditonton di sesi ini (components/landing/hero-intro.tsx): layar putih dilewati dan semua jeda
+/* Pembuka beranda sudah ditonton sejak halaman terakhir dimuat (components/landing/hero-intro.tsx): layar putih dilewati dan semua jeda
    hero dimajukan, jadi gedung langsung naik. Di luar @layer supaya menang atas kelas utilitas "flex" pada layar itu. */
 [data-intro-seen] .hero-intro {
   display: none;

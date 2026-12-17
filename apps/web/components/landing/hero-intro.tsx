@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, type CSSProperties } from "react";
-import { INTRO_CURTAIN, INTRO_SEEN_ATTR, INTRO_SEEN_KEY } from "@/lib/intro";
+import { INTRO_CURTAIN, INTRO_SEEN_ATTR } from "@/lib/intro";
 
 /*
  * Layar pembuka beranda (±2,5 detik), digambar di atas hero sampai tirainya terangkat:
@@ -11,8 +11,9 @@ import { INTRO_CURTAIN, INTRO_SEEN_ATTR, INTRO_SEEN_KEY } from "@/lib/intro";
  *    seperti titik penyimpangan di logo);
  * 4. titik kembali ke tempat hurufnya dan kata "sandira" tersusun lagi, lalu tirai terangkat (hero.tsx).
  * Semuanya CSS murni (keyframes intro-glyph & intro-dot di globals.css), jadi sudah berjalan sejak HTML pertama tampil
- * tanpa menunggu JavaScript. Hanya diputar sekali per sesi peramban: setelah selesai, kunjungan berikutnya ke beranda
- * langsung ke gedung (atribut data-intro-seen pada <html>, lihat skrip kecil di app/layout.tsx).
+ * tanpa menunggu JavaScript. Diputar setiap kali halaman dimuat (termasuk dimuat ulang). Setelah selesai, kembali ke
+ * beranda lewat tautan di dalam situs (tanpa memuat ulang) langsung ke gedung: atribut data-intro-seen pada <html>
+ * bertahan selama halaman belum dimuat ulang (lihat globals.css).
  */
 
 const WORD = [..."sandira"];
@@ -57,14 +58,7 @@ function dotStyle(i: number): CSSProperties {
 export function HeroIntro() {
   // Tandai sudah ditonton begitu tirai selesai terangkat; pengunjung yang pergi lebih cepat akan melihatnya lagi.
   useEffect(() => {
-    const timer = window.setTimeout(() => {
-      try {
-        sessionStorage.setItem(INTRO_SEEN_KEY, "1");
-      } catch {
-        // Penyimpanan diblokir (mode privat ketat): pembuka cukup diputar lagi lain kali.
-      }
-      document.documentElement.setAttribute(INTRO_SEEN_ATTR, "");
-    }, INTRO_CURTAIN + 1500);
+    const timer = window.setTimeout(() => document.documentElement.setAttribute(INTRO_SEEN_ATTR, ""), INTRO_CURTAIN + 1500);
     return () => window.clearTimeout(timer);
   }, []);
 
