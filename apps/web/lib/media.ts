@@ -28,16 +28,16 @@ export const AERIAL_VIDEO = {
 } as const;
 
 /**
- * Video demo aplikasi di YouTube (https://youtu.be/DWicZfLmHxs, 2:54) untuk bagian "Mengapa Sandira". `poster` = thumbnail
+ * Video demo aplikasi di YouTube (https://youtu.be/XPQWPSU_DSA, 2:53) untuk bagian "Mengapa Sandira". `poster` = thumbnail
  * yang sama dengan di YouTube (1920 × 1080). Pemutar baru dimuat dari youtube-nocookie.com saat tombol putar ditekan
  * (components/landing/demo-video.tsx).
  */
 export const DEMO_VIDEO = {
-  youtubeId: "DWicZfLmHxs",
+  youtubeId: "XPQWPSU_DSA",
   title: "Video demo Sandira",
   poster: "/images/demo-sampul.jpg",
-  durationLabel: "2:54",
-  durationText: "2 menit 54 detik",
+  durationLabel: "2:53",
+  durationText: "2 menit 53 detik",
 } as const;
 
 /** Foto wilayah desa/kelurahan & aktivitas warga dari Wikimedia Commons di /public/images/desa. Kredit: /public/images/desa/CREDITS.md */
