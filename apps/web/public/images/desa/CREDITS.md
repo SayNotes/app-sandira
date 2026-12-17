@@ -7,6 +7,6 @@ Foto pendukung wilayah desa/kelurahan diambil dari Wikimedia Commons dan diperke
 | sukamaju-kendal.webp | Kampung ragam warna.jpg (Kec. Kaliwungu, Kab. Kendal) | Phopho 0x | CC BY-SA 4.0 | https://commons.wikimedia.org/wiki/File:Kampung_ragam_warna.jpg |
 | tembalang-semarang.webp | Komplek Puri Dinar - panoramio.jpg (Kec. Tembalang, Kota Semarang) | wowo_s | CC BY 3.0 | https://commons.wikimedia.org/wiki/File:Komplek_Puri_Dinar_-_panoramio.jpg |
 | wanasari-semarang.webp | Sunrise, Bandungan, Semarang Regency, 2014-10-01.jpg (Kab. Semarang) | Crisco 1492 | CC BY-SA 4.0 | https://commons.wikimedia.org/wiki/File:Sunrise,_Bandungan,_Semarang_Regency,_2014-10-01.jpg |
-| gotong-royong-warga.webp | Gotong Royong, Kerja Tanpa Pamrih.jpg | Adyagustian | CC BY-SA 4.0 | https://commons.wikimedia.org/wiki/File:Gotong_Royong,_Kerja_Tanpa_Pamrih.jpg |
+| gotong-royong-desa.webp | Gotong Royong, Kerja Tanpa Pamrih.jpg | Adyagustian | CC BY-SA 4.0 | https://commons.wikimedia.org/wiki/File:Gotong_Royong,_Kerja_Tanpa_Pamrih.jpg |
 | perawatan-saluran.webp | Gotong Royong Membersihkan Sungai.jpg | Galeri ega | CC BY-SA 4.0 | https://commons.wikimedia.org/wiki/File:Gotong_Royong_Membersihkan_Sungai.jpg |
 | terasering-selogriyo.webp | Terasering Persawahan Selogriyo.jpg (Jawa Tengah) | Heri nugroho | CC BY-SA 4.0 | https://commons.wikimedia.org/wiki/File:Terasering_Persawahan_Selogriyo.jpg |

@@ -45,7 +45,7 @@ export const DESA_PHOTOS = {
   sukamajuKendal: "/images/desa/sukamaju-kendal.webp",
   tembalangSemarang: "/images/desa/tembalang-semarang.webp",
   wanasariSemarang: "/images/desa/wanasari-semarang.webp",
-  gotongRoyongWarga: "/images/desa/gotong-royong-warga.webp",
+  gotongRoyongWarga: "/images/desa/gotong-royong-desa.webp",
   perawatanSaluran: "/images/desa/perawatan-saluran.webp",
   teraseringSelogriyo: "/images/desa/terasering-selogriyo.webp",
 } as const;
