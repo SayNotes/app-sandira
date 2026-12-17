@@ -4,6 +4,6 @@
  */
 
 /** Saat tirai pembuka mulai terangkat (ms sejak halaman tampil). Semua jeda hero lain dihitung dari sini. */
-export const INTRO_CURTAIN = 2500;
+export const INTRO_CURTAIN = 2150;
 /** Atribut <html> yang membuat beranda melewati layar putih (lihat globals.css). */
 export const INTRO_SEEN_ATTR = "data-intro-seen";

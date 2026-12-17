@@ -53,13 +53,13 @@
   --animate-rise: rise 0.9s cubic-bezier(0.16, 1, 0.3, 1) both;
   --animate-fade: fade 1.2s ease both;
   --animate-drawer: drawer 0.35s cubic-bezier(0.16, 1, 0.3, 1) both;
-  /* Pembuka beranda (components/landing/hero-intro.tsx & hero.tsx): di layar putih huruf "sandira" melompat menjadi
-     titik, titiknya berputar seperti tanda memuat lalu kembali menjadi kata; tirainya terangkat dari bawah sementara
+  /* Pembuka beranda (components/landing/hero-intro.tsx & hero.tsx): di layar putih tujuh titik berputar seperti tanda
+     memuat lalu terbang menyusun kata "sandira"; tirainya terangkat dari bawah sementara
      gedung naik ke tempatnya, lalu huruf SANDIRA naik satu per satu dari balik garis dasar. intro-glyph & intro-dot
      berdurasi RUN di hero-intro.tsx. intro-curtain dan hero-scene wajib sama durasi, kurva, dan jedanya: tepi bawah
      tirai selalu di bawah celah atas foto yang masih bergeser, jadi celah itu tidak pernah terlihat. */
-  --animate-intro-glyph: intro-glyph 2.4s cubic-bezier(0.45, 0, 0.55, 1) both;
-  --animate-intro-dot: intro-dot 2.4s cubic-bezier(0.65, 0, 0.35, 1) both;
+  --animate-intro-glyph: intro-glyph 2s cubic-bezier(0.45, 0, 0.55, 1) both;
+  --animate-intro-dot: intro-dot 2s cubic-bezier(0.65, 0, 0.35, 1) both;
   --animate-intro-curtain: intro-curtain 1.5s cubic-bezier(0.16, 1, 0.3, 1) both;
   --animate-hero-scene: hero-scene 1.5s cubic-bezier(0.16, 1, 0.3, 1) both;
   --animate-hero-letter: hero-letter 0.8s cubic-bezier(0.16, 1, 0.3, 1) both;
@@ -102,69 +102,49 @@
       transform: translateX(0);
     }
   }
-  /* Huruf: naik masuk, melompat lalu menyusut menjadi titik, menunggu, lalu muncul lagi dan memantul pelan. */
+  /* Huruf: tersembunyi sampai titiknya tiba, lalu muncul dari titik itu dan memantul pelan. */
   @keyframes intro-glyph {
-    0% {
-      opacity: 0;
-      transform: translateY(0.35em);
-    }
-    9% {
-      opacity: 1;
-      transform: none;
-    }
-    17% {
-      opacity: 1;
-      transform: translateY(-0.3em) scale(0.92);
-    }
-    23%,
-    70% {
+    0%,
+    66% {
       opacity: 0;
       transform: translateY(-0.22em) scale(0.2);
     }
-    79% {
+    75% {
       opacity: 1;
       transform: translateY(0.05em) scale(1.04);
     }
-    86%,
+    82%,
     100% {
       opacity: 1;
       transform: none;
     }
   }
-  /* Titik: muncul di tempat hurufnya, terbang lurus ke cincin, berputar (rotate + translate, linear), lalu terbang
-     lurus kembali. Di 38% dan 64% posisi yang sama ditulis dua kali (tanpa rotasi / dengan rotasi) supaya terbang
-     masuk-keluarnya lurus, bukan memutar; selisih 0,01% itu terlalu singkat untuk terlihat. */
+  /* Titik: muncul langsung di cincin dan berputar (rotate + translate, linear) seperti tanda memuat, lalu terbang
+     lurus ke tempat hurufnya dan berubah menjadi huruf. Di 55% posisi yang sama ditulis dua kali (dengan rotasi /
+     tanpa rotasi) supaya terbangnya lurus, bukan memutar; selisih 0,01% itu terlalu singkat untuk terlihat. */
   @keyframes intro-dot {
-    0%,
-    17% {
+    0% {
       opacity: 0;
       scale: 0.3;
-      transform: rotate(0deg) translate(var(--x), var(--y));
-    }
-    23% {
-      opacity: 1;
-      scale: 1;
-      transform: rotate(0deg) translate(var(--x), var(--y));
-    }
-    38% {
-      transform: rotate(0deg) translate(var(--ix), var(--iy));
-    }
-    38.01% {
       transform: rotate(var(--a0)) translate(0, var(--r));
       animation-timing-function: linear;
     }
-    64% {
+    8% {
+      opacity: 1;
+      scale: 1;
+    }
+    55% {
       transform: rotate(var(--a1)) translate(0, var(--r));
     }
-    64.01% {
+    55.01% {
       transform: rotate(0deg) translate(var(--ox), var(--oy));
     }
-    74% {
+    70% {
       opacity: 1;
       scale: 1;
       transform: rotate(0deg) translate(var(--x), var(--y));
     }
-    79%,
+    76%,
     100% {
       opacity: 0;
       scale: 0.3;
