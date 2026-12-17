@@ -17,7 +17,7 @@ import {
   Vote,
 } from "lucide-react";
 import { DIFF_STATUS_LABELS } from "@sandira/shared/enums";
-import { AERIAL_VIDEO, CASE_PHOTOS, DESA_PHOTOS, PHOTOS } from "@/lib/media";
+import { AERIAL_VIDEO, ALUR_ILLUSTRATIONS, CASE_PHOTOS, DESA_PHOTOS, PHOTOS } from "@/lib/media";
 import { caseSnapshot, type CaseSlug } from "@/lib/case-snapshot";
 import { formatPct, formatRupiahShort } from "@/lib/format";
 import { ButtonLink, Card, Eyebrow, SectionCurve, SectionTitle, cx } from "@/components/ui";
@@ -51,7 +51,7 @@ const FLOW = [
     title: "Usulan warga dicatat",
     desc: "Perangkat desa memasukkan semua usulan hasil rembuk warga beserta lokasi dan perkiraan biayanya.",
     actor: "Perangkat Desa",
-    photo: PHOTOS.kemenko,
+    photo: ALUR_ILLUSTRATIONS.tahap1Catat,
     icon: Building2,
   },
   {
@@ -59,7 +59,7 @@ const FLOW = [
     title: "Warga memilih yang terpenting",
     desc: "Setiap keluarga membagi 100 poin suara ke usulan yang paling dibutuhkan. Urutan prioritas langsung terlihat.",
     actor: "Warga",
-    photo: PHOTOS.pemungutanSuara,
+    photo: ALUR_ILLUSTRATIONS.tahap2Pilih,
     icon: Vote,
   },
   {
@@ -67,7 +67,7 @@ const FLOW = [
     title: "Hasil suara warga dikunci",
     desc: "Urutan pilihan warga disegel secara permanen sehingga tidak ada siapa pun yang bisa mengubahnya.",
     actor: "Pengurus Desa",
-    photo: PHOTOS.istanaGaruda,
+    photo: ALUR_ILLUSTRATIONS.tahap3Kunci,
     icon: Lock,
   },
   {
@@ -75,7 +75,7 @@ const FLOW = [
     title: "Dibandingkan dengan anggaran akhir",
     desc: "Saat anggaran desa selesai disusun, sistem langsung menunjukkan usulan mana yang disetujui, berubah biaya, atau dicoret.",
     actor: "Perangkat Desa",
-    photo: PHOTOS.kawasanInti,
+    photo: ALUR_ILLUSTRATIONS.tahap4Banding,
     icon: GitCompareArrows,
   },
   {
@@ -83,7 +83,7 @@ const FLOW = [
     title: "Laporan resmi & alasan terbuka",
     desc: "Setiap usulan yang dicoret atau berubah biaya wajib diberi alasan tertulis, lalu diumumkan dalam laporan resmi ber-QR.",
     actor: "Pengurus Desa",
-    photo: PHOTOS.plazaSeremoni,
+    photo: ALUR_ILLUSTRATIONS.tahap5Laporan,
     icon: FileCheck2,
   },
 ];
@@ -117,7 +117,7 @@ export function FlowSection() {
               style={{ ["--stick" as string]: `calc(var(--bar) * ${i})` }}
               className="gutter relative isolate flex min-h-[21rem] flex-col overflow-hidden border-t border-white/20 bg-ink text-white last:pb-8 md:min-h-[calc(100svh-var(--bar)*4)] motion-safe:[@media(min-height:600px)]:sticky motion-safe:[@media(min-height:600px)]:top-[var(--stick)] md:last:pb-12"
             >
-              <Image src={step.photo} alt="" fill sizes="100vw" className="-z-20 object-cover" />
+              <Image src={step.photo} alt="" fill loading="eager" sizes="100vw" className="-z-20 object-cover object-right md:object-center" />
               {/* peneduh: gelap di baris judul dan sisi teks agar tulisan selalu terbaca di atas foto */}
               <div aria-hidden className="absolute inset-0 -z-10 bg-linear-to-t from-ink/90 via-ink/55 to-ink/30 md:bg-linear-to-r md:from-ink/85 md:via-ink/55 md:to-ink/10" />
               <div aria-hidden className="absolute inset-x-0 top-0 -z-10 h-[calc(var(--bar)*2)] bg-linear-to-b from-ink/85 via-ink/60 to-transparent" />

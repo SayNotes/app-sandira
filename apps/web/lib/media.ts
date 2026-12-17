@@ -40,6 +40,15 @@ export const DEMO_VIDEO = {
   durationText: "2 menit 53 detik",
 } as const;
 
+/** Ilustrasi 5 tahap alur "Cara kerja" di /public/images/alur. */
+export const ALUR_ILLUSTRATIONS = {
+  tahap1Catat: "/images/alur/tahap-1-catat.webp",
+  tahap2Pilih: "/images/alur/tahap-2-pilih.webp",
+  tahap3Kunci: "/images/alur/tahap-3-kunci.webp",
+  tahap4Banding: "/images/alur/tahap-4-banding.webp",
+  tahap5Laporan: "/images/alur/tahap-5-laporan.webp",
+} as const;
+
 /** Foto wilayah desa/kelurahan & aktivitas warga dari Wikimedia Commons di /public/images/desa. Kredit: /public/images/desa/CREDITS.md */
 export const DESA_PHOTOS = {
   sukamajuKendal: "/images/desa/sukamaju-kendal.webp",
