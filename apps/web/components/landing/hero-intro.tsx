@@ -4,12 +4,11 @@ import { useEffect, type CSSProperties } from "react";
 import { INTRO_CURTAIN, INTRO_SEEN_ATTR } from "@/lib/intro";
 
 /*
- * Layar pembuka beranda (±2,5 detik), digambar di atas hero sampai tirainya terangkat:
- * 1. kata "sandira" naik masuk;
- * 2. huruf melompat bergantian dari kiri lalu menyusut menjadi titik;
- * 3. ketujuh titik terbang membentuk cincin yang berputar seperti tanda memuat (titik huruf "i" berwarna Scarlet,
+ * Layar pembuka beranda (±2 detik), digambar di atas hero sampai tirainya terangkat:
+ * 1. tujuh titik muncul satu per satu di cincin yang berputar seperti tanda memuat (titik huruf "i" berwarna Scarlet,
  *    seperti titik penyimpangan di logo);
- * 4. titik kembali ke tempat hurufnya dan kata "sandira" tersusun lagi, lalu tirai terangkat (hero.tsx).
+ * 2. titik terbang bergantian ke tempat hurufnya dan berubah menjadi kata "sandira", lalu tirai terangkat (hero.tsx).
+ * Kata "sandira" sengaja baru muncul di akhir, sekali saja, supaya tidak terasa tampil dua kali.
  * Semuanya CSS murni (keyframes intro-glyph & intro-dot di globals.css), jadi sudah berjalan sejak HTML pertama tampil
  * tanpa menunggu JavaScript. Diputar setiap kali halaman dimuat (termasuk dimuat ulang). Setelah selesai, kembali ke
  * beranda lewat tautan di dalam situs (tanpa memuat ulang) langsung ke gedung: atribut data-intro-seen pada <html>
@@ -19,15 +18,15 @@ import { INTRO_CURTAIN, INTRO_SEEN_ATTR } from "@/lib/intro";
 const WORD = [..."sandira"];
 /** Pusat tiap huruf terhadap pusat kata (em), diukur dari Plus Jakarta Sans 600 dengan tracking -0.045em. */
 const CENTER_X = [-1.374, -0.874, -0.337, 0.246, 0.658, 0.916, 1.341];
-/** Tinggi titik saat menggantikan huruf yang sedang melompat (em, negatif = ke atas dari pusat kata). */
+/** Tinggi titik saat tiba di tempat hurufnya (em, negatif = ke atas dari pusat kata). */
 const DOT_Y = -0.2;
 const RING_R = 0.68;
 /** Jeda antarhuruf (ms) dan lama satu huruf menjalani seluruh urutan; harus cocok dengan --animate-intro-* di globals.css. */
 const STEP = 45;
-const RUN = 2400;
-/** Cincin berputar dari 38% sampai 64% durasi (lihat keyframes intro-dot) sejauh SPIN derajat. */
-const SPIN = 300;
-const SPIN_MS = RUN * 0.26;
+const RUN = 2000;
+/** Cincin berputar dari awal sampai 55% durasi (lihat keyframes intro-dot) sejauh SPIN derajat. */
+const SPIN = 480;
+const SPIN_MS = RUN * 0.55;
 
 const rad = (deg: number) => (deg * Math.PI) / 180;
 const em = (n: number) => `${n.toFixed(3)}em`;
@@ -47,9 +46,7 @@ function dotStyle(i: number): CSSProperties {
     "--a0": `${a0.toFixed(1)}deg`,
     "--a1": `${a1.toFixed(1)}deg`,
     "--r": em(-RING_R),
-    // Titik cincin saat masuk dan keluar, ditulis tanpa rotasi: terbang lurus dari dan ke hurufnya.
-    "--ix": em(RING_R * Math.sin(rad(a0))),
-    "--iy": em(-RING_R * Math.cos(rad(a0))),
+    // Titik cincin saat keluar, ditulis tanpa rotasi: terbang lurus ke hurufnya.
     "--ox": em(RING_R * Math.sin(rad(a1))),
     "--oy": em(-RING_R * Math.cos(rad(a1))),
   } as CSSProperties;
