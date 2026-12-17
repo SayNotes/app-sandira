@@ -314,21 +314,21 @@ const ROLES = [
     who: "Semua warga bisa memantau. Pengawas BPD memeriksa kegiatan yang namanya mirip.",
     can: ["Melihat semua hasil secara terbuka", "Memastikan kecocokan nama kegiatan", "Mengecek keaslian laporan ber-QR"],
     icon: ShieldCheck,
-    photo: DESA_PHOTOS.balaiBpdCeper,
+    photo: DESA_PHOTOS.gotongRoyongWarga,
   },
   {
     name: "Perangkat Desa",
     who: "Petugas kantor desa yang mencatat usulan musyawarah dan mengunggah anggaran.",
     can: ["Mencatat daftar usulan awal", "Mengunggah dokumen anggaran akhir", "Menulis alasan jika ada perubahan"],
     icon: Landmark,
-    photo: DESA_PHOTOS.kantorApbdesKemuning,
+    photo: DESA_PHOTOS.perawatanSaluran,
   },
   {
     name: "Pengurus Utama",
     who: "Pengelola sistem musyawarah anggaran di desa.",
     can: ["Membuka waktu pemilihan warga", "Mengunci hasil suara warga", "Mengumumkan laporan Berita Acara"],
     icon: Fingerprint,
-    photo: DESA_PHOTOS.kantorDesaSelo,
+    photo: DESA_PHOTOS.pedesaanBatang,
   },
 ];
 

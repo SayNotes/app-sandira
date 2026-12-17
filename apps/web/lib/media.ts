@@ -40,14 +40,14 @@ export const DEMO_VIDEO = {
   durationText: "2 menit 54 detik",
 } as const;
 
-/** Foto wilayah desa/kelurahan asli dari Jawa Tengah di /public/images/desa. Kredit: /public/images/desa/CREDITS.md */
+/** Foto wilayah desa/kelurahan & aktivitas warga dari Wikimedia Commons di /public/images/desa. Kredit: /public/images/desa/CREDITS.md */
 export const DESA_PHOTOS = {
   sukamajuKendal: "/images/desa/sukamaju-kendal.webp",
   tembalangSemarang: "/images/desa/tembalang-semarang.webp",
   wanasariSemarang: "/images/desa/wanasari-semarang.webp",
-  balaiBpdCeper: "/images/desa/balai-bpd-ceper.webp",
-  kantorApbdesKemuning: "/images/desa/kantor-apbdes-kemuning.webp",
-  kantorDesaSelo: "/images/desa/kantor-desa-selo.webp",
+  gotongRoyongWarga: "/images/desa/gotong-royong-warga.webp",
+  perawatanSaluran: "/images/desa/perawatan-saluran.webp",
+  pedesaanBatang: "/images/desa/pedesaan-batang.webp",
 } as const;
 
 export const CASE_PHOTOS: Record<string, string> = {
