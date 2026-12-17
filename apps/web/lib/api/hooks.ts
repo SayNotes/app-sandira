@@ -1,6 +1,7 @@
 "use client";
 
 import { useQuery, useQueryClient } from "@tanstack/react-query";
+import { useRouter } from "next/navigation";
 import { useCallback } from "react";
 import type { AppRole, SandboxRole } from "@sandira/shared";
 import { apiGet, apiSend } from "./client";
@@ -37,7 +38,7 @@ export const qk = {
 };
 
 export function useSession() {
-  const q = useQuery({ queryKey: qk.session, queryFn: () => apiGet<SessionState>("/api/auth/me"), staleTime: 30_000 });
+  const q = useQuery({ ...sessionQuery, staleTime: 30_000 });
   const session = q.data?.session ?? { role: "PUBLIK" as AppRole };
   return {
     session,
@@ -62,12 +63,17 @@ export function useAdminStats(enabled: boolean) {
   });
 }
 
+const sessionQuery = { queryKey: qk.session, queryFn: () => apiGet<SessionState>("/api/auth/me") };
+const cycleQuery = (id: string) => ({ queryKey: qk.cycle(id), queryFn: () => apiGet<CycleSummary>(`/api/cycles/${id}`), retry: false });
+const proposalsQuery = (id: string) => ({ queryKey: qk.proposals(id), queryFn: () => apiGet<ProposalDto[]>(`/api/cycles/${id}/proposals?sort=rank`) });
+const ballotQuery = (id: string) => ({ queryKey: qk.ballot(id), queryFn: () => apiGet<BallotState>(`/api/cycles/${id}/ballot/me`), retry: false });
+
 export function useCycleSummary(id: string) {
-  return useQuery({ queryKey: qk.cycle(id), queryFn: () => apiGet<CycleSummary>(`/api/cycles/${id}`), retry: false });
+  return useQuery(cycleQuery(id));
 }
 
 export function useProposals(id: string) {
-  return useQuery({ queryKey: qk.proposals(id), queryFn: () => apiGet<ProposalDto[]>(`/api/cycles/${id}/proposals?sort=rank`) });
+  return useQuery(proposalsQuery(id));
 }
 
 export function useLeaderboard(id: string, live = false) {
@@ -79,7 +85,7 @@ export function useLeaderboard(id: string, live = false) {
 }
 
 export function useBallot(id: string, enabled: boolean) {
-  return useQuery({ queryKey: qk.ballot(id), queryFn: () => apiGet<BallotState>(`/api/cycles/${id}/ballot/me`), enabled, retry: false });
+  return useQuery({ ...ballotQuery(id), enabled });
 }
 
 export function useV1(id: string, enabled: boolean) {
@@ -147,6 +153,27 @@ export function useSwitchRole() {
 /** Membuat salinan studi kasus terisolasi (mulai di tahap VOTING) dan menyetel sesi sandbox. */
 export async function launchSandbox(slug: string): Promise<SandboxLaunch> {
   return apiSend<SandboxLaunch>("POST", `/api/sandbox/${slug}`);
+}
+
+/**
+ * Latihan terpandu di desa contoh; mengembalikan alamat halaman yang panduannya langsung terbuka. Data halaman itu
+ * diambil bersamaan di sini, jadi saat terbuka isinya sudah lengkap tanpa kerangka abu-abu.
+ */
+export function useLaunchPractice() {
+  const qc = useQueryClient();
+  const router = useRouter();
+  return useCallback(async () => {
+    const { cycleId } = await launchSandbox("sukamaju-2026");
+    const path = `/c/${cycleId}/voting?panduan=1`;
+    router.prefetch(path);
+    await Promise.all([
+      qc.fetchQuery({ ...sessionQuery, staleTime: 0 }),
+      qc.prefetchQuery(cycleQuery(cycleId)),
+      qc.prefetchQuery(proposalsQuery(cycleId)),
+      qc.prefetchQuery(ballotQuery(cycleId)),
+    ]);
+    return path;
+  }, [qc, router]);
 }
 
 export async function logout() {

@@ -3,6 +3,7 @@ import Link from "next/link";
 import { ArrowUpRight } from "lucide-react";
 import { PHOTOS } from "@/lib/media";
 import { HeroSkyVideo } from "@/components/landing/hero-sky-video";
+import { PracticeButton } from "@/components/landing/practice-button";
 import { MenuButton } from "@/components/site-menu";
 import { LogoMark } from "@/components/brand";
 import { buttonClass } from "@/components/ui";
@@ -137,9 +138,7 @@ export function Hero() {
             <Link href="/masuk" className={buttonClass("primary", "lg")}>
               Pilih usulan warga <ArrowUpRight className="size-4" />
             </Link>
-            <Link href="/sandbox" className={buttonClass("light", "lg")}>
-              Coba latihan dulu
-            </Link>
+            <PracticeButton />
           </div>
         </div>
       </div>

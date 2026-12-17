@@ -68,6 +68,11 @@
   --animate-diff-stamp: diff-stamp 0.35s cubic-bezier(0.16, 1, 0.3, 1) both;
   --animate-diff-strike: diff-strike 1.1s cubic-bezier(0.16, 1, 0.3, 1) both;
   --animate-diff-slide: diff-slide 0.5s cubic-bezier(0.16, 1, 0.3, 1) both;
+  /* Panduan latihan (components/app/spotlight-guide.tsx): cincin sorotan berdenyut dan tangan yang mengetuk.
+     Hanya opacity & transform, jadi tidak menghitung ulang tata letak. */
+  --animate-guide-in: fade 0.3s ease both;
+  --animate-guide-pulse: guide-pulse 1.8s ease-in-out infinite;
+  --animate-guide-tap: guide-tap 1.2s ease-in-out infinite;
 
   @keyframes rise {
     from {
@@ -179,6 +184,24 @@
     }
     100% {
       opacity: 0;
+      transform: none;
+    }
+  }
+  @keyframes guide-pulse {
+    0%,
+    100% {
+      opacity: 0.15;
+    }
+    50% {
+      opacity: 1;
+    }
+  }
+  @keyframes guide-tap {
+    0%,
+    100% {
+      transform: translate(4px, 10px);
+    }
+    50% {
       transform: none;
     }
   }

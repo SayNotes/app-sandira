@@ -11,7 +11,9 @@ import type { V2CommitResult, V2Preview } from "@/lib/api/types";
 import { formatRupiah } from "@/lib/format";
 import { Button, Card, Field, inputClass, cx } from "@/components/ui";
 import { useCycleCtx } from "../cycle-shell";
+import { useGuide } from "../guide";
 import { HashBadge, Notice, PageHeader, RoleGate, useAction } from "../kit";
+import { UploadGuide } from "./upload-guide";
 
 type PreviewResponse = V2Preview;
 
@@ -31,6 +33,7 @@ export function UploadView() {
   const caseSlug = isSandbox ? (session.caseSlug ?? null) : null;
   const router = useRouter();
   const { busy, run } = useAction();
+  const guide = useGuide();
   const inputRef = useRef<HTMLInputElement>(null);
   const [file, setFile] = useState<File | null>(null);
   const [preview, setPreview] = useState<PreviewResponse | null>(null);
@@ -84,6 +87,7 @@ export function UploadView() {
   const mappedHeaders = FIELDS.map((f) => ({ field: f, header: mapping[f.key] ?? null })).filter((m) => m.header);
 
   const afterCommit = async () => {
+    if (guide.active) return guide.advance("Membandingkan dengan usulan warga…", `/c/${id}/diff`, refresh);
     await refresh();
     router.push(`/c/${id}/diff`);
   };
@@ -178,7 +182,7 @@ export function UploadView() {
                 </Button>
                 {caseSlug ? (
                   <>
-                    <Button variant="outline" disabled={!allowed || loading} onClick={() => void loadSample(false)}>
+                    <Button variant="outline" data-guide="contoh-anggaran" disabled={!allowed || loading} onClick={() => void loadSample(false)}>
                       <Wand2 className="size-4" /> Pakai contoh anggaran
                     </Button>
                     <Button variant="ghost" disabled={!allowed || loading} onClick={() => void loadSample(true)}>
@@ -259,7 +263,7 @@ export function UploadView() {
             </Card>
 
             <Card className="overflow-hidden">
-              <div className="flex flex-col justify-between gap-3 border-b border-line px-5 py-4 md:flex-row md:items-center">
+              <div data-guide="hasil-baca" className="flex flex-col justify-between gap-3 border-b border-line px-5 py-4 md:flex-row md:items-center">
                 <div>
                   <p className="font-bold">
                     {preview.rowCount > preview.previewRows.length ? `Tampilan ${preview.previewRows.length} baris pertama` : `Tampilan ${preview.previewRows.length} baris anggaran`}
@@ -387,13 +391,17 @@ export function UploadView() {
                 </p>
                 <p className="mt-2 font-mono text-xs break-all text-sky-200">{preview.fileName}</p>
               </div>
-              <Button variant="primary" size="lg" className="max-md:w-full" disabled={!allowed || preview.errors.length > 0 || preview.rowCount === 0 || !mapping.title || !mapping.budget || !!busy} onClick={() => void confirm()}>
+              <Button variant="primary" size="lg" data-guide="simpan-anggaran" className="max-md:w-full" disabled={!allowed || preview.errors.length > 0 || preview.rowCount === 0 || !mapping.title || !mapping.budget || !!busy} onClick={() => void confirm()}>
                 {busy === "import" ? <Loader2 className="size-4 animate-spin" /> : null} Simpan &amp; lihat perbandingan <ArrowRight className="size-4" />
               </Button>
             </div>
           </>
         ) : null}
       </div>
+
+      {caseSlug && role === "PERANGKAT" && allowed ? (
+        <UploadGuide key={guide.run} regionName={cycle.region.name} rowCount={preview?.rowCount ?? null} reading={loading} saving={busy === "import"} />
+      ) : null}
     </>
   );
 }

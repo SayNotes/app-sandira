@@ -9,7 +9,7 @@ import { ROLE_LABELS, type SandboxRole } from "@sandira/shared/enums";
 import { CASE_STUDIES } from "@sandira/seed-data/cases";
 import { useQueryClient } from "@tanstack/react-query";
 import { apiSend } from "@/lib/api/client";
-import { launchSandbox, SANDBOX_ROLES, useSession } from "@/lib/api/hooks";
+import { launchSandbox, SANDBOX_ROLES, useLaunchPractice, useSession } from "@/lib/api/hooks";
 import { CASE_PHOTOS, PHOTOS } from "@/lib/media";
 import { formatNumber, formatRupiahShort } from "@/lib/format";
 import { Button, cx } from "@/components/ui";
@@ -37,6 +37,7 @@ export function SandboxView({ initialCase }: { initialCase: CaseSlug | null }) {
   const qc = useQueryClient();
   const { session, sandboxEnabled } = useSession();
   const { busy, run } = useAction();
+  const launchPractice = useLaunchPractice();
   const [slug, setSlug] = useState<CaseSlug>(initialCase ?? "sukamaju-2026");
   const [stage, setStage] = useState<StartStage>("DIFFED");
   const [role, setRole] = useState<SandboxRole>("AUDITOR");
@@ -73,14 +74,10 @@ export function SandboxView({ initialCase }: { initialCase: CaseSlug | null }) {
     if (cycleId) router.push(`/c/${cycleId}${startPath(stage, role)}`);
   };
 
-  /** Jalur tercepat: langsung ke halaman memilih sebagai warga di desa contoh. */
+  /** Jalur tercepat: langsung ke latihan terpandu di desa contoh; peran dipilih di kotak pembukanya. */
   const practiceVoting = async () => {
-    const cycleId = await run("practice", async () => {
-      const launched = await launchSandbox("sukamaju-2026");
-      await qc.invalidateQueries();
-      return launched.cycleId;
-    });
-    if (cycleId) router.push(`/c/${cycleId}/voting`);
+    const path = await run("practice", launchPractice);
+    if (path) router.push(path);
   };
 
   return (
@@ -102,7 +99,7 @@ export function SandboxView({ initialCase }: { initialCase: CaseSlug | null }) {
               Data di halaman ini hanya contoh latihan sehingga Anda bebas menekan tombol apa saja tanpa takut mengubah data desa asli.
             </p>
             <Button variant="primary" size="lg" className="mt-6" onClick={() => void practiceVoting()} disabled={!!busy || !sandboxEnabled}>
-              {busy === "practice" ? <Loader2 className="size-5 animate-spin" /> : null} Latihan memilih usulan <ArrowRight className="size-5" />
+              {busy === "practice" ? <Loader2 className="size-5 animate-spin" /> : null} Mulai latihan terpandu <ArrowRight className="size-5" />
             </Button>
             <p className="mt-3 text-base text-white/80">Atau atur sendiri desa, tahap, dan peran di bawah ini.</p>
           </div>

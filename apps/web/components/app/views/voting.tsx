@@ -11,9 +11,13 @@ import { useBallot, useProposals } from "@/lib/api/hooks";
 import { formatDateTime, formatRupiahShort } from "@/lib/format";
 import { Button, ButtonLink, Card, cx } from "@/components/ui";
 import { useCycleCtx } from "../cycle-shell";
+import { useGuide } from "../guide";
 import { Drawer, HashBadge, Notice, PageHeader, RoleGate, useAction } from "../kit";
+import { VotingGuide } from "./voting-guide";
 
 const SCALE_STEPS = [1, 2, 3, 4, 5] as const;
+/** Angka yang ditunjuk panduan latihan pada usulan pertama & kedua. */
+const GUIDE_VOTES = [3, 2] as const;
 
 export function VotingView() {
   const { id, cycle, role, can, isSandbox, refresh } = useCycleCtx();
@@ -40,6 +44,8 @@ export function VotingView() {
   // null = tertutup; "check" = periksa ulang sebelum simpan; "done" = berhasil tersimpan.
   const [panel, setPanel] = useState<null | "check" | "done">(null);
   const closePanel = useCallback(() => setPanel(null), []);
+
+  const guide = useGuide();
 
   const open = cycle.status === "VOTING";
   const canVote = open && can("vote") && !ballotQ.isPending;
@@ -184,7 +190,7 @@ export function VotingView() {
                 const maxAffordable = remaining + pts;
 
                 return (
-                  <li key={p.id} className="px-5 py-4 sm:px-6">
+                  <li key={p.id} data-guide={rowIdx < 2 ? `usulan-${rowIdx + 1}` : undefined} className="px-5 py-4 sm:px-6">
                     {/* Baris atas: nomor kotak + judul & rincian + ringkasan poin + kontrol kotak */}
                     <div className="flex items-start justify-between gap-3 sm:items-center">
                       <div className="flex min-w-0 items-start gap-3">
@@ -266,6 +272,7 @@ export function VotingView() {
                               <button
                                 key={target}
                                 type="button"
+                                data-guide={rowIdx < 2 && target === GUIDE_VOTES[rowIdx] ? `usulan-${rowIdx + 1}-angka` : undefined}
                                 disabled={!affordable && !filled}
                                 aria-label={`${target} suara (${cost} poin) untuk ${p.title}`}
                                 title={target === v ? `Kurangi ke ${target - 1} suara` : `${target} suara = ${cost} poin`}
@@ -310,7 +317,7 @@ export function VotingView() {
 
         {/* Kolom Kanan Sticky: Papan 100 Kotak Poin + Bukti + Urutan */}
         <aside className="flex flex-col gap-5 lg:sticky lg:top-[150px]">
-          <div className="flex flex-col gap-5 rounded-[var(--radius-card)] bg-sky-700 p-5 text-white shadow-soft sm:p-6">
+          <div data-guide="poin" className="flex flex-col gap-5 rounded-[var(--radius-card)] bg-sky-700 p-5 text-white shadow-soft sm:p-6">
             <div className="flex items-start justify-between gap-3">
               <div>
                 <p className="text-xs font-semibold tracking-wider text-white/75 uppercase">Poin keluarga terpakai</p>
@@ -411,6 +418,7 @@ export function VotingView() {
                 <Button
                   variant="primary"
                   size="lg"
+                  data-guide="simpan"
                   disabled={!dirty || !!busy}
                   onClick={() => setPanel("check")}
                   className="w-full"
@@ -431,7 +439,7 @@ export function VotingView() {
           </div>
 
           {ballot?.receiptHash ? (
-            <Card className="p-5">
+            <Card data-guide="bukti" className="p-5">
               <p className="flex items-center gap-2 text-sm font-bold">
                 <Receipt className="size-4 text-sky-700" /> Bukti pilihan Anda
               </p>
@@ -483,7 +491,7 @@ export function VotingView() {
       {canVote ? (
         <div className="fixed inset-x-0 bottom-0 z-30 border-t border-line bg-white shadow-lift lg:hidden print:hidden">
           <div className="gutter flex items-center justify-between gap-4 py-3">
-            <p className="leading-tight" aria-live="polite">
+            <p data-guide="poin-hp" className="leading-tight" aria-live="polite">
               <span className="block text-sm text-muted">Sisa poin</span>
               <span className={cx("num text-2xl font-bold", remaining === 0 ? "text-scarlet-700" : "text-sky-700")}>
                 {remaining}
@@ -493,6 +501,7 @@ export function VotingView() {
             <Button
               variant="primary"
               size="lg"
+              data-guide="simpan"
               disabled={!dirty || !!busy}
               onClick={() => setPanel("check")}
               className="flex-1 sm:flex-none"
@@ -514,7 +523,7 @@ export function VotingView() {
               </p>
             </div>
             {ballot?.receiptHash ? (
-              <div className="rounded-2xl border border-line bg-white p-4">
+              <div data-guide="bukti-panel" className="rounded-2xl border border-line bg-white p-4">
                 <p className="text-base font-bold">Bukti pilihan Anda</p>
                 <p className="mt-1 mb-3 text-sm text-muted">
                   Tidak perlu dicatat manual. Setelah pemilihan ditutup, masuk lagi dengan kartu yang sama lalu cek di halaman Hasil Suara.
@@ -530,7 +539,7 @@ export function VotingView() {
             </Button>
           </div>
         ) : (
-          <div className="flex flex-col gap-5 p-6">
+          <div data-guide="periksa" className="flex flex-col gap-5 p-6">
             {chosen.length > 0 ? (
               <>
                 <p className="text-base text-muted">Anda memilih {chosen.length} usulan. Apakah sudah benar?</p>
@@ -553,7 +562,7 @@ export function VotingView() {
             ) : (
               <p className="text-base">Anda belum memilih usulan apa pun. Kalau disimpan, pilihan sebelumnya akan dikosongkan.</p>
             )}
-            <Button variant="primary" size="lg" disabled={!!busy} onClick={() => void save()}>
+            <Button variant="primary" size="lg" data-guide="periksa-simpan" disabled={!!busy} onClick={() => void save()}>
               {busy ? <Loader2 className="size-5 animate-spin" /> : null} Ya, simpan pilihan <ArrowRight className="size-5" />
             </Button>
             <Button variant="outline" size="lg" disabled={!!busy} onClick={closePanel}>
@@ -562,6 +571,21 @@ export function VotingView() {
           </div>
         )}
       </Drawer>
+
+      {isSandbox && canVote && proposals.length > 1 ? (
+        <VotingGuide
+          key={guide.run}
+          cycleId={id}
+          regionName={cycle.region.name}
+          titles={[proposals[0]!.title, proposals[1]!.title]}
+          votes={[alloc[proposals[0]!.id] ?? 0, alloc[proposals[1]!.id] ?? 0]}
+          quota={quota}
+          remaining={remaining}
+          panel={panel}
+          dirty={dirty}
+          saving={busy === "save"}
+        />
+      ) : null}
     </>
   );
 }

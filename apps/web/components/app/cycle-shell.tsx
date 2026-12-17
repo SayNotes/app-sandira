@@ -26,6 +26,7 @@ import { can as canFor, type Capability } from "@/lib/api/access";
 import { MenuButton } from "@/components/site-menu";
 import { LogoMark } from "@/components/brand";
 import { ButtonLink, CycleBadge, cx } from "@/components/ui";
+import { GuideOpenButton, GuideProvider } from "./guide";
 import { ToastProvider, useToast } from "./kit";
 
 export interface CycleCtxValue {
@@ -264,9 +265,9 @@ function ShellInner({ id, children }: { id: string; children: ReactNode }) {
   const boundElsewhere = (isSandbox || sessionRole === "WARGA") && session.cycleId !== id;
   const role: AppRole = boundElsewhere ? "PUBLIK" : sessionRole;
 
-  return (
+  const page = (
     <div className="app-shell flex min-h-svh flex-col">
-      <div className="sticky top-0 z-40 border-b border-line bg-white/95 print:hidden">
+      <div data-guide-header className="sticky top-0 z-40 border-b border-line bg-white/95 print:hidden">
         <div className="gutter flex h-16 items-center justify-between gap-2 sm:gap-4">
           <div className="flex min-w-0 items-center gap-2.5 sm:gap-4">
             <Link href="/" className="flex shrink-0 items-center gap-2.5 font-bold tracking-tight">
@@ -341,6 +342,7 @@ function ShellInner({ id, children }: { id: string; children: ReactNode }) {
             <b>{name}</b>
             <span className="hidden sm:inline">: {ROLE_HINTS[role]}</span>
           </p>
+          <GuideOpenButton className="-my-2 inline-flex min-h-11 shrink-0 items-center gap-1.5 font-semibold text-sky-700 hover:underline" />
           <Link href="/sandbox" className="hidden shrink-0 font-semibold text-sky-700 hover:underline sm:block">
             Ulangi simulasi
           </Link>
@@ -376,6 +378,7 @@ function ShellInner({ id, children }: { id: string; children: ReactNode }) {
       </div>
     </div>
   );
+  return <GuideProvider enabled={ownSandbox}>{page}</GuideProvider>;
 }
 
 function ShellLoading() {

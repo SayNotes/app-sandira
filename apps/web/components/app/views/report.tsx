@@ -14,7 +14,9 @@ import { formatDate, formatDateTime, formatPct, formatRupiah, formatRupiahShort,
 import { Button, ButtonLink, Card, cx } from "@/components/ui";
 import { LogoMark } from "@/components/brand";
 import { useCycleCtx } from "../cycle-shell";
+import { useGuide } from "../guide";
 import { HashBadge, Notice, PageHeader, RoleGate, useAction } from "../kit";
+import { ReportGuide } from "./report-guide";
 
 export const OUTCOME_COPY: Record<ReportVerificationOutcome, { title: string; desc: string; tone: string; icon: typeof ShieldCheck }> = {
   VALID_INTACT: {
@@ -40,6 +42,7 @@ export const OUTCOME_COPY: Record<ReportVerificationOutcome, { title: string; de
 export function ReportView() {
   const { id, cycle, role, can, isSandbox, refresh } = useCycleCtx();
   const { busy, run } = useAction();
+  const guide = useGuide();
   const hasDiff = cycle.status === "DIFFED" || cycle.status === "PUBLISHED";
   const diffQ = useDiff(id, hasDiff);
   const latest = cycle.reports[0] ?? null;
@@ -136,7 +139,7 @@ export function ReportView() {
         <div className="flex flex-col gap-4 xl:sticky xl:top-[150px] xl:col-span-4 xl:self-start print:hidden">
           {report ? (
             <>
-              <Card className="p-6">
+              <Card data-guide="berita-acara" className="p-6">
                 <p className="flex items-center gap-2 font-bold">
                   <FileCheck2 className="size-4 text-sky" /> Diterbitkan {formatDateTime(report.generatedAt)}
                 </p>
@@ -165,7 +168,7 @@ export function ReportView() {
             </>
           ) : (
             <>
-              <Card className="p-6">
+              <Card data-guide="syarat" className="p-6">
                 <p className="font-bold">Syarat penerbitan</p>
                 <ul className="mt-4 flex flex-col gap-3 text-sm">
                   {[
@@ -199,13 +202,17 @@ export function ReportView() {
               </Card>
               {!can("report.publish") && role !== "WARGA" && role !== "PUBLIK" ? <RoleGate role={role} capability="report.publish" what="Menerbitkan Berita Acara" isSandbox={isSandbox} cycleId={id} /> : null}
               {can("report.publish") ? (
-                <Button variant="primary" size="lg" disabled={pending > 0 || cycle.status !== "DIFFED" || !!busy} onClick={() => void publish()}>
+                <Button variant="primary" size="lg" data-guide="terbitkan" disabled={pending > 0 || cycle.status !== "DIFFED" || !!busy} onClick={() => void publish()}>
                   <Stamp className="size-4" /> {busy === "publish" ? "Menerbitkan…" : "Terbitkan Berita Acara"}
                 </Button>
               ) : null}
             </>
           )}
         </div>
+
+        {isSandbox && summary && role === "AUDITOR" ? (
+          <ReportGuide key={guide.run} pending={pending} missing={missing} published={Boolean(report)} publishing={busy === "publish"} />
+        ) : null}
 
         <div className="xl:col-span-8 print:block">
           <SheetFrame>{sheet ? <ReportSheet data={sheet} /> : <div className="mx-auto h-[297mm] w-[210mm] animate-pulse bg-white/60" />}</SheetFrame>

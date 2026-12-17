@@ -20,6 +20,8 @@ export function ToastProvider({ children }: { children: ReactNode }) {
   const [items, setItems] = useState<Toast[]>([]);
   const seq = useRef(0);
   const push = useCallback((tone: Toast["tone"], text: string) => {
+    // Selama panduan latihan terbuka, kotak petunjuk sudah mengabarkan keberhasilan; pesan galat tetap tampil.
+    if (tone === "ok" && document.documentElement.dataset.guide === "on") return;
     const id = ++seq.current;
     setItems((prev) => [...prev.slice(-2), { id, tone, text }]);
     // Pesan ditahan cukup lama supaya sempat dibaca tanpa terburu-buru.
@@ -28,7 +30,7 @@ export function ToastProvider({ children }: { children: ReactNode }) {
   return (
     <ToastCtx.Provider value={push}>
       {children}
-      <div className="pointer-events-none fixed right-4 bottom-24 z-[90] lg:bottom-4 flex w-[min(420px,calc(100vw-2rem))] flex-col gap-2 print:hidden" aria-live="polite">
+      <div className="pointer-events-none fixed right-4 bottom-24 z-[90] lg:bottom-4 in-data-[guide=on]:top-4 in-data-[guide=on]:bottom-auto flex w-[min(420px,calc(100vw-2rem))] flex-col gap-2 print:hidden" aria-live="polite">
         {items.map((t) => (
           <div
             key={t.id}
@@ -200,7 +202,7 @@ export function Drawer({ open, onClose, title, children, width = "max-w-xl" }: {
             <X className="size-4" />
           </button>
         </div>
-        <div className="flex-1 overflow-y-auto">{children}</div>
+        <div data-guide-scroll className="flex-1 overflow-y-auto">{children}</div>
       </aside>
     </div>
   );

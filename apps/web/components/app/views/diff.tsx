@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { usePathname, useRouter, useSearchParams } from "next/navigation";
+import { useSearchParams } from "next/navigation";
 import { useMemo, useState } from "react";
 import {
   AlertCircle,
@@ -36,7 +36,9 @@ import type { CategoryBreakdown, DiffView as DiffViewData } from "@/lib/api/type
 import { formatDateTime, formatPct, formatRupiah, formatRupiahShort, formatSignedPct, formatSignedRupiah } from "@/lib/format";
 import { Button, ButtonLink, Card, DIFF_STYLE, Field, StatusChip, inputClass, cx } from "@/components/ui";
 import { useCycleCtx } from "../cycle-shell";
+import { useGuide } from "../guide";
 import { Drawer, EmptyState, HashBadge, Notice, PageHeader, useAction } from "../kit";
+import { AuditorGuide, ReasonGuide } from "./diff-guide";
 
 type Filter = DiffStatus | "ALL" | "PENDING" | "NEEDS_REASON";
 
@@ -53,16 +55,18 @@ const FILTERS: Array<{ key: Filter; label: string }> = [
 
 type Row = DiffRowViewDto;
 
+const SAMPLE_REASON =
+  "Dana desa tahun ini lebih kecil dari perkiraan awal, sehingga kegiatan ini ditunda dan akan diusulkan kembali pada musyawarah tahun depan.";
+
 function needsReason(row: Row): boolean {
   return requiresOfficialReason(row.status) && row.reason === null;
 }
 
 export function DiffView() {
-  const { id, cycle } = useCycleCtx();
+  const { id, cycle, role, isSandbox } = useCycleCtx();
+  const guide = useGuide();
   const diffQ = useDiff(id, cycle.status === "DIFFED" || cycle.status === "PUBLISHED");
   const data = diffQ.data ?? null;
-  const router = useRouter();
-  const pathname = usePathname();
   const params = useSearchParams();
   const filter = (params.get("status") as Filter | null) ?? "ALL";
   const openId = params.get("baris");
@@ -70,10 +74,11 @@ export function DiffView() {
   const allRows = useMemo(() => data?.rows ?? [], [data]);
 
   const setParam = (key: string, value: string | null) => {
-    const next = new URLSearchParams(params.toString());
+    const next = new URLSearchParams(window.location.search);
     if (value === null) next.delete(key);
     else next.set(key, value);
-    router.replace(`${pathname}${next.size ? `?${next}` : ""}`, { scroll: false });
+    // Saringan & baris terbuka hanya urusan layar ini: cukup ganti alamatnya, tanpa meminta halaman lagi ke server.
+    window.history.replaceState(null, "", `${window.location.pathname}${next.size ? `?${next}` : ""}`);
   };
 
   if (diffQ.isPending && (cycle.status === "DIFFED" || cycle.status === "PUBLISHED")) {
@@ -220,7 +225,14 @@ export function DiffView() {
         </Card>
       </div>
 
-      <RowDrawer row={openRow} rows={allRows} onClose={() => setParam("baris", null)} />
+      <RowDrawer row={openRow} rows={allRows} onClose={() => setParam("baris", null)} draft={guide.active && role === "PERANGKAT" ? SAMPLE_REASON : ""} />
+
+      {isSandbox && cycle.status === "DIFFED" && role === "PERANGKAT" ? (
+        <ReasonGuide key={`alasan-${guide.run}`} cycleId={id} summary={summary} rows={allRows} openRow={openRow} onCloseRow={() => setParam("baris", null)} />
+      ) : null}
+      {isSandbox && cycle.status === "DIFFED" && role === "AUDITOR" ? (
+        <AuditorGuide key={`periksa-${guide.run}`} cycleId={id} summary={summary} rows={allRows} openRow={openRow} onCloseRow={() => setParam("baris", null)} />
+      ) : null}
     </>
   );
 }
@@ -230,7 +242,7 @@ function ScoreCard({ data }: { data: DiffViewData }) {
   const r = 52;
   const c = 2 * Math.PI * r;
   return (
-    <Card className="relative grid grid-cols-[auto_minmax(0,1fr)] items-center gap-x-4 gap-y-3 overflow-hidden border-0 bg-ink p-5 text-white sm:gap-x-6 sm:p-6 lg:col-span-5">
+    <Card data-guide="skor" className="relative grid grid-cols-[auto_minmax(0,1fr)] items-center gap-x-4 gap-y-3 overflow-hidden border-0 bg-ink p-5 text-white sm:gap-x-6 sm:p-6 lg:col-span-5">
       <svg viewBox="0 0 120 120" className="size-20 shrink-0 sm:row-span-2 sm:size-36 lg:size-24 xl:size-36 -rotate-90" aria-hidden>
         <circle cx="60" cy="60" r={r} fill="none" stroke="rgb(255 255 255 / 0.1)" strokeWidth="12" />
         <circle cx="60" cy="60" r={r} fill="none" stroke="#2C99D6" strokeWidth="12" strokeLinecap="round" strokeDasharray={`${(s.alignmentScore / 100) * c} ${c}`} className="transition-[stroke-dasharray] duration-700" />
@@ -297,7 +309,7 @@ function DiffRowItem({ row, onOpen }: { row: Row; onOpen: () => void }) {
   const missing = needsReason(row);
   const style = DIFF_STYLE[row.status];
   return (
-    <li>
+    <li data-guide={`baris-${row.id}`}>
       <button type="button" onClick={onOpen} className="group relative grid w-full grid-cols-1 text-left transition hover:bg-cloud/80 md:grid-cols-[minmax(0,1fr)_13rem_minmax(0,1fr)]">
         <span className={cx("absolute inset-y-0 left-0 w-1", style.bar)} aria-hidden />
         <div className="px-5 pt-4 pb-3 md:pl-6 md:py-4">
@@ -378,7 +390,8 @@ function DiffRowItem({ row, onOpen }: { row: Row; onOpen: () => void }) {
   );
 }
 
-function RowDrawer({ row, rows, onClose }: { row: Row | null; rows: Row[]; onClose: () => void }) {
+/** `draft`: contoh penjelasan yang sudah terisi saat latihan terpandu; pengguna bebas mengubahnya. */
+function RowDrawer({ row, rows, onClose, draft }: { row: Row | null; rows: Row[]; onClose: () => void; draft: string }) {
   const { id, cycle, can, refresh } = useCycleCtx();
   const { busy, run } = useAction();
   const historyQ = useDiffHistory(id, row?.id ?? null);
@@ -394,7 +407,7 @@ function RowDrawer({ row, rows, onClose }: { row: Row | null; rows: Row[]; onClo
     setLastRow(row?.id ?? null);
     const r = row?.reason ?? null;
     setTag(r?.tag ?? "KETERBATASAN_PAGU");
-    setNote(r?.note ?? "");
+    setNote(r?.note ?? draft);
     setLink(r?.link ?? "");
     setQuestion("");
     setPairWith("");
@@ -417,7 +430,7 @@ function RowDrawer({ row, rows, onClose }: { row: Row | null; rows: Row[]; onClo
   return (
     <Drawer open onClose={onClose} width="max-w-2xl" title={<span className="flex flex-col items-start gap-1.5 sm:flex-row sm:items-center sm:gap-3"><StatusChip status={row.status} deltaPct={row.deltaPct} /> <span className="line-clamp-2 leading-snug">{a?.title ?? b?.title}</span></span>}>
       <div className="flex flex-col gap-4 p-4 sm:gap-6 sm:p-6">
-        <div className="grid gap-3 sm:grid-cols-2">
+        <div data-guide="sanding" className="grid gap-3 sm:grid-cols-2">
           <div className="rounded-2xl border border-line bg-white p-4">
             <p className="text-xs font-semibold tracking-wider text-sky-700 uppercase">Usulan Warga</p>
             {a ? (
@@ -465,7 +478,7 @@ function RowDrawer({ row, rows, onClose }: { row: Row | null; rows: Row[]; onClo
 
         {/* pencocokan */}
         {row.v1 && row.v2 ? (
-          <section className="rounded-2xl border border-line bg-white p-4">
+          <section data-guide="putusan" className="rounded-2xl border border-line bg-white p-4">
             <div className="flex flex-wrap items-center justify-between gap-x-3 gap-y-1">
               <p className="font-bold">Pemeriksaan kesamaan kegiatan</p>
               <span className="text-xs text-muted">
@@ -481,7 +494,7 @@ function RowDrawer({ row, rows, onClose }: { row: Row | null; rows: Row[]; onClo
               <div className="mt-4 flex flex-col gap-3">
                 <Notice tone="warn" title="Perlu diperiksa Pengawas Desa (BPD).">Nama kegiatan di usulan warga dan di anggaran desa cukup mirip (55%–80%), tetapi belum tentu sama. Nilai kesesuaian masih sementara sampai BPD memastikan.</Notice>
                 {canReview ? (
-                  <div className="flex flex-col gap-2 sm:flex-row">
+                  <div data-guide="putusan-tombol" className="flex flex-col gap-2 sm:flex-row">
                     <Button variant="sky" size="sm" disabled={!!busy} onClick={() => run("confirm", () => mutate(() => apiSend("POST", `/api/diff/${row.id}/review`, { decision: "CONFIRM" })), "Kegiatan dipastikan sama oleh BPD.")}>
                       <Check className="size-4" /> Ya, ini kegiatan yang sama
                     </Button>
@@ -521,13 +534,13 @@ function RowDrawer({ row, rows, onClose }: { row: Row | null; rows: Row[]; onClo
 
         {/* alasan resmi */}
         {requiresOfficialReason(row.status) ? (
-          <section className="rounded-2xl border border-line bg-white p-4">
+          <section data-guide="alasan" className="rounded-2xl border border-line bg-white p-4">
             <div className="flex flex-wrap items-center justify-between gap-x-3 gap-y-1">
               <p className="font-bold">Penjelasan resmi perangkat desa</p>
               {reason ? <span className="text-xs text-muted">perubahan ke-{reason.version}</span> : <span className="rounded-full bg-scarlet-50 px-2 py-0.5 text-xs font-semibold text-scarlet-700">Belum Ada Penjelasan</span>}
             </div>
             {reason ? (
-              <div className="mt-3 rounded-xl bg-cloud p-4 text-sm">
+              <div data-guide="alasan-tersimpan" className="mt-3 rounded-xl bg-cloud p-4 text-sm">
                 <p className="font-semibold">{REASON_TAG_LABELS[reason.tag]}</p>
                 <p className="mt-1 leading-relaxed text-ink-soft">{reason.note}</p>
                 <p className="mt-2 text-xs text-muted">
@@ -578,7 +591,7 @@ function RowDrawer({ row, rows, onClose }: { row: Row | null; rows: Row[]; onClo
                 <Field label="Tautan dokumen musyawarah (tidak wajib)" hint="Awali alamat tautan dengan https://" error={link.trim() && !link.trim().startsWith("https://") ? "Tautan harus diawali https://." : null}>
                   <input type="url" value={link} onChange={(e) => setLink(e.target.value)} placeholder="https://…" className={inputClass} />
                 </Field>
-                <Button type="submit" variant="primary" disabled={!!busy || note.trim().length < MIN_REASON_NOTE_LENGTH || (link.trim() !== "" && !link.trim().startsWith("https://"))} className="sm:self-start">
+                <Button type="submit" variant="primary" data-guide="alasan-simpan" disabled={!!busy || note.trim().length < MIN_REASON_NOTE_LENGTH || (link.trim() !== "" && !link.trim().startsWith("https://"))} className="sm:self-start">
                   {reason ? "Simpan perbaikan penjelasan" : "Simpan penjelasan"}
                 </Button>
               </form>
