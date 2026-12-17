@@ -17,7 +17,7 @@ import {
   Vote,
 } from "lucide-react";
 import { DIFF_STATUS_LABELS } from "@sandira/shared/enums";
-import { AERIAL_VIDEO, CASE_PHOTOS, PHOTOS } from "@/lib/media";
+import { AERIAL_VIDEO, CASE_PHOTOS, DESA_PHOTOS, PHOTOS } from "@/lib/media";
 import { caseSnapshot, type CaseSlug } from "@/lib/case-snapshot";
 import { formatPct, formatRupiahShort } from "@/lib/format";
 import { ButtonLink, Card, Eyebrow, SectionCurve, SectionTitle } from "@/components/ui";
@@ -314,21 +314,21 @@ const ROLES = [
     who: "Semua warga bisa memantau. Pengawas BPD memeriksa kegiatan yang namanya mirip.",
     can: ["Melihat semua hasil secara terbuka", "Memastikan kecocokan nama kegiatan", "Mengecek keaslian laporan ber-QR"],
     icon: ShieldCheck,
-    photo: PHOTOS.plazaSeremoni,
+    photo: DESA_PHOTOS.balaiBpdCeper,
   },
   {
     name: "Perangkat Desa",
     who: "Petugas kantor desa yang mencatat usulan musyawarah dan mengunggah anggaran.",
     can: ["Mencatat daftar usulan awal", "Mengunggah dokumen anggaran akhir", "Menulis alasan jika ada perubahan"],
     icon: Landmark,
-    photo: PHOTOS.kemenko,
+    photo: DESA_PHOTOS.kantorApbdesKemuning,
   },
   {
     name: "Pengurus Utama",
     who: "Pengelola sistem musyawarah anggaran di desa.",
     can: ["Membuka waktu pemilihan warga", "Mengunci hasil suara warga", "Mengumumkan laporan Berita Acara"],
     icon: Fingerprint,
-    photo: PHOTOS.istanaGaruda,
+    photo: DESA_PHOTOS.kantorDesaSelo,
   },
 ];
 
