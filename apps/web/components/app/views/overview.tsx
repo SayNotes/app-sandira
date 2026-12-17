@@ -8,7 +8,7 @@ import { CYCLE_STATUSES, ROLE_LABELS, type CycleStatus, type SandboxRole } from 
 import { apiSend } from "@/lib/api/client";
 import { launchSandbox, useAudit, useBallot, useDiff, useLeaderboard, useSession, useSwitchRole } from "@/lib/api/hooks";
 import { AUDIT_LABELS, STAGE_COPY } from "@/lib/labels";
-import { CASE_PHOTOS, PHOTOS } from "@/lib/media";
+import { resolveCasePhoto } from "@/lib/media";
 import { formatDateTime, formatNumber, formatPct, formatRupiahShort } from "@/lib/format";
 import { Button, ButtonLink, Card, DIFF_STYLE, StatusChip, cx } from "@/components/ui";
 import { useCycleCtx } from "../cycle-shell";
@@ -40,7 +40,10 @@ export function OverviewView() {
   const currentIdx = CYCLE_STATUSES.indexOf(cycle.status);
   const maxVotes = Math.max(1, ...ranked.map((p) => p.totalVotes));
   const caseSlug = isSandbox ? session.caseSlug : undefined;
-  const photo = (caseSlug && CASE_PHOTOS[caseSlug as keyof typeof CASE_PHOTOS]) || PHOTOS.kawasanInti;
+  const photo = resolveCasePhoto({
+    caseSlug: caseSlug ?? id,
+    regionName: cycle.region.name,
+  });
   const latestReport = cycle.reports[0] ?? null;
 
   const next = nextStep(cycle.status, role, base, Boolean(ballot.data?.receiptHash), summary?.missingReason ?? 0, summary?.pendingReview ?? 0, isSandbox);

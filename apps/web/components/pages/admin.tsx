@@ -12,7 +12,7 @@ import { apiSend } from "@/lib/api/client";
 import { useAdminStats, useRefreshCycle, useRegions, useSession } from "@/lib/api/hooks";
 import type { AdminCycleStats, PublicCycleItem } from "@/lib/api/types";
 import { adminTasks } from "@/lib/admin-tasks";
-import { CASE_PHOTOS, PHOTOS } from "@/lib/media";
+import { PHOTOS, resolveCasePhoto } from "@/lib/media";
 import { formatDateTime, formatNumber, formatPct, formatRupiah, formatRupiahShort } from "@/lib/format";
 import { Button, ButtonLink, Card, CycleBadge, Field, inputClass, cx } from "@/components/ui";
 import { LogoMark } from "@/components/brand";
@@ -280,16 +280,10 @@ function nextAction(c: PublicCycleItem): NextAction {
   }
 }
 
-const PHOTO_BY_REGION: Array<[RegExp, string]> = [
-  [/Sukamaju/i, CASE_PHOTOS["sukamaju-2026"]!],
-  [/Tembalang/i, CASE_PHOTOS["tembalang-2026"]!],
-  [/Wanasari/i, CASE_PHOTOS["wanasari-2026"]!],
-];
-
 function CycleRow({ cycle, stats, busy, run, refresh }: { cycle: PublicCycleItem; stats?: AdminCycleStats; busy: boolean; run: ReturnType<typeof useAction>["run"]; refresh: () => Promise<void> }) {
   const idx = CYCLE_STATUSES.indexOf(cycle.status);
   const action = nextAction(cycle);
-  const photo = PHOTO_BY_REGION.find(([re]) => re.test(cycle.regionName))?.[1] ?? PHOTOS.trem;
+  const photo = resolveCasePhoto({ regionName: cycle.regionName });
   return (
     <Card className="grid gap-4 overflow-hidden p-0 md:grid-cols-[180px_1fr]">
       <div className="relative hidden md:block">

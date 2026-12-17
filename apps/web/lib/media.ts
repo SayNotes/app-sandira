@@ -52,3 +52,21 @@ export const CASE_PHOTOS: Record<string, string> = {
   "tembalang-2026": DESA_PHOTOS.tembalangSemarang,
   "wanasari-2026": DESA_PHOTOS.wanasariSemarang,
 };
+
+const PHOTO_BY_REGION: ReadonlyArray<[RegExp, string]> = [
+  [/Sukamaju/i, DESA_PHOTOS.sukamajuKendal],
+  [/Tembalang/i, DESA_PHOTOS.tembalangSemarang],
+  [/Wanasari/i, DESA_PHOTOS.wanasariSemarang],
+];
+
+/** Pilih foto wilayah berdasarkan slug kasus atau nama desa/kelurahan; pakai foto desa bawaan jika wilayah baru. */
+export function resolveCasePhoto(options: { caseSlug?: string | null; regionName?: string | null }): string {
+  if (options.caseSlug && options.caseSlug in CASE_PHOTOS) {
+    return CASE_PHOTOS[options.caseSlug]!;
+  }
+  if (options.regionName) {
+    const matched = PHOTO_BY_REGION.find(([re]) => re.test(options.regionName!));
+    if (matched) return matched[1];
+  }
+  return DESA_PHOTOS.sukamajuKendal;
+}
