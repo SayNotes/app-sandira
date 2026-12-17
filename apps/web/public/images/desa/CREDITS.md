@@ -9,4 +9,4 @@ Foto pendukung wilayah desa/kelurahan diambil dari Wikimedia Commons dan diperke
 | wanasari-semarang.webp | Sunrise, Bandungan, Semarang Regency, 2014-10-01.jpg (Kab. Semarang) | Crisco 1492 | CC BY-SA 4.0 | https://commons.wikimedia.org/wiki/File:Sunrise,_Bandungan,_Semarang_Regency,_2014-10-01.jpg |
 | gotong-royong-desa.webp | Gotong Royong, Kerja Tanpa Pamrih.jpg | Adyagustian | CC BY-SA 4.0 | https://commons.wikimedia.org/wiki/File:Gotong_Royong,_Kerja_Tanpa_Pamrih.jpg |
 | perawatan-saluran.webp | Gotong Royong Membersihkan Sungai.jpg | Galeri ega | CC BY-SA 4.0 | https://commons.wikimedia.org/wiki/File:Gotong_Royong_Membersihkan_Sungai.jpg |
-| terasering-selogriyo.webp | Terasering Persawahan Selogriyo.jpg (Jawa Tengah) | Heri nugroho | CC BY-SA 4.0 | https://commons.wikimedia.org/wiki/File:Terasering_Persawahan_Selogriyo.jpg |
+| panitia-penghitungan.webp | Indonesian legislative election, 2014 at TPS 08 Ketelan, Surakarta..JPG (Surakarta, Jawa Tengah) | Kembangraps | CC0 | https://commons.wikimedia.org/wiki/File:Indonesian_legislative_election,_2014_at_TPS_08_Ketelan,_Surakarta..JPG |

@@ -328,7 +328,7 @@ const ROLES = [
     who: "Pengelola sistem musyawarah anggaran di desa.",
     can: ["Membuka waktu pemilihan warga", "Mengunci hasil suara warga", "Mengumumkan laporan Berita Acara"],
     icon: Fingerprint,
-    photo: DESA_PHOTOS.teraseringSelogriyo,
+    photo: DESA_PHOTOS.panitiaPenghitungan,
   },
 ];
 
