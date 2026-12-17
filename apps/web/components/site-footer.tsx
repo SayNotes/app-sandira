@@ -1,5 +1,4 @@
 import Link from "next/link";
-import { PHOTO_CREDITS } from "@/lib/media";
 import { LogoMark } from "@/components/brand";
 
 const COLUMNS = [
@@ -21,9 +20,6 @@ const COLUMNS = [
     ],
   },
 ];
-
-/** Hanya foto berlisensi CC BY yang wajib menyebut pembuatnya; daftar lengkap ada di public/images/ikn/CREDITS.md. */
-const REQUIRED_CREDITS = PHOTO_CREDITS.filter((c) => c.license.startsWith("CC BY"));
 
 export function SiteFooter() {
   return (
@@ -59,14 +55,6 @@ export function SiteFooter() {
       <div className="gutter pt-8 pb-6">
         <p className="border-t border-white/20 pt-5 text-xs text-white/75">
           © 2026 Tim Sandira. Data contoh desa di halaman simulasi hanya untuk latihan.
-          {REQUIRED_CREDITS.map((c) => (
-            <span key={c.url}>
-              {" "}
-              <a href={c.url} target="_blank" rel="noreferrer" className="hover:text-white">
-                Foto {c.label}: {c.author} ({c.license}).
-              </a>
-            </span>
-          ))}
         </p>
       </div>
     </footer>

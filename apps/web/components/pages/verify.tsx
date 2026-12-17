@@ -40,7 +40,7 @@ export function VerifyIndexView() {
   return (
     <>
       <section className="relative isolate overflow-hidden bg-ink text-white">
-        <Image src={PHOTOS.rsNusantara} alt="" fill preload sizes="100vw" className="-z-10 object-cover object-[50%_45%] opacity-50" />
+        <Image src={PHOTOS.kawasanInti} alt="" fill preload sizes="100vw" className="-z-10 object-cover object-[50%_45%] opacity-50" />
         <div className="absolute inset-0 -z-10 bg-[linear-gradient(90deg,#0b1f33_15%,rgb(11_31_51/0.55)_65%,rgb(11_31_51/0.25))]" />
         <div className="gutter grid gap-10 py-16 md:py-24 lg:grid-cols-12 lg:items-end">
           <div className="lg:col-span-7">
