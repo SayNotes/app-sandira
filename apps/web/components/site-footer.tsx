@@ -54,7 +54,7 @@ export function SiteFooter() {
       </p>
       <div className="gutter pt-8 pb-6">
         <p className="border-t border-white/20 pt-5 text-xs text-white/75">
-          © 2026 Tim Sandira. Data contoh desa di halaman simulasi hanya untuk latihan.
+          © 2026 Tim Sandira.
         </p>
       </div>
     </footer>
