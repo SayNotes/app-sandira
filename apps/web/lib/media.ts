@@ -40,9 +40,8 @@ export const DEMO_VIDEO = {
   durationText: "2 menit 53 detik",
 } as const;
 
-/** Foto suasana musyawarah & pengelolaan anggaran untuk bagian "Cara kerja" di /public/images/alur. Kredit: /public/images/alur/CREDITS.md */
+/** Foto asli musyawarah & diskusi warga untuk bagian "Cara kerja" di /public/images/alur. Kredit: /public/images/alur/CREDITS.md */
 export const ALUR_PHOTOS = {
-  tahap1CatatUsulan: "/images/alur/tahap-1-catat-usulan.webp",
   tahap2PilihPrioritas: "/images/alur/tahap-2-pilih-prioritas.webp",
   tahap3CatatHasil: "/images/alur/tahap-3-catat-hasil.webp",
   tahap4CekDokumen: "/images/alur/tahap-4-cek-dokumen.webp",

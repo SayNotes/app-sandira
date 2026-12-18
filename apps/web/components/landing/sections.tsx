@@ -54,7 +54,7 @@ const FLOW = [
     title: "Usulan warga dicatat",
     desc: "Perangkat desa memasukkan semua usulan hasil rembuk warga beserta lokasi dan perkiraan biayanya.",
     actor: "Perangkat Desa",
-    photo: ALUR_PHOTOS.tahap1CatatUsulan,
+    photo: DESA_PHOTOS.musyawarahWarga,
     icon: Building2,
   },
   {
