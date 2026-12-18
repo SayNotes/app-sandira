@@ -103,8 +103,8 @@ export function LoginView({ initialToken, initialCycle = null, next, needsAdmin 
         </div>
       </aside>
 
-      <main className="gutter flex flex-col justify-start py-6 sm:justify-center sm:py-10 lg:col-span-5 lg:px-12 xl:px-16">
-        <div className="mb-8 flex items-center justify-between gap-4">
+      <main className="gutter flex flex-col justify-start py-6 sm:justify-center sm:py-8 lg:col-span-5 lg:px-12 xl:px-16">
+        <div className="mb-6 flex items-center justify-between gap-4">
           <Link href="/" className="flex min-h-11 items-center gap-2 text-base font-semibold text-muted hover:text-ink">
             <ArrowLeft className="size-5" /> Kembali ke beranda
           </Link>
@@ -145,7 +145,7 @@ export function LoginView({ initialToken, initialCycle = null, next, needsAdmin 
         <form onSubmit={submit} className="mt-6 flex flex-col gap-4">
           {mode === "token" ? (
             <>
-            <Field label="1. Pilih desa Anda" hint="Sesuaikan dengan nama desa dan tahun yang tertulis di kartu.">
+            <Field label="1. Pilih desa Anda">
               <select required value={cycleId} onChange={(e) => setCycleId(e.target.value)} className={cx(inputLargeClass, "text-base")}>
                 <option value="" disabled>
                   {regions.isPending ? "Memuat daftar desa…" : "Tekan untuk memilih desa"}
@@ -157,7 +157,7 @@ export function LoginView({ initialToken, initialCycle = null, next, needsAdmin 
                 ))}
               </select>
             </Field>
-            <Field label="2. Ketik kode di kartu" hint={token.length > 0 && token.length < 14 ? `Kurang ${12 - token.replace(/-/g, "").length} huruf/angka lagi.` : "Ada 12 huruf/angka. Tanda hubung muncul sendiri, huruf besar atau kecil sama saja."}>
+            <Field label="2. Ketik kode di kartu" hint={token.length > 0 && token.length < 14 ? `Kurang ${12 - token.replace(/-/g, "").length} huruf/angka lagi.` : undefined}>
               <input
                 required
                 autoComplete="off"
@@ -193,15 +193,13 @@ export function LoginView({ initialToken, initialCycle = null, next, needsAdmin 
             {mode === "token" ? "Masuk dan pilih usulan" : "Masuk"}
             <ArrowRight className="size-4" />
           </button>
-          {mode === "token" ? <p className="text-center text-sm text-muted">Kartu hilang atau kode tidak bisa dipakai? Hubungi ketua RT/RW atau kantor desa.</p> : null}
         </form>
 
-        <div className="mt-8 rounded-2xl border border-dashed border-line-strong bg-white p-5">
+        <div className="mt-6 rounded-2xl border border-dashed border-line-strong bg-white p-4">
           <p className="text-sm font-bold">Contoh kode &amp; akun untuk latihan</p>
           {mode === "token" ? (
             <>
-              <p className="mt-1 text-xs text-muted">Tekan salah satu kode contoh di bawah ini untuk mengisi otomatis.</p>
-              <div className="mt-3 grid grid-cols-2 gap-2 sm:flex sm:flex-wrap">
+              <div className="mt-3 grid grid-cols-2 gap-2 sm:grid-cols-3">
                 {Object.values(DEMO_VOTER_TOKENS)
                   .flat()
                   .map((t) => (
@@ -213,7 +211,6 @@ export function LoginView({ initialToken, initialCycle = null, next, needsAdmin 
             </>
           ) : (
             <>
-              <p className="mt-1 text-xs text-muted">Tekan salah satu akun petugas contoh di bawah ini untuk mengisi otomatis.</p>
               <div className="mt-3 grid gap-2">
                 {DEMO_STAFF_ACCOUNTS.map((a) => (
                   <button
