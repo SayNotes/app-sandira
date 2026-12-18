@@ -1,5 +1,6 @@
 import Image from "next/image";
 import Link from "next/link";
+import QRCode from "qrcode";
 import {
   ArrowRight,
   ArrowUpRight,
@@ -18,12 +19,14 @@ import {
 } from "lucide-react";
 import { DIFF_STATUS_LABELS } from "@sandira/shared/enums";
 import { AERIAL_VIDEO, ALUR_PHOTOS, CASE_PHOTOS, DESA_PHOTOS, PHOTOS } from "@/lib/media";
+import { getAppBaseUrl } from "@/lib/env";
 import { caseSnapshot, type CaseSlug } from "@/lib/case-snapshot";
-import { formatPct, formatRupiahShort } from "@/lib/format";
+import { formatPct, formatRupiah, formatRupiahShort } from "@/lib/format";
 import { ButtonLink, Card, Eyebrow, SectionCurve, SectionTitle, cx } from "@/components/ui";
 import { DemoVideo } from "./demo-video";
 import { DiffSimulation, type SimulationRow } from "./diff-simulation";
 import { QvPlayground } from "./qv-playground";
+import { RecordStack, type StackCard } from "./record-stack";
 import { RolesScroller } from "./roles-scroller";
 
 /* ------------------------------------------------------------- tentang */
@@ -412,37 +415,142 @@ function RoleCard({ role, index }: { role: (typeof ROLES)[number]; index: number
 
 /* --------------------------------------------------------- verifikasi */
 
+/** Kode QR halaman cek laporan sebagai satu path SVG, dibuat di server: tanpa gambar dan tanpa pustaka QR di browser. */
+function verifyQr() {
+  const { modules } = QRCode.create(`${getAppBaseUrl()}/verifikasi/laporan`, { errorCorrectionLevel: "M" });
+  let d = "";
+  for (let y = 0; y < modules.size; y++) {
+    for (let x = 0; x < modules.size; x++) {
+      if (!modules.get(y, x)) continue;
+      const from = x;
+      while (x + 1 < modules.size && modules.get(y, x + 1)) x++;
+      d += `M${from} ${y}h${x - from + 1}v1H${from}z`;
+    }
+  }
+  return { d, size: modules.size };
+}
+
+const PROOF_POINTS = [
+  { icon: Link2, t: "Catatan saling mengunci", d: "Setiap catatan baru mengikat catatan sebelumnya. Jika satu angka diubah, segel langsung rusak." },
+  { icon: Lock, t: "Hasil suara warga tersegel", d: "Begitu pemilihan selesai dikunci, urutan usulan warga tidak dapat diubah lagi." },
+  { icon: QrCode, t: "Laporan cetak ber-QR", d: "Arahkan kamera HP ke kode QR di kertas laporan untuk mengecek keasliannya." },
+  { icon: ShieldCheck, t: "Privasi keluarga terjaga", d: "Sistem sama sekali tidak meminta atau menyimpan NIK maupun nomor Kartu Keluarga." },
+];
+
 export function VerifySection() {
-  const chain = [
-    { seq: 4, tag: "Catatan #4", hash: "9f2c41ab…7e10d2", label: "Hasil suara warga dikunci" },
-    { seq: 7, tag: "Catatan #7", hash: "c04be917…a3f9c8", label: "Alasan perubahan anggaran diisi" },
-    { seq: 9, tag: "Catatan #9", hash: "5d1e0c72…bb4a61", label: "Laporan Berita Acara resmi terbit" },
+  const { proposals, items, rows, summary } = caseSnapshot("sukamaju-2026");
+  const changed = rows.find((r) => r.diffStatus === "MODIFIED");
+  const before = proposals.find((p) => p.id === changed?.v1Id);
+  const after = items.find((i) => i.id === changed?.v2Id);
+  const qr = verifyQr();
+  const badge = (
+    <span className="inline-flex items-center gap-1 rounded-full bg-ok-50 px-2.5 py-0.5 text-xs font-semibold whitespace-nowrap text-ok">
+      <Check className="size-3" strokeWidth={3} /> asli &amp; aman
+    </span>
+  );
+  const seal = (hash: string) => (
+    <p className="text-xs whitespace-nowrap text-muted">
+      <span className="max-sm:hidden">Kode segel</span>
+      <span className="sm:hidden">Segel</span> <span className="font-mono text-sky-700">{hash}</span>
+    </p>
+  );
+  const cards: StackCard[] = [
+    {
+      seq: 4,
+      title: "Hasil suara warga dikunci",
+      badge,
+      footer: seal("9f2c41ab…7e10d2"),
+      body: (
+        <>
+          <p className="text-sm text-muted">Tiga pilihan teratas warga</p>
+          <ol className="mt-1 divide-y divide-line">
+            {proposals.slice(0, 3).map((p, i) => (
+              <li key={p.id} className="grid grid-cols-[1.5rem_1fr_auto] items-center gap-x-2 py-2.5 text-sm sm:py-3 sm:text-base">
+                <span className="num font-bold text-sky-700">{i + 1}</span>
+                <span className="font-semibold">{p.title}</span>
+                <span className="num whitespace-nowrap text-muted">{p.qvTotalVotes} suara</span>
+              </li>
+            ))}
+          </ol>
+        </>
+      ),
+    },
+    {
+      seq: 7,
+      title: "Alasan perubahan anggaran diisi",
+      badge,
+      footer: seal("c04be917…a3f9c8"),
+      body: (
+        <>
+          <p className="text-sm text-muted">{before?.title}</p>
+          <p className="num mt-2 flex flex-wrap items-center gap-x-3 gap-y-1 font-bold tracking-tight">
+            <span className="text-lg text-muted line-through">
+              <span className="sr-only">dari </span>
+              {formatRupiah(before?.estBudget)}
+            </span>
+            <ArrowRight aria-hidden className="size-5 text-sky-700" />
+            <span className="text-2xl sm:text-3xl">
+              <span className="sr-only">menjadi </span>
+              {formatRupiah(after?.finalBudget)}
+            </span>
+          </p>
+          <p className="mt-4 text-sm leading-relaxed text-ink-soft sm:text-base sm:leading-relaxed">
+            Biaya yang berubah wajib diberi alasan tertulis. Alasannya ikut tersegel di catatan ini.
+          </p>
+        </>
+      ),
+    },
+    {
+      seq: 9,
+      title: "Laporan Berita Acara resmi terbit",
+      badge,
+      footer: seal("5d1e0c72…bb4a61"),
+      body: (
+        <>
+          <dl className="grid grid-cols-2 gap-x-3 gap-y-2 text-sm sm:gap-x-9 sm:text-base">
+            {(["MATCHED", "MODIFIED", "DROPPED", "INJECTED"] as const).map((status) => (
+              <div key={status} className="flex gap-3 max-sm:flex-row-reverse max-sm:justify-end max-sm:gap-2 sm:justify-between">
+                <dt className="text-muted">{DIFF_STATUS_LABELS[status]}</dt>
+                <dd className="num font-semibold whitespace-nowrap">
+                  {summary.counts[status]}<span className="max-sm:sr-only"> {status === "INJECTED" ? "kegiatan" : "usulan"}</span>
+                </dd>
+              </div>
+            ))}
+          </dl>
+          <div className="mt-5 flex items-center gap-4 sm:gap-6">
+            <svg role="img" aria-label="Kode QR halaman cek keaslian laporan" viewBox={`0 0 ${qr.size} ${qr.size}`} shapeRendering="crispEdges" className="size-22 shrink-0 sm:size-32">
+              <path d={qr.d} fill="currentColor" />
+            </svg>
+            <div>
+              <p className="font-semibold sm:text-lg sm:leading-snug">Arahkan kamera HP ke kode ini</p>
+              <p className="mt-1 text-sm leading-relaxed text-muted">Halaman cek keaslian laporan langsung terbuka.</p>
+            </div>
+          </div>
+        </>
+      ),
+    },
   ];
   return (
-    <section id="verifikasi" className="relative isolate scroll-mt-6 bg-ink">
+    // overflow-x-clip: kartu yang bergeser keluar tidak melebarkan halaman.
+    <section id="verifikasi" className="relative isolate scroll-mt-6 overflow-x-clip bg-ink">
       <Image src={PHOTOS.kawasanInti} alt="" fill sizes="100vw" className="-z-10 object-cover" />
-      <div className="absolute inset-0 -z-10 bg-[linear-gradient(90deg,rgb(11_31_51/0.92)_0%,rgb(11_31_51/0.78)_45%,rgb(19_90_133/0.35)_100%)]" />
+      <div className="absolute inset-0 -z-10 bg-ink/75" />
       {/* Lanjutan gradasi dari video "Pembagian tugas" di atasnya: mulai dari ink yang sama lalu membuka ke foto. */}
       <div aria-hidden className="fade-ink-down absolute inset-x-0 top-0 -z-10 h-[45svh]" />
       <SectionCurve edge="bottom" shape="wave" className="text-cloud" />
-      <div className="gutter grid grid-cols-1 items-center gap-8 py-20 text-white md:min-h-svh md:gap-12 md:py-36 lg:grid-cols-12">
+      <div className="gutter grid grid-cols-1 items-center gap-10 py-20 text-white md:py-28 lg:min-h-svh lg:grid-cols-12 lg:gap-12 lg:pt-16 lg:pb-28">
         <div className="lg:col-span-6">
           <Eyebrow tone="dark">Keamanan catatan</Eyebrow>
-          <h2 className="mt-5 text-[clamp(2rem,4.6vw,4rem)] leading-[1.02] font-bold tracking-[-0.035em] text-balance">
+          <h2 className="mt-4 text-[clamp(2rem,3.5vw,3.5rem)] leading-[1.06] font-bold tracking-[-0.035em] text-balance">
             Setiap perubahan tercatat rapi dan tidak bisa diubah diam-diam.
           </h2>
-          {/* HP: satu panel berisi empat baris; mulai sm: empat kartu */}
-          <ul className="mt-6 grid divide-y divide-white/15 rounded-2xl bg-white/[0.07] px-4 ring-1 ring-white/15 sm:mt-8 sm:grid-cols-2 sm:gap-4 sm:divide-y-0 sm:bg-transparent sm:px-0 sm:ring-0">
-            {[
-              { icon: Link2, t: "Catatan saling mengunci", d: "Setiap catatan baru mengikat catatan sebelumnya. Jika satu angka diubah, segel langsung rusak." },
-              { icon: Lock, t: "Hasil suara warga tersegel", d: "Begitu pemilihan selesai dikunci, urutan usulan warga tidak dapat diubah lagi." },
-              { icon: QrCode, t: "Laporan cetak ber-QR", d: "Arahkan kamera HP ke kode QR di kertas laporan untuk mengecek keasliannya." },
-              { icon: ShieldCheck, t: "Privasi keluarga terjaga", d: "Sistem sama sekali tidak meminta atau menyimpan NIK maupun nomor Kartu Keluarga." },
-            ].map(({ icon: Icon, t, d }) => (
-              <li key={t} className="grid grid-cols-[1.25rem_1fr] gap-x-3 py-3.5 sm:block sm:rounded-2xl sm:bg-white/[0.07] sm:p-5 sm:ring-1 sm:ring-white/15">
-                <Icon className="row-span-2 mt-0.5 size-5 text-sky-300 sm:mt-0" />
-                <p className="font-semibold sm:mt-3">{t}</p>
-                <p className="mt-0.5 text-sm sm:mt-1 leading-relaxed text-white/70">{d}</p>
+          {/* HP: satu panel berisi empat baris; mulai sm: dua kolom tanpa kotak */}
+          <ul className="mt-6 grid divide-y divide-white/15 rounded-2xl bg-white/[0.07] px-4 ring-1 ring-white/15 sm:mt-8 sm:grid-cols-2 sm:gap-x-10 sm:gap-y-7 sm:divide-y-0 sm:bg-transparent sm:px-0 sm:ring-0">
+            {PROOF_POINTS.map(({ icon: Icon, t, d }) => (
+              <li key={t} className="grid grid-cols-[1.25rem_1fr] content-start gap-x-3 py-3.5 sm:gap-x-2.5 sm:py-0">
+                <Icon className="mt-0.5 size-5 text-sky-300 max-sm:row-span-2" />
+                <p className="font-semibold">{t}</p>
+                <p className="mt-0.5 text-sm leading-relaxed text-white/80 sm:col-span-2 sm:mt-1.5">{d}</p>
               </li>
             ))}
           </ul>
@@ -455,27 +563,8 @@ export function VerifySection() {
             </ButtonLink>
           </div>
         </div>
-        <div className="flex flex-col gap-0 lg:col-span-5 lg:col-start-8">
-          {chain.map((c, i) => (
-            <div key={c.seq} className="flex flex-col items-stretch">
-              <div className="rounded-2xl bg-white px-4 py-3.5 text-ink shadow-lift sm:p-5">
-                <div className="flex items-center justify-between">
-                  <span className="text-xs font-semibold text-muted">{c.tag}</span>
-                  <span className="inline-flex items-center gap-1 rounded-full bg-ok-50 px-2 py-0.5 text-xs font-semibold text-ok">
-                    <Check className="size-3" strokeWidth={3} /> asli &amp; aman
-                  </span>
-                </div>
-                <p className="mt-1 font-semibold sm:mt-2">{c.label}</p>
-                <p className="mt-1 font-mono text-xs text-sky-700">Kode segel: {c.hash}</p>
-              </div>
-              {i < chain.length - 1 ? (
-                <div className="relative flex h-4 items-center justify-center sm:h-10">
-                  <span className="h-full w-px bg-white/40" />
-                  <span className="absolute left-1/2 ml-3 text-xs text-white/75 max-sm:hidden">terkunci ke catatan berikutnya ↓</span>
-                </div>
-              ) : null}
-            </div>
-          ))}
+        <div className="w-full max-w-[40rem] max-lg:mx-auto lg:col-span-6 lg:justify-self-end">
+          <RecordStack cards={cards} />
         </div>
       </div>
     </section>
