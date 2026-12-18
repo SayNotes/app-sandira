@@ -11,3 +11,4 @@ Foto pendukung wilayah desa/kelurahan diambil dari Wikimedia Commons dan diperke
 | perawatan-saluran.webp | Gotong Royong Membersihkan Sungai.jpg | Galeri ega | CC BY-SA 4.0 | https://commons.wikimedia.org/wiki/File:Gotong_Royong_Membersihkan_Sungai.jpg |
 | musyawarah-warga.webp | Rapat di Balai Desa.jpg | Agus Sis | CC BY-SA 4.0 | https://commons.wikimedia.org/wiki/File:Rapat_di_Balai_Desa.jpg |
 | pengurus-desa.webp | Pelatihan Pra Tugas Patriot Desa Jawa Barat 2024.jpg | Patriot Desa Jawa Barat | CC0 | https://commons.wikimedia.org/wiki/File:Pelatihan_Pra_Tugas_Patriot_Desa_Jawa_Barat_2024.jpg |
+| arsip-catatan-hd.webp | CICR-ICRC-PublicArchives HQ-Geneva RomanDeckert09062020.jpg | RomanDeckert | CC BY-SA 4.0 | https://commons.wikimedia.org/wiki/File:CICR-ICRC-PublicArchives_HQ-Geneva_RomanDeckert09062020.jpg |

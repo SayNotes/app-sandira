@@ -18,7 +18,7 @@ import {
   Vote,
 } from "lucide-react";
 import { DIFF_STATUS_LABELS } from "@sandira/shared/enums";
-import { AERIAL_VIDEO, ALUR_PHOTOS, CASE_PHOTOS, DESA_PHOTOS, PHOTOS } from "@/lib/media";
+import { AERIAL_VIDEO, ALUR_PHOTOS, CASE_PHOTOS, DESA_PHOTOS } from "@/lib/media";
 import { getAppBaseUrl } from "@/lib/env";
 import { caseSnapshot, type CaseSlug } from "@/lib/case-snapshot";
 import { formatPct, formatRupiah, formatRupiahShort } from "@/lib/format";
@@ -533,7 +533,7 @@ export function VerifySection() {
   return (
     // overflow-x-clip: kartu yang bergeser keluar tidak melebarkan halaman.
     <section id="verifikasi" className="relative isolate scroll-mt-6 overflow-x-clip bg-ink">
-      <Image src={PHOTOS.kawasanInti} alt="" fill sizes="100vw" className="-z-10 object-cover" />
+      <Image src={DESA_PHOTOS.arsipCatatan} alt="" fill sizes="100vw" className="-z-10 object-cover" />
       <div className="absolute inset-0 -z-10 bg-ink/75" />
       {/* Lanjutan gradasi dari video "Pembagian tugas" di atasnya: mulai dari ink yang sama lalu membuka ke foto. */}
       <div aria-hidden className="fade-ink-down absolute inset-x-0 top-0 -z-10 h-[45svh]" />
