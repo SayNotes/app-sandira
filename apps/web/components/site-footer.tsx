@@ -26,7 +26,7 @@ export function SiteFooter() {
     <footer className="footer-dome bg-sky-700 text-white">
       <div className="gutter grid grid-cols-2 gap-x-6 gap-y-9 pt-20 pb-10 md:grid-cols-12 md:gap-12 md:pt-40">
         <div className="col-span-2 md:col-span-6">
-          <Link href="/" className="flex items-center gap-3 text-lg font-bold">
+          <Link href="/" className="flex items-center gap-3 text-lg font-bold transition hover:text-scarlet-300 focus-visible:text-scarlet-300">
             <LogoMark tone="light" /> Sandira
           </Link>
           <p className="mt-4 max-w-sm text-sm leading-relaxed text-white/85">
@@ -39,7 +39,7 @@ export function SiteFooter() {
             <ul className="mt-4 flex flex-col gap-2.5 text-sm">
               {col.links.map((l) => (
                 <li key={l.href}>
-                  <Link href={l.href} className="text-white/80 transition hover:text-white">
+                  <Link href={l.href} className="text-white/80 transition hover:text-scarlet-300 focus-visible:text-scarlet-300">
                     {l.label}
                   </Link>
                 </li>
