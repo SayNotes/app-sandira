@@ -10,5 +10,5 @@ Foto pendukung wilayah desa/kelurahan diambil dari Wikimedia Commons dan diperke
 | gotong-royong-desa.webp | Gotong Royong, Kerja Tanpa Pamrih.jpg | Adyagustian | CC BY-SA 4.0 | https://commons.wikimedia.org/wiki/File:Gotong_Royong,_Kerja_Tanpa_Pamrih.jpg |
 | perawatan-saluran.webp | Gotong Royong Membersihkan Sungai.jpg | Galeri ega | CC BY-SA 4.0 | https://commons.wikimedia.org/wiki/File:Gotong_Royong_Membersihkan_Sungai.jpg |
 | musyawarah-warga.webp | Rapat di Balai Desa.jpg | Agus Sis | CC BY-SA 4.0 | https://commons.wikimedia.org/wiki/File:Rapat_di_Balai_Desa.jpg |
-| pengurus-desa.webp | Working on a laptop outdoors (Unsplash).jpg | Alejandro Escamilla | CC0 | https://commons.wikimedia.org/wiki/File:Working_on_a_laptop_outdoors_(Unsplash).jpg |
+| pengurus-desa.webp | Musdes Penetapan Rencana Kerja Pembangunan Desa Beluk 2020.jpg | Jayengrono | CC BY-SA 4.0 | https://commons.wikimedia.org/wiki/File:Musdes_Penetapan_Rencana_Kerja_Pembangunan_Desa_Beluk_2020.jpg |
 | arsip-catatan-hd.webp | CICR-ICRC-PublicArchives HQ-Geneva RomanDeckert09062020.jpg | RomanDeckert | CC BY-SA 4.0 | https://commons.wikimedia.org/wiki/File:CICR-ICRC-PublicArchives_HQ-Geneva_RomanDeckert09062020.jpg |
