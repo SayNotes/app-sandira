@@ -35,7 +35,7 @@ export const AERIAL_VIDEO = {
 export const DEMO_VIDEO = {
   youtubeId: "8w7E624Q4AQ",
   title: "Video demo Sandira",
-  poster: "/images/demo-sampul.jpg",
+  poster: "/images/demo-sampul-v2.jpg",
   durationLabel: "6:10",
   durationText: "6 menit 10 detik",
 } as const;
