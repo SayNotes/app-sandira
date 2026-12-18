@@ -1,6 +1,5 @@
 "use client";
 
-import Image from "next/image";
 import Link from "next/link";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { createPortal } from "react-dom";
@@ -16,11 +15,6 @@ const LINKS = [
   { href: "/c/sukamaju-2026", label: "Contoh Desa Sukamaju", note: "Lihat anggaran tahun 2026" },
   { href: "/verifikasi/laporan", label: "Cek Keaslian Laporan", note: "Pastikan laporan yang Anda terima asli" },
   { href: "/admin", label: "Halaman Pengurus Desa", note: "Kelola musyawarah & cetak kartu kode" },
-];
-
-const PHOTOS = [
-  { src: "/images/desa/musyawarah-warga.webp", alt: "Warga desa bermusyawarah" },
-  { src: "/images/desa/gotong-royong-desa.webp", alt: "Warga desa bergotong royong" },
 ];
 
 /* Panel menyapu dari bawah saat dibuka dan menghilang ke atas saat ditutup. */
@@ -190,8 +184,8 @@ export function MenuButton({ tone = "light" }: { tone?: "light" | "dark" }) {
                   </button>
                 </div>
 
-                <div className="gutter grid flex-1 items-center gap-10 py-8 lg:grid-cols-12">
-                  <nav aria-label="Daftar halaman" className="lg:col-span-8">
+                <div className="gutter flex flex-1 items-center py-8">
+                  <nav aria-label="Daftar halaman" className="w-full">
                     <ul className="border-t border-white/20">
                       {LINKS.map((l, i) => (
                         <li key={l.href} className="border-b border-white/20" style={reveal(380 + i * 60)}>
@@ -213,18 +207,6 @@ export function MenuButton({ tone = "light" }: { tone?: "light" | "dark" }) {
                       ))}
                     </ul>
                   </nav>
-
-                  <div className="hidden gap-5 lg:col-span-4 lg:flex lg:flex-col">
-                    {PHOTOS.map((p, i) => (
-                      <figure
-                        key={p.src}
-                        className="relative aspect-[4/3] overflow-hidden rounded-2xl"
-                        style={reveal(520 + i * 90, "scale(0.8)")}
-                      >
-                        <Image src={p.src} alt={p.alt} fill sizes="30vw" className="object-cover transition duration-700 hover:scale-105" />
-                      </figure>
-                    ))}
-                  </div>
                 </div>
 
                 <div className="gutter flex flex-wrap items-end justify-between gap-6 pt-2 pb-8" style={reveal(640, "translateY(14px)")}>
