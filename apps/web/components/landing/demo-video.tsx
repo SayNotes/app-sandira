@@ -45,10 +45,10 @@ export function DemoVideo({ className, sizes }: { className?: string; sizes: str
       className={cx(BOX, "group cursor-pointer", className)}
     >
       <Image src={DEMO_VIDEO.poster} alt="" fill sizes={sizes} quality={85} className="object-cover" />
-      {/* Ukurannya ikut lebar sampul dan letaknya di celah antara judul dan gambar aplikasi, jadi tidak menutupi tulisan. */}
+      {/* Ukurannya ikut lebar sampul dan letaknya di bukit kosong antara warga dan bendera, jadi tidak menutupi tulisan. */}
       <span
         aria-hidden
-        className="absolute top-1/2 left-[48.5%] grid aspect-square w-[11%] max-w-20 -translate-x-1/2 -translate-y-1/2 place-items-center rounded-full bg-scarlet text-white shadow-[0_12px_30px_-6px_rgb(176_25_29/0.6)] ring-4 ring-white/70 transition duration-300 group-hover:scale-110 motion-reduce:transition-none"
+        className="absolute top-[73%] left-[57%] grid aspect-square w-[11%] max-w-20 -translate-x-1/2 -translate-y-1/2 place-items-center rounded-full bg-scarlet text-white shadow-[0_12px_30px_-6px_rgb(176_25_29/0.6)] ring-4 ring-white/70 transition duration-300 group-hover:scale-110 motion-reduce:transition-none"
       >
         <Play className="ml-[6%] size-[42%] fill-current" />
       </span>
