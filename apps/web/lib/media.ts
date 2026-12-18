@@ -44,8 +44,8 @@ export const DEMO_VIDEO = {
 export const ALUR_PHOTOS = {
   tahap2PilihPrioritas: "/images/alur/tahap-2-pilih-prioritas.webp",
   tahap3CatatHasil: "/images/alur/tahap-3-catat-hasil.webp",
-  tahap4TelaahAnggaran: "/images/alur/tahap-4-telaah-anggaran.webp",
-  tahap5LaporanResmi: "/images/alur/tahap-5-laporan-resmi.webp",
+  tahap4CekDokumen: "/images/alur/tahap-4-cek-dokumen.webp",
+  tahap5PengumumanResmi: "/images/alur/tahap-5-pengumuman-resmi.webp",
 } as const;
 
 /** Foto wilayah desa/kelurahan & aktivitas warga dari Wikimedia Commons di /public/images/desa. Kredit: /public/images/desa/CREDITS.md */

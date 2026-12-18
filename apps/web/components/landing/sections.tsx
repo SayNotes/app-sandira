@@ -78,7 +78,7 @@ const FLOW = [
     title: "Dibandingkan dengan anggaran akhir",
     desc: "Saat anggaran desa selesai disusun, sistem langsung menunjukkan usulan mana yang disetujui, berubah biaya, atau dicoret.",
     actor: "Perangkat Desa",
-    photo: ALUR_PHOTOS.tahap4TelaahAnggaran,
+    photo: ALUR_PHOTOS.tahap4CekDokumen,
     icon: GitCompareArrows,
   },
   {
@@ -86,7 +86,7 @@ const FLOW = [
     title: "Laporan resmi & alasan terbuka",
     desc: "Setiap usulan yang dicoret atau berubah biaya wajib diberi alasan tertulis, lalu diumumkan dalam laporan resmi ber-QR.",
     actor: "Pengurus Desa",
-    photo: ALUR_PHOTOS.tahap5LaporanResmi,
+    photo: ALUR_PHOTOS.tahap5PengumumanResmi,
     icon: FileCheck2,
   },
 ];
