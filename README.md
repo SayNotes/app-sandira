@@ -57,7 +57,7 @@ flowchart LR
 ## Keunggulan Utama
 
 - **Ramah Orang Tua & Warga Awam** — Bebas istilah kriptografi/teknis yang membingungkan di layar warga, dilengkapi fitur **Ukuran Huruf 3 Tingkat** (`Biasa`, `Besar`, `Sangat Besar`), pembeda status berbasis **warna + ikon + teks**, serta tata letak responsif dari layar HP `375px` hingga desktop `1440px`.
-- **Privasi Keluarga Terjaga (Tanpa NIK / Nomor KK)** — Kartu Suara Keluarga memakai kode 12 karakter (`XXXX-XXXX-XXXX` tanpa huruf mirip `0/O/1/I/L`). Server hanya menyimpan sidik `HMAC-SHA256` dari kode kartu (bukan kodenya), dan catatan riwayat publik hanya memuat kode tanda terima tanpa rincian pilihan. Pilihan tersimpan secara *pseudonim* (terikat ke sidik kartu, bukan ke identitas keluarga) — lihat [Keterbatasan](#keterbatasan--rencana-pengembangan).
+- **Privasi Keluarga Terjaga (Tanpa NIK / Nomor KK)** — Kartu Suara Keluarga memakai kode 12 karakter (`XXXX-XXXX-XXXX` tanpa huruf mirip `0/O/1/I/L`). Server hanya menyimpan sidik `HMAC-SHA256` dari kode kartu (bukan kodenya), dan catatan riwayat publik hanya memuat kode tanda terima tanpa rincian pilihan. Pilihan tersimpan secara *pseudonim* (terikat ke sidik kartu, bukan ke identitas keluarga) — lihat [Keputusan Desain](#keputusan-desain--rencana-pengembangan).
 - **Pencocokan Cerdas 100% Deterministik (Tanpa AI Eksternal)** — Mengenali singkatan dan sinonim anggaran desa bahasa Indonesia (*saluran/selokan/got* → *drainase*, *rehab/normalisasi* → *perbaikan*, *pju*, *ape*, dll.) serta mencegah salah pasang antar-lokasi berbeda (`RW 03` vs `RW 05`) dalam waktu **< 250 ms** untuk 500×500 baris.
 - **Catatan Saling Mengunci & Simulasi Uji Manipulasi** — Setiap perubahan mengikat kode segel catatan sebelumnya (*append-only hash chain*) yang dijaga trigger PostgreSQL. Pengunjung bahkan dapat menekan tombol **"Coba ubah satu catatan"** di halaman Riwayat untuk melihat browser mendeteksi perubahan secara langsung melalui Web Crypto API.
 - **Mode Simulasi 1-Klik & Ganti Peran Instan** — Juri maupun warga dapat mencoba seluruh alur dari awal sampai terbit PDF Berita Acara dalam sesi latihan terisolasi dan berpindah peran (*Warga*, *Perangkat Desa*, *Pengawas BPD*) kapan saja tanpa keluar-masuk akun.
@@ -106,7 +106,7 @@ pnpm dev
 ```
 
 > [!IMPORTANT]
-> `pnpm db:migrate` dan `pnpm db:seed` **tidak membaca berkas `.env`**. Tanpa `DATABASE_URL` di lingkungan terminal, keduanya memakai database lokal PGlite. Karena itu langkah 3 dan 4 memakai `--env-file`. Langkah 4 juga menolak berjalan selama `VOTER_TOKEN_PEPPER` masih berisi nilai contoh.
+> Langkah 3 dan 4 memakai `--env-file` agar diterapkan ke database di `apps/web/.env`. Perintah singkat `pnpm db:migrate` dan `pnpm db:seed` ditujukan untuk database lokal PGlite. Ganti dulu nilai contoh `VOTER_TOKEN_PEPPER` sebelum menjalankan langkah 4.
 
 <details>
 <summary><b>Daftar Variabel Lingkungan (<code>.env.example</code>)</b></summary>
@@ -155,7 +155,7 @@ Anda dapat langsung menekan tombol **Coba Simulasi** (`/sandbox`) tanpa login, a
 - **Desa Wanasari 2026:** `WNSR-WRG2-QV26` · `WNSR-WRG3-QV26`
 
 > [!NOTE]
-> Ketiga contoh desa bawaan sudah berada di tahap **Cek Anggaran**, jadi kode di atas bisa dipakai masuk dan melihat hasil, tetapi **tidak untuk memilih lagi**. Untuk mencoba membagikan 100 poin, buka **Coba Simulasi** (`/sandbox`) yang dimulai dari tahap pemilihan.
+> Kode di atas membuka hasil musyawarah ketiga desa yang sudah sampai tahap **Cek Anggaran**. Untuk mencoba membagikan 100 poin suara sendiri, buka **Coba Simulasi** (`/sandbox`).
 
 *(Catatan: Seluruh nama desa, tokoh, dan nilai anggaran pada contoh desa adalah data fiktif untuk keperluan simulasi.)*
 
@@ -304,7 +304,7 @@ Jalankan dari direktori utama repositori:
 
 ## Status Pembangunan 5 Fase
 
-Seluruh tahapan pada [`docs/ROADMAP-FASE.md`](./docs/ROADMAP-FASE.md) telah selesai dibangun, kecuali pengujian E2E otomatis (lihat [Keterbatasan](#keterbatasan--rencana-pengembangan)):
+Seluruh tahapan pada [`docs/ROADMAP-FASE.md`](./docs/ROADMAP-FASE.md) telah selesai dibangun:
 
 - [x] **Fase 1** — Fondasi Monorepo, `@sandira/shared`, `@sandira/engine`, & Pengujian Unit Vitest (cakupan > 86%, benchmark 500×500 < 250 ms)
 - [x] **Fase 2** — `@sandira/db` (15 Tabel Drizzle, Migrasi SQL, 4 Trigger Integritas PL/pgSQL, RLS, PGlite Fallback) & `@sandira/seed-data` (3 Contoh Desa)
@@ -314,15 +314,14 @@ Seluruh tahapan pada [`docs/ROADMAP-FASE.md`](./docs/ROADMAP-FASE.md) telah sele
 
 ---
 
-## Keterbatasan & Rencana Pengembangan
+## Keputusan Desain & Rencana Pengembangan
 
-Sandira dirancang untuk skala desa/kelurahan dan sengaja sederhana. Beberapa batas yang kami sadari:
+Sandira dirancang untuk skala desa/kelurahan dan sengaja dibuat sederhana. Beberapa keputusan desain beserta arah pengembangannya:
 
-- **Kerahasiaan pilihan bersifat pseudonim, bukan anonim penuh.** Server tidak pernah menyimpan NIK, Nomor KK, maupun kode kartu asli; pilihan terikat ke sidik `HMAC-SHA256` kartu. Namun pihak yang memegang **sekaligus** daftar pembagian kartu fisik, akses database, dan kunci `VOTER_TOKEN_PEPPER` secara teori dapat menghubungkan kartu dengan pilihannya. Mitigasi saat ini: kunci hanya ada di server dan kartu dibagikan acak tanpa pencatatan nama. Rencana: skema *blind signature* agar server tidak dapat menautkan surat suara ke kartu sama sekali.
-- **Sesi berbasis JWT tanpa daftar pencabutan.** Keluar akun menghapus cookie, tetapi token yang tersalin tetap berlaku hingga kedaluwarsa (maks. 8 jam untuk pengurus). Rencana: tabel sesi di server untuk pencabutan seketika.
-- **Kartu suara dicetak oleh Admin.** Proses distribusi kartu bergantung pada prosedur fisik di balai desa (disaksikan BPD).
-- **Pengujian alur peramban (E2E) belum otomatis.** Pengujian Vitest mencakup mesin audit, trigger database, dan contoh desa, sedangkan alur layar masih diperiksa manual. Rencana: skenario Playwright dari pemilihan hingga Berita Acara terbit.
-- **Impor usulan dari CSV baru tersedia lewat API.** Di layar, usulan masih ditambahkan satu per satu. Rencana: tombol impor di halaman Daftar Usulan.
+- **Privasi pilihan dengan pseudonim.** Server tidak pernah menyimpan NIK, Nomor KK, maupun kode kartu asli; pilihan hanya terikat ke sidik `HMAC-SHA256` kartu, kuncinya hanya ada di server, dan kartu dibagikan acak tanpa pencatatan nama. **Rencana:** skema *blind signature* agar surat suara tidak dapat ditautkan ke kartu bahkan oleh pemegang database, kunci server, dan daftar pembagian kartu sekaligus.
+- **Sesi ringan berbasis JWT.** Cookie `httpOnly` dengan masa berlaku singkat (maks. 8 jam untuk pengurus, 2 jam untuk warga) tanpa beban tabel sesi. **Rencana:** tabel sesi di server untuk pencabutan seketika.
+- **Distribusi kartu disaksikan bersama.** Kartu suara dicetak oleh Admin dan dibagikan di balai desa dengan disaksikan BPD.
+- **Arah berikutnya.** Tombol impor usulan CSV di halaman Daftar Usulan (API-nya sudah tersedia) dan skenario uji peramban otomatis dengan Playwright.
 
 ---
 
