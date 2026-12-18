@@ -48,10 +48,11 @@ Jalankan perintah dari root repositori:
 - `pnpm db:generate` — Menghasilkan berkas migrasi SQL Drizzle dari `packages/db/src/schema.ts`.
 - `pnpm db:migrate` — Menerapkan migrasi Drizzle beserta trigger PL/pgSQL & kebijakan RLS (`packages/db/src/triggers.ts`).
 - `pnpm db:seed` — Mengisi akun staf demo, 3 studi kasus, token warga, dan menghasilkan berkas sampel `.csv`/`.xlsx`.
-- `pnpm dev` — Menjalankan aplikasi pengembangan.
+- `pnpm dev` — Menjalankan aplikasi pengembangan (variabel lingkungan dibaca dari `apps/web/.env`, bukan `.env` di root).
 - `pnpm build` — Membangun seluruh paket dan aplikasi produksi.
 
 ### Catatan Koneksi Database (`@sandira/db`)
+- `pnpm db:migrate` dan `pnpm db:seed` tidak membaca berkas `.env`. Untuk database eksternal, pakai perintah `tsx --env-file` di bagian Konfigurasi Lengkap pada `README.md`.
 - Apabila `DATABASE_URL` disetel ke URL PostgreSQL/Supabase nyata (bukan placeholder `projectref`), `getDb()` memakai `postgres.js` dengan `prepare: false` (aman untuk Supabase Transaction Pooler port `6543`).
 - Apabila `DATABASE_URL` kosong di lingkungan pengembangan lokal, `getDb()` otomatis memakai PostgreSQL lokal berbasis `@electric-sql/pglite` di `.data/pglite` serta menerapkan migrasi dan trigger secara otomatis.
 - Saat mengonfigurasi `apps/web/next.config.ts`, cantumkan `@electric-sql/pglite`, `postgres`, `exceljs`, dan `@react-pdf/renderer` pada `serverExternalPackages` agar bundler tidak merusak pemuatan modul Node/WASM.
@@ -90,7 +91,7 @@ Database memiliki 4 trigger aktif (`packages/db/src/triggers.ts`) yang akan mele
 ## 5. Konvensi API, RBAC & Keamanan (`apps/web`)
 
 - **Pemisahan Peran Ketat:** `PERANGKAT` adalah pihak yang diaudit sehingga **dilarang** mengonfirmasi/menolak pasangan diff (`review` & `manual-match` hanya untuk `AUDITOR` dan `ADMIN`). Sebaliknya, pengisian alasan resmi (`reason`) dan unggah V2 hanya untuk `PERANGKAT` dan `ADMIN`. Pemungutan suara QV hanya untuk `WARGA`.
-- **Pemeriksaan Server-Side:** Gunakan `requireRole()` di setiap Route Handler / Server Action; `middleware.ts` hanya untuk pengalihan navigasi dan header, bukan satu-satunya penjaga otorisasi.
+- **Pemeriksaan Server-Side:** Gunakan `requireRole()` di setiap Route Handler / Server Action; `apps/web/proxy.ts` hanya untuk pengalihan navigasi `/admin` (header keamanan diatur di `next.config.ts`), bukan satu-satunya penjaga otorisasi.
 - **Format Respons JSON Standar:**
   - Sukses: `{ "data": ... }` (HTTP `200`/`201`)
   - Galat: `{ "error": { "code": "KODE_GALAT", "message": "Pesan Bahasa Indonesia...", "details": { ... } } }` menggunakan `SandiraError.toResponseBody()` dari `@sandira/shared`.
@@ -107,17 +108,17 @@ Database memiliki 4 trigger aktif (`packages/db/src/triggers.ts`) yang akan mele
 - **Palet Token CSS Wajib** (didefinisikan di `apps/web/app/globals.css` lewat `@theme` Tailwind v4; pakai kelas utilitasnya, jangan menulis hex langsung di komponen):
   - Aksen utama **Sky** `--color-sky: #2C99D6` (gradasi `sky-50` … `sky-900` untuk latar lembut & teks tautan), latar halaman **Cloud** `--color-cloud: #F8FAFC`, permukaan kartu/panel `#FFFFFF`, aksen peringatan **Scarlet** `--color-scarlet: #EB2F33`
   - Teks utama `--color-ink: #0B1F33`, teks sekunder `--color-muted: #5F7186`, garis 1 px `--color-line: #E3E9F0` (`--color-line-strong: #CFD8E3`)
-  - Semantik status diff (hanya dipakai untuk makna status, bukan dekorasi; peta lengkap di `DIFF_STYLE` pada `apps/web/components/ui.tsx`):
-    - `MATCHED` (*Terealisasi*): `--color-ok: #0E8A5F` / latar `#E8F6EF` + ikon centang
-    - `MODIFIED` (*Berubah Pagu*): `--color-warn: #B45309` / latar `#FDF3E4` + ikon tren naik/turun
+  - Semantik status diff (hanya dipakai untuk makna status, bukan dekorasi; peta lengkap di `DIFF_STYLE` pada `apps/web/components/ui.tsx`, label layar di `DIFF_STATUS_LABELS` pada `packages/shared/src/enums.ts`):
+    - `MATCHED` (*Disetujui*): `--color-ok: #0E8A5F` / latar `#E8F6EF` + ikon centang
+    - `MODIFIED` (*Berubah Biaya*): `--color-warn: #B45309` / latar `#FDF3E4` + ikon tren naik/turun
     - `DROPPED` (*Dicoret*): Scarlet `#B0191D` / latar `#FDEEEE` + ikon silang
-    - `INJECTED` (*Sisipan*): `--color-inject: #6D3FD1` / latar `#F1ECFD` + ikon tambah
-    - `OUT_OF_SCOPE` (*Di Luar Lingkup*): `--color-scope: #64748B` / latar `#F1F5F9` + ikon minus
+    - `INJECTED` (*Kegiatan Baru*): `--color-inject: #6D3FD1` / latar `#F1ECFD` + ikon tambah
+    - `OUT_OF_SCOPE` (*Rutin Desa*): `--color-scope: #64748B` / latar `#F1F5F9` + ikon minus
 - **Tipografi:** `Plus Jakarta Sans` untuk teks antarmuka; `JetBrains Mono` dengan `tabular-nums` untuk nominal Rupiah, persentase selisih, kode usulan (`USL-2026-001`), dan hash SHA-256.
 - **Aksesibilitas & Responsivitas:**
   - Status tidak pernah dibedakan dengan warna saja (selalu sertakan **ikon + label teks**).
-  - Rapi tanpa *horizontal scroll* pada lebar layar `375px` hingga `1440px`; `DiffSplitView` berubah dari 2 kolom berdampingan menjadi kartu bertab `V1 / V2` pada layar `< 768px`.
-  - Hormati `prefers-reduced-motion` dan pastikan fokus keyboard (outline `2px` Sky) terlihat jelas serta `CommitDrawer` dapat ditutup dengan `Esc`.
+  - Rapi tanpa *horizontal scroll* pada lebar layar `375px` hingga `1440px`; baris perbandingan (`components/app/views/diff.tsx`) berubah dari 2 kolom berdampingan menjadi bertumpuk (usulan warga di atas, anggaran akhir di bawah) pada layar `< 768px`.
+  - Hormati `prefers-reduced-motion` dan pastikan fokus keyboard (outline `2px` Sky) terlihat jelas serta panel samping (`Drawer` di `components/app/kit.tsx`) dapat ditutup dengan `Esc`.
 
 ---
 

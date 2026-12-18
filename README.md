@@ -10,7 +10,7 @@ Mengawal hasil musyawarah warga agar tidak hilang diam-diam saat anggaran akhir 
 
 [![Next.js 16](https://img.shields.io/badge/Next.js-16.5-0B1F33?logo=next.js)](https://nextjs.org/)
 [![React 19](https://img.shields.io/badge/React-19-2C99D6?logo=react&logoColor=white)](https://react.dev/)
-[![TypeScript Strict](https://img.shields.io/badge/TypeScript-5.8_Strict-3178C6?logo=typescript&logoColor=white)](https://www.typescriptlang.org/)
+[![TypeScript Strict](https://img.shields.io/badge/TypeScript-5.9_Strict-3178C6?logo=typescript&logoColor=white)](https://www.typescriptlang.org/)
 [![Tailwind CSS v4](https://img.shields.io/badge/Tailwind_CSS-v4-06B6D4?logo=tailwindcss&logoColor=white)](https://tailwindcss.com/)
 [![PostgreSQL & Drizzle](https://img.shields.io/badge/PostgreSQL-Drizzle_ORM_%2B_PGlite-336791?logo=postgresql&logoColor=white)](https://orm.drizzle.team/)
 [![SDG 16](https://img.shields.io/badge/UN_SDG_16-Institusi_Transparan_%26_Akuntabel-0E8A5F)](https://sdgs.un.org/goals/goal16)
@@ -46,7 +46,7 @@ flowchart LR
 
 | Tahap | Nama di Layar Warga | Status Sistem | Apa yang Terjadi? |
 | :---: | :--- | :---: | :--- |
-| **01** | **Catat Usulan** | `DRAFT` | Perangkat desa mencatat daftar usulan hasil musyawarah warga beserta bidang, lokasi (`RT/RW/Dusun`), dan perkiraan biaya (atau mengimpor dari CSV). |
+| **01** | **Catat Usulan** | `DRAFT` | Perangkat desa mencatat daftar usulan hasil musyawarah warga beserta bidang, lokasi (`RT/RW/Dusun`), dan perkiraan biaya. |
 | **02** | **Warga Memilih** | `VOTING` | Tiap keluarga (1 KK = 1 kartu kode acak, tanpa NIK/No. KK) membagikan **100 poin suara** ke usulan terpenting. Setiap pemilih menerima **kode tanda terima suara**. |
 | **03** | **Suara Dikunci** | `LOCKED` | Pengurus desa mengunci hasil pemilihan menjadi **Hasil Suara Warga (Commit V1)** bersegel `SHA-256`. Trigger database membekukan urutan dan perolehan suara secara permanen. |
 | **04** | **Cek Anggaran** | `DIFFED` | Perangkat desa mengunggah tabel **Anggaran Akhir Desa (`.csv` / `.xlsx`)**. Mesin pencocokan 3 lapis menyandingkannya dengan usulan warga, Pengawas BPD memeriksa kemiripan nama yang meragukan, dan perangkat desa wajib menulis penjelasan pada tiap perubahan. |
@@ -59,7 +59,7 @@ flowchart LR
 - **Ramah Orang Tua & Warga Awam** — Bebas istilah kriptografi/teknis yang membingungkan di layar warga, dilengkapi fitur **Ukuran Huruf 3 Tingkat** (`Biasa`, `Besar`, `Sangat Besar`), pembeda status berbasis **warna + ikon + teks**, serta tata letak responsif dari layar HP `375px` hingga desktop `1440px`.
 - **Privasi Keluarga Terjaga (Tanpa NIK / Nomor KK)** — Kartu Suara Keluarga memakai kode 12 karakter (`XXXX-XXXX-XXXX` tanpa huruf mirip `0/O/1/I/L`). Server hanya menyimpan sidik `HMAC-SHA256` dari kode kartu (bukan kodenya), dan catatan riwayat publik hanya memuat kode tanda terima tanpa rincian pilihan. Pilihan tersimpan secara *pseudonim* (terikat ke sidik kartu, bukan ke identitas keluarga) — lihat [Keterbatasan](#keterbatasan--rencana-pengembangan).
 - **Pencocokan Cerdas 100% Deterministik (Tanpa AI Eksternal)** — Mengenali singkatan dan sinonim anggaran desa bahasa Indonesia (*saluran/selokan/got* → *drainase*, *rehab/normalisasi* → *perbaikan*, *pju*, *ape*, dll.) serta mencegah salah pasang antar-lokasi berbeda (`RW 03` vs `RW 05`) dalam waktu **< 250 ms** untuk 500×500 baris.
-- **Catatan Saling Mengunci & Simulasi Uji Manipulasi** — Setiap perubahan mengikat kode segel catatan sebelumnya (*append-only hash chain*) yang dijaga trigger PostgreSQL. Pengunjung bahkan dapat mencoba tombol **"Coba simulasi ubah data diam-diam"** di halaman Riwayat untuk melihat browser mendeteksi perubahan secara langsung melalui Web Crypto API.
+- **Catatan Saling Mengunci & Simulasi Uji Manipulasi** — Setiap perubahan mengikat kode segel catatan sebelumnya (*append-only hash chain*) yang dijaga trigger PostgreSQL. Pengunjung bahkan dapat menekan tombol **"Coba ubah satu catatan"** di halaman Riwayat untuk melihat browser mendeteksi perubahan secara langsung melalui Web Crypto API.
 - **Mode Simulasi 1-Klik & Ganti Peran Instan** — Juri maupun warga dapat mencoba seluruh alur dari awal sampai terbit PDF Berita Acara dalam sesi latihan terisolasi dan berpindah peran (*Warga*, *Perangkat Desa*, *Pengawas BPD*) kapan saja tanpa keluar-masuk akun.
 
 ---
@@ -89,18 +89,24 @@ Buka **[http://localhost:3000](http://localhost:3000)** di browser. Saat pertama
 Jika ingin menghubungkan ke PostgreSQL eksternal atau Supabase:
 
 ```bash
-# Salin contoh variabel lingkungan lalu sesuaikan nilainya
-cp .env.example .env
+# 1. Salin contoh variabel lingkungan ke apps/web (Next.js hanya membaca .env dari folder aplikasinya)
+cp .env.example apps/web/.env
 
-# Jalankan migrasi skema + trigger PL/pgSQL & kebijakan RLS
-pnpm db:migrate
+# 2. Sunting apps/web/.env: isi DATABASE_URL & DIRECT_URL, lalu ganti semua nilai "replace-with-..."
+#    Buat nilai acak dengan: openssl rand -base64 48
 
-# Isi data awal 3 contoh desa, akun pengurus demo, & sampel CSV/XLSX
-pnpm db:seed
+# 3. Terapkan skema + trigger PL/pgSQL & kebijakan RLS ke database tersebut
+pnpm --filter @sandira/db exec tsx --env-file=../../apps/web/.env src/migrate.ts
 
-# Jalankan server pengembangan atau build produksi
+# 4. Isi 3 contoh desa, akun pengurus demo, & sampel CSV/XLSX
+pnpm --filter @sandira/seed-data exec tsx --env-file=../../apps/web/.env src/seed.ts
+
+# 5. Jalankan server pengembangan
 pnpm dev
 ```
+
+> [!IMPORTANT]
+> `pnpm db:migrate` dan `pnpm db:seed` **tidak membaca berkas `.env`**. Tanpa `DATABASE_URL` di lingkungan terminal, keduanya memakai database lokal PGlite. Karena itu langkah 3 dan 4 memakai `--env-file`. Langkah 4 juga menolak berjalan selama `VOTER_TOKEN_PEPPER` masih berisi nilai contoh.
 
 <details>
 <summary><b>Daftar Variabel Lingkungan (<code>.env.example</code>)</b></summary>
@@ -134,7 +140,7 @@ Anda dapat langsung menekan tombol **Coba Simulasi** (`/sandbox`) tanpa login, a
 | `tembalang-2026` | **Kelurahan Tembalang 2026** | Pencocokan langsung lewat nomor usulan (`USL-2026-NNN`), hampir seluruh prioritas warga disetujui tanpa kegiatan tambahan baru di luar musyawarah. | Kesesuaian **96,32%** · Tanpa Kegiatan Baru |
 | `wanasari-2026` | **Desa Wanasari 2026** | Penulisan nama kegiatan di anggaran sangat berbeda dari bahasa warga, uji beda lokasi (`RW 02` vs `RW 06`), serta ≥ 3 kegiatan menunggu pemeriksaan BPD & pemasangan manual. | Kesesuaian **74,54%** · ≥ 3 Perlu Dicek BPD |
 
-### Akun Pengurus Desa Demo (`/masuk` → Tab Pengurus Desa)
+### Akun Pengurus Desa Demo (`/masuk` → Tab "Saya petugas")
 
 | Peran di Layar | Kode Peran | Email | Kata Sandi | Tugas Utama |
 | :--- | :---: | :--- | :--- | :--- |
@@ -142,11 +148,14 @@ Anda dapat langsung menekan tombol **Coba Simulasi** (`/sandbox`) tanpa login, a
 | **Perangkat Desa** | `PERANGKAT` | `perangkat@sandira.id` | `Sandira2026!` | Mencatat daftar usulan awal, mengunggah tabel anggaran akhir (`.csv`/`.xlsx`), menulis penjelasan perubahan, menjawab pertanyaan warga. |
 | **Pengawas Desa (BPD)** | `AUDITOR` | `auditor@sandira.id` | `Sandira2026!` | Memeriksa dan memastikan/memisahkan kegiatan yang namanya mirip (55%–79%) serta memasangkan kegiatan secara manual. |
 
-### Kode Kartu Suara Keluarga Demo (`/masuk` → Tab Warga)
+### Kode Kartu Suara Keluarga Demo (`/masuk` → Tab "Saya warga")
 
 - **Desa Sukamaju 2026:** `SKMJ-WRG2-QV26` · `SKMJ-WRG3-QV26` · `SKMJ-WRG4-QV26`
 - **Kelurahan Tembalang 2026:** `TMBG-WRG2-QV26` · `TMBG-WRG3-QV26`
 - **Desa Wanasari 2026:** `WNSR-WRG2-QV26` · `WNSR-WRG3-QV26`
+
+> [!NOTE]
+> Ketiga contoh desa bawaan sudah berada di tahap **Cek Anggaran**, jadi kode di atas bisa dipakai masuk dan melihat hasil, tetapi **tidak untuk memilih lagi**. Untuk mencoba membagikan 100 poin, buka **Coba Simulasi** (`/sandbox`) yang dimulai dari tahap pemilihan.
 
 *(Catatan: Seluruh nama desa, tokoh, dan nilai anggaran pada contoh desa adalah data fiktif untuk keperluan simulasi.)*
 
@@ -167,7 +176,7 @@ Anda dapat langsung menekan tombol **Coba Simulasi** (`/sandbox`) tanpa login, a
 | `/c/[id]/diff` | **Bandingkan** | Skor Kesesuaian Usulan Warga, grafik dana per bidang, tabel sanding berdampingan, panel pemeriksaan BPD, penjelasan resmi berversi, & tanya jawab warga. |
 | `/c/[id]/audit` | **Riwayat Perubahan** | Daftar catatan berantai segel `SHA-256`, pemeriksa keutuhan di browser & server, serta tombol simulasi uji manipulasi data. |
 | `/c/[id]/laporan` | **Berita Acara** | Pratinjau lembar A4 siap cetak, syarat penerbitan, dan unduhan PDF resmi lengkap dengan kode QR pengecekan. |
-| `/verifikasi/laporan` | **Cek Keaslian** | Pemeriksaan mandiri keaslian Berita Acara dari tautan QR atau nomor laporan (`Laporan asli & utuh`, `Asli dengan catatan baru`, atau `Tidak cocok`). |
+| `/verifikasi/laporan` | **Cek Keaslian** | Pemeriksaan mandiri keaslian Berita Acara dari tautan QR atau nomor laporan (`Laporan asli dan belum berubah`, `Laporan asli, tetapi ada catatan baru`, atau `Tidak cocok / perlu diwaspadai`). |
 | `/admin` | **Pengurus Desa** | Pembuatan tahun anggaran desa/kelurahan baru dan pencetakan lembar Kartu Suara Keluarga (KK) ber-QR dalam format PDF. |
 
 ---
@@ -216,7 +225,7 @@ flowchart TD
 ```text
 app-sandira/
 ├── apps/
-│   └── web/                  # Aplikasi Next.js 16 App Router (UI, 39 endpoint API, & PDF Ber-QR)
+│   └── web/                  # Aplikasi Next.js 16 App Router (UI, 40 rute API, & PDF Ber-QR)
 │       ├── app/              # Halaman App Router & API Route Handlers (/api/**)
 │       ├── components/       # Komponen Beranda, Ruang Musyawarah, Laporan PDF, & Ukuran Huruf
 │       └── lib/              # Service layer transaksional, sesi JWT, verifikasi Web Crypto
@@ -288,19 +297,18 @@ Jalankan dari direktori utama repositori:
 | `pnpm lint` | Menjalankan pemeriksaan kode ESLint di seluruh paket dan aplikasi web. |
 | `pnpm test` | Menjalankan rangkaian pengujian unit & integrasi Vitest (`engine`, `db`, `seed-data`). |
 | `pnpm test:coverage` | Menjalankan Vitest beserta laporan cakupan kode V8 (`@sandira/engine` > 86%). |
-| `pnpm test:e2e` | Menjalankan pengujian alur peramban dengan Playwright pada `apps/web`. |
-| `pnpm db:migrate` | Menerapkan migrasi tabel Drizzle, trigger PL/pgSQL, dan kebijakan RLS. |
-| `pnpm db:seed` | Mengisi ulang 3 contoh desa, akun pengurus demo, kartu suara, & sampel CSV/XLSX. |
+| `pnpm db:migrate` | Menerapkan migrasi tabel Drizzle, trigger PL/pgSQL, dan kebijakan RLS ke PGlite lokal, atau ke `DATABASE_URL` yang disetel di terminal. |
+| `pnpm db:seed` | Mengisi 3 contoh desa, akun pengurus demo, kartu suara, & sampel CSV/XLSX. Data yang sudah ada dilewati, tidak ditimpa. |
 
 ---
 
 ## Status Pembangunan 5 Fase
 
-Seluruh tahapan pada [`docs/ROADMAP-FASE.md`](./docs/ROADMAP-FASE.md) telah selesai dibangun dan terverifikasi:
+Seluruh tahapan pada [`docs/ROADMAP-FASE.md`](./docs/ROADMAP-FASE.md) telah selesai dibangun, kecuali pengujian E2E otomatis (lihat [Keterbatasan](#keterbatasan--rencana-pengembangan)):
 
 - [x] **Fase 1** — Fondasi Monorepo, `@sandira/shared`, `@sandira/engine`, & Pengujian Unit Vitest (cakupan > 86%, benchmark 500×500 < 250 ms)
 - [x] **Fase 2** — `@sandira/db` (15 Tabel Drizzle, Migrasi SQL, 4 Trigger Integritas PL/pgSQL, RLS, PGlite Fallback) & `@sandira/seed-data` (3 Contoh Desa)
-- [x] **Fase 3** — Layanan Backend Transaksional, Autentikasi JWT `httpOnly` & RBAC, Simulasi 1-Klik, serta 39 Endpoint API (`apps/web`)
+- [x] **Fase 3** — Layanan Backend Transaksional, Autentikasi JWT `httpOnly` & RBAC, Simulasi 1-Klik, serta 40 Rute API (`apps/web`)
 - [x] **Fase 4** — Antarmuka Beranda, Simulasi, Halaman Masuk, Ringkasan Desa, Daftar Usulan, Pembagian 100 Poin Suara, & Kunci Hasil Suara Warga
 - [x] **Fase 5** — Panduan Unggah Anggaran 3 Langkah, Perbandingan Anggaran Berdampingan, Tanya Jawab & Penjelasan Resmi, Riwayat Berantai Segel, Berita Acara PDF Ber-QR, Halaman Pengurus Desa, Pengatur Ukuran Huruf Lansia & Penyederhanaan Bahasa Warga
 
@@ -313,6 +321,8 @@ Sandira dirancang untuk skala desa/kelurahan dan sengaja sederhana. Beberapa bat
 - **Kerahasiaan pilihan bersifat pseudonim, bukan anonim penuh.** Server tidak pernah menyimpan NIK, Nomor KK, maupun kode kartu asli; pilihan terikat ke sidik `HMAC-SHA256` kartu. Namun pihak yang memegang **sekaligus** daftar pembagian kartu fisik, akses database, dan kunci `VOTER_TOKEN_PEPPER` secara teori dapat menghubungkan kartu dengan pilihannya. Mitigasi saat ini: kunci hanya ada di server dan kartu dibagikan acak tanpa pencatatan nama. Rencana: skema *blind signature* agar server tidak dapat menautkan surat suara ke kartu sama sekali.
 - **Sesi berbasis JWT tanpa daftar pencabutan.** Keluar akun menghapus cookie, tetapi token yang tersalin tetap berlaku hingga kedaluwarsa (maks. 8 jam untuk pengurus). Rencana: tabel sesi di server untuk pencabutan seketika.
 - **Kartu suara dicetak oleh Admin.** Proses distribusi kartu bergantung pada prosedur fisik di balai desa (disaksikan BPD).
+- **Pengujian alur peramban (E2E) belum otomatis.** Pengujian Vitest mencakup mesin audit, trigger database, dan contoh desa, sedangkan alur layar masih diperiksa manual. Rencana: skenario Playwright dari pemilihan hingga Berita Acara terbit.
+- **Impor usulan dari CSV baru tersedia lewat API.** Di layar, usulan masih ditambahkan satu per satu. Rencana: tombol impor di halaman Daftar Usulan.
 
 ---
 
