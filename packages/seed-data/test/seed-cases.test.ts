@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
-import { verifyAuditChain } from "@sandira/engine";
-import { asc, auditLog, createInMemoryTestDb, diffResults, eq } from "@sandira/db";
+import type { StoredReportPayload } from "@sandira/shared";
+import { computeReportHash, verifyAuditChain } from "@sandira/engine";
+import { asc, auditLog, budgetCycles, createInMemoryTestDb, diffResults, eq, reports } from "@sandira/db";
 import { instantiateCaseStudy, seedDatabase } from "../src";
 
 describe("Tiga Studi Kasus Seed Data & Sesi Sandbox (Bagian 16)", () => {
@@ -63,7 +64,48 @@ describe("Tiga Studi Kasus Seed Data & Sesi Sandbox (Bagian 16)", () => {
         expect(verification.valid).toBe(true);
       }
 
-      // 5. Verifikasi sesi sandbox dimulai di status VOTING dengan token demo
+      // 5. Tembalang sudah terbit, dan laporan finalnya lolos pemeriksaan yang sama dengan halaman Cek Keaslian
+      const statusOf = async (cycleId: string) =>
+        (await db.select().from(budgetCycles).where(eq(budgetCycles.id, cycleId)))[0]!.status;
+      expect(await statusOf(tembalang.cycleId)).toBe("PUBLISHED");
+      expect(await statusOf(sukamaju.cycleId)).toBe("DIFFED");
+      expect(await statusOf(wanasari.cycleId)).toBe("DIFFED");
+
+      const tembalangReports = await db
+        .select()
+        .from(reports)
+        .where(eq(reports.cycleId, tembalang.cycleId))
+        .orderBy(asc(reports.generatedAt));
+      expect(tembalangReports.map((r) => r.reportNumber)).toEqual(["BA-SDR-2026-0001", "BA-SDR-2026-0002"]);
+      const final = tembalangReports[1]!;
+      const payload = final.summary as unknown as StoredReportPayload;
+      expect(
+        computeReportHash({
+          reportId: final.id,
+          cycleId: final.cycleId,
+          v1Hash: payload.v1Hash,
+          v2Hash: payload.v2Hash,
+          revision: final.v2Revision,
+          summary: payload.diffSummary,
+          chainHeadHash: final.chainHeadHash,
+          generatedAt: final.generatedAt.toISOString(),
+        }),
+      ).toBe(final.reportHash);
+      expect(payload.diffSummary).toMatchObject({ alignmentScore: 96.32, missingReason: 0, pendingReview: 0 });
+      expect(payload.rows).toHaveLength(tembalangDiffs.length);
+      expect(payload.rows.find((r) => r.status === "DROPPED")?.reason?.tag).toBe("KEWENANGAN_KABUPATEN");
+
+      // Sesudah segel laporan final hanya ada catatan pembuatan laporan itu sendiri ("asli dan belum berubah")
+      const tembalangLogs = await db
+        .select()
+        .from(auditLog)
+        .where(eq(auditLog.cycleId, tembalang.cycleId))
+        .orderBy(asc(auditLog.seq));
+      const head = tembalangLogs.findIndex((l) => l.hash === final.chainHeadHash);
+      expect(tembalangLogs[head]?.action).toBe("CYCLE_PUBLISHED");
+      expect(tembalangLogs.slice(head + 1).map((l) => [l.action, l.entityId])).toEqual([["REPORT_GENERATED", final.id]]);
+
+      // 6. Verifikasi sesi sandbox dimulai di status VOTING dengan token demo
       const sandboxClone = await instantiateCaseStudy(db, {
         slug: "sukamaju-2026",
         targetStage: "VOTING",

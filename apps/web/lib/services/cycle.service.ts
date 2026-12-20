@@ -23,6 +23,7 @@ import {
   desc,
   eq,
   ilike,
+  inArray,
   isNull,
   proposalsV1,
   regions,
@@ -48,6 +49,17 @@ export async function listPublicRegionsWithCycles() {
     .from(budgetCycles)
     .where(isNull(budgetCycles.sandboxSessionId))
     .orderBy(desc(budgetCycles.year), desc(budgetCycles.createdAt));
+
+  // Laporan terbaru tiap desa yang sudah terbit, untuk tombol cek keaslian di halaman verifikasi
+  const publishedIds = cycleRows.filter((c) => c.status === "PUBLISHED").map((c) => c.id);
+  const reportRows =
+    publishedIds.length > 0
+      ? await db
+          .select({ id: reports.id, cycleId: reports.cycleId })
+          .from(reports)
+          .where(inArray(reports.cycleId, publishedIds))
+          .orderBy(desc(reports.generatedAt))
+      : [];
 
   return {
     regions: regionRows.map((r) => ({
@@ -77,6 +89,7 @@ export async function listPublicRegionsWithCycles() {
         v2Hash: c.v2Hash,
         v2Revision: c.v2Revision,
         alignmentScore: c.alignmentScore ? Number(c.alignmentScore) : null,
+        latestReportId: reportRows.find((r) => r.cycleId === c.id)?.id ?? null,
         createdAt: c.createdAt.toISOString(),
       };
     }),

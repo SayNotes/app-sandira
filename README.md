@@ -137,7 +137,7 @@ Anda dapat langsung menekan tombol **Coba Simulasi** (`/sandbox`) tanpa login, a
 | Kode Desa | Wilayah Contoh | Cerita & Skenario Pengujian | Hasil Terukur |
 | :--- | :--- | :--- | :--- |
 | `sukamaju-2026` | **Desa Sukamaju 2026** | Usulan warga prioritas atas dicoret (#2 Posyandu, #4 Talud), biaya jalan tani dipangkas 50%, masuk 2 kegiatan baru tanpa usulan warga, & 1 kegiatan mirip (72%) perlu dicek BPD. | Kesesuaian **62,31%** · Kegiatan Baru **Rp380.000.000** |
-| `tembalang-2026` | **Kelurahan Tembalang 2026** | Pencocokan langsung lewat nomor usulan (`USL-2026-NNN`), hampir seluruh prioritas warga disetujui tanpa kegiatan tambahan baru di luar musyawarah. | Kesesuaian **96,32%** · Tanpa Kegiatan Baru |
+| `tembalang-2026` | **Kelurahan Tembalang 2026** | Pencocokan langsung lewat nomor usulan (`USL-2026-NNN`), hampir seluruh prioritas warga disetujui tanpa kegiatan tambahan baru di luar musyawarah. Berita Acaranya sudah terbit, jadi bisa langsung dicek di `/verifikasi/laporan`. | Kesesuaian **96,32%** · Tanpa Kegiatan Baru |
 | `wanasari-2026` | **Desa Wanasari 2026** | Penulisan nama kegiatan di anggaran sangat berbeda dari bahasa warga, uji beda lokasi (`RW 02` vs `RW 06`), serta ≥ 3 kegiatan menunggu pemeriksaan BPD & pemasangan manual. | Kesesuaian **74,54%** · ≥ 3 Perlu Dicek BPD |
 
 ### Akun Petugas Desa Demo (`/masuk` → Tab "Saya petugas")

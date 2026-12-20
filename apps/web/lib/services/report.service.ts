@@ -4,10 +4,9 @@ import {
   SandiraError,
   type AuditAction,
   type AuditChainEntryInput,
-  type DiffRowViewDto,
-  type DiffSummaryDto,
   type ReportVerificationOutcome,
   type SessionIdentity,
+  type StoredReportPayload,
 } from "@sandira/shared";
 import { computeReportHash, verifyAuditChain } from "@sandira/engine";
 import {
@@ -29,28 +28,6 @@ import { assertCycleWriteAccess } from "../auth/guards";
 import { getReadyDb } from "../db-init";
 import { appendAuditEntryInTx, verifyCycleHashIntegrity } from "./audit.service";
 import { getCyclePolicyDiffView } from "./v2-diff.service";
-
-export interface StoredReportPayload {
-  reportNumber: string;
-  regionName: string;
-  regionType: string;
-  district: string | null;
-  regency: string | null;
-  year: number;
-  v1Hash: string;
-  v1LockedAt: string | null;
-  v2Hash: string;
-  v2Revision: number;
-  ballotCount: number;
-  diffSummary: DiffSummaryDto;
-  rows: DiffRowViewDto[];
-  openClarifications: Array<{
-    id: string;
-    diffTitle: string;
-    question: string;
-    createdAt: string;
-  }>;
-}
 
 export async function generateBeritaAcaraReport(
   cycleId: string,

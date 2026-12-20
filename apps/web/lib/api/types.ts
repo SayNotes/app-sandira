@@ -265,6 +265,8 @@ export interface PublicCycleItem {
   v2Hash: string | null;
   v2Revision: number;
   alignmentScore: number | null;
+  /** Berita Acara terbaru; hanya terisi setelah laporannya terbit. */
+  latestReportId: string | null;
   createdAt: string;
 }
 

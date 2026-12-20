@@ -1,19 +1,29 @@
+import { randomUUID } from "node:crypto";
 import { mkdirSync, writeFileSync } from "node:fs";
 import { resolve } from "node:path";
 import bcrypt from "bcryptjs";
 import ExcelJS from "exceljs";
-import { CREDIT_QUOTA, GENESIS_HASH, type AppRole, type AuditAction } from "@sandira/shared";
+import {
+  CREDIT_QUOTA,
+  GENESIS_HASH,
+  type AppRole,
+  type AuditAction,
+  type DiffRowViewDto,
+  type StoredReportPayload,
+} from "@sandira/shared";
 import {
   computeAuditEntryHash,
   computeDiffSummary,
   computePolicyDiff,
   computeReceiptHash,
+  computeReportHash,
   computeV1Hash,
   computeV2Hash,
   formatVoterToken,
   generateRawVoterToken,
   hashVoterToken,
   rankProposals,
+  requiresOfficialReason,
   sha256Hex,
 } from "@sandira/engine";
 import {
@@ -27,6 +37,7 @@ import {
   isNull,
   proposalsV1,
   regions,
+  reports,
   sandboxSessions,
   users,
   v2Imports,
@@ -66,11 +77,24 @@ export interface InstantiateCaseResult {
   sandboxSessionId: string | null;
   demoVoterToken: string;
   demoVoterTokenHash: string;
-  status: "VOTING" | "DIFFED";
+  status: "VOTING" | "DIFFED" | "PUBLISHED";
   v1Hash: string | null;
   v2Hash: string | null;
   alignmentScore: number | null;
 }
+
+interface AuditStamp {
+  hash: string;
+  createdAt: Date;
+}
+
+type AppendAudit = (
+  action: AuditAction,
+  entityType: string,
+  entityId: string,
+  actorRole: AppRole,
+  payload: Record<string, unknown>,
+) => Promise<AuditStamp>;
 
 /**
  * Menginstansiasi satu studi kasus (baik untuk seed data utama maupun sesi sandbox 1-klik terisolasi)
@@ -80,7 +104,7 @@ export async function instantiateCaseStudy(
   db: SandiraDatabase,
   options: {
     slug: CaseStudyDefinition["slug"];
-    targetStage: "VOTING" | "DIFFED";
+    targetStage: "VOTING" | "DIFFED" | "PUBLISHED";
     isSandbox: boolean;
     pepper?: string;
     createdByUserId?: string | null;
@@ -141,13 +165,7 @@ export async function instantiateCaseStudy(
     let auditSeq = 0;
     let prevHash = GENESIS_HASH;
 
-    const appendAudit = async (
-      action: AuditAction,
-      entityType: string,
-      entityId: string,
-      actorRole: AppRole,
-      payload: Record<string, unknown>,
-    ): Promise<string> => {
+    const appendAudit: AppendAudit = async (action, entityType, entityId, actorRole, payload) => {
       auditSeq += 1;
       const createdAtDate = new Date(now.getTime() + auditSeq * 1000);
       const createdAtIso = createdAtDate.toISOString();
@@ -176,7 +194,7 @@ export async function instantiateCaseStudy(
       });
 
       prevHash = hash;
-      return hash;
+      return { hash, createdAt: createdAtDate };
     };
 
     await appendAudit("CYCLE_CREATED", "budget_cycle", cycleId, "ADMIN", {
@@ -247,7 +265,7 @@ export async function instantiateCaseStudy(
         .set({
           qvTotalVotes: r.qvTotalVotes,
           qvVoterCount: r.qvVoterCount,
-          rankOrder: options.targetStage === "DIFFED" ? r.rankOrder : null,
+          rankOrder: options.targetStage === "VOTING" ? null : r.rankOrder,
         })
         .where(eq(proposalsV1.id, r.id));
     }
@@ -426,30 +444,33 @@ export async function instantiateCaseStudy(
 
     const summary = computeDiffSummary(ranked, diffRows);
 
-    const diffAuditHash = await appendAudit("DIFF_COMPUTED", "budget_cycle", cycleId, "PERANGKAT", {
+    const diffAudit = await appendAudit("DIFF_COMPUTED", "budget_cycle", cycleId, "PERANGKAT", {
       revision,
       alignmentScore: summary.alignmentScore,
       counts: summary.counts,
       injectedTotal: summary.injectedTotal,
     });
 
-    await tx.insert(diffResults).values(
-      diffRows.map((row) => ({
-        cycleId,
-        v2Revision: revision,
-        v1Id: row.v1Id,
-        v2Id: row.v2Id,
-        diffStatus: row.diffStatus,
-        matchMethod: row.matchMethod,
-        matchConfidence: row.matchConfidence,
-        reviewState: row.reviewState,
-        budgetV1: row.budgetV1,
-        budgetV2: row.budgetV2,
-        budgetDelta: row.budgetDelta,
-        deltaPct: row.deltaPct !== null ? row.deltaPct.toFixed(2) : null,
-        auditHash: diffAuditHash,
-      })),
-    );
+    const insertedDiffs = await tx
+      .insert(diffResults)
+      .values(
+        diffRows.map((row) => ({
+          cycleId,
+          v2Revision: revision,
+          v1Id: row.v1Id,
+          v2Id: row.v2Id,
+          diffStatus: row.diffStatus,
+          matchMethod: row.matchMethod,
+          matchConfidence: row.matchConfidence,
+          reviewState: row.reviewState,
+          budgetV1: row.budgetV1,
+          budgetV2: row.budgetV2,
+          budgetDelta: row.budgetDelta,
+          deltaPct: row.deltaPct !== null ? row.deltaPct.toFixed(2) : null,
+          auditHash: diffAudit.hash,
+        })),
+      )
+      .returning();
 
     await tx
       .update(budgetCycles)
@@ -461,18 +482,230 @@ export async function instantiateCaseStudy(
       })
       .where(eq(budgetCycles.id, cycleId));
 
+    // 7. Contoh yang sudah terbit: lengkapi penjelasan lalu terbitkan Berita Acara (DIFFED -> PUBLISHED)
+    if (options.targetStage === "PUBLISHED") {
+      await publishCaseStudy(tx, {
+        caseDef,
+        cycleId,
+        revision,
+        v1Hash,
+        v2Hash,
+        lockedAt,
+        proposals: ranked,
+        items: insertedV2,
+        diffs: insertedDiffs,
+        lastAudit: diffAudit,
+        appendAudit,
+        generatedBy: options.createdByUserId ?? null,
+      });
+    }
+
     return {
       regionId: region!.id,
       cycleId,
       sandboxSessionId,
       demoVoterToken: formattedFirstToken,
       demoVoterTokenHash: firstTokenHash,
-      status: "DIFFED",
+      status: options.targetStage,
       v1Hash,
       v2Hash,
       alignmentScore: summary.alignmentScore,
     };
   });
+}
+
+/**
+ * Melanjutkan studi kasus sampai terbit, dengan urutan yang sama seperti di aplikasi: penjelasan resmi, Berita Acara,
+ * penerbitan, lalu Berita Acara final. Yang final dibuat setelah CYCLE_PUBLISHED supaya segelnya mencakup seluruh
+ * catatan, sehingga hasil cek keasliannya "asli dan belum berubah".
+ */
+async function publishCaseStudy(
+  tx: SandiraDatabase,
+  ctx: {
+    caseDef: CaseStudyDefinition;
+    cycleId: string;
+    revision: number;
+    v1Hash: string;
+    v2Hash: string;
+    lockedAt: Date;
+    proposals: Array<typeof proposalsV1.$inferSelect & { rankOrder: number }>;
+    items: Array<typeof budgetItemsV2.$inferSelect>;
+    diffs: Array<typeof diffResults.$inferSelect>;
+    lastAudit: AuditStamp;
+    appendAudit: AppendAudit;
+    generatedBy: string | null;
+  },
+): Promise<void> {
+  const { caseDef, cycleId, revision, v1Hash, v2Hash, appendAudit } = ctx;
+  const v1ById = new Map(ctx.proposals.map((p) => [p.id, p]));
+  const v2ById = new Map(ctx.items.map((i) => [i.id, i]));
+  let lastAudit = ctx.lastAudit;
+
+  const diffs: typeof ctx.diffs = [];
+  for (const row of ctx.diffs) {
+    if (row.reviewState === "PENDING") {
+      throw new Error(`Contoh ${caseDef.slug} masih punya kegiatan mirip yang belum diperiksa BPD, jadi belum bisa terbit.`);
+    }
+    if (!requiresOfficialReason(row.diffStatus)) {
+      diffs.push(row);
+      continue;
+    }
+    const code = row.v1Id ? v1ById.get(row.v1Id)?.code : undefined;
+    const sourceRow = row.v2Id ? v2ById.get(row.v2Id)?.sourceRow : undefined;
+    const reason =
+      caseDef.proposalsV1.find((p) => p.code === code)?.sampleReason ??
+      caseDef.itemsV2.find((i) => i.sourceRow === sourceRow)?.sampleReason;
+    if (!reason) {
+      throw new Error(`Contoh ${caseDef.slug} belum punya sampleReason untuk ${code ?? `baris anggaran ${sourceRow}`}, jadi belum bisa terbit.`);
+    }
+    lastAudit = await appendAudit("REASON_SET", "diff_result", row.id, "PERANGKAT", {
+      diffId: row.id,
+      version: 1,
+      reasonTag: reason.tag,
+      note: reason.note,
+      link: reason.link ?? null,
+      previousVersion: null,
+    });
+    const [explained] = await tx
+      .update(diffResults)
+      .set({
+        reasonTag: reason.tag,
+        reasonNote: reason.note,
+        reasonLink: reason.link ?? null,
+        reasonVersion: 1,
+        reasonAt: lastAudit.createdAt,
+        auditHash: lastAudit.hash,
+      })
+      .where(eq(diffResults.id, row.id))
+      .returning();
+    diffs.push(explained!);
+  }
+
+  const summary = computeDiffSummary(
+    ctx.proposals,
+    diffs.map((d) => ({ ...d, deltaPct: d.deltaPct !== null ? Number(d.deltaPct) : null })),
+  );
+
+  // Isi & urutan baris sama dengan halaman Bandingkan (getCyclePolicyDiffView di apps/web).
+  const group = (r: DiffRowViewDto) => (r.v1 ? 1 : r.status === "INJECTED" ? 2 : 3);
+  const rows = diffs
+    .map((d): DiffRowViewDto => {
+      const v1 = d.v1Id ? v1ById.get(d.v1Id) : undefined;
+      const v2 = d.v2Id ? v2ById.get(d.v2Id) : undefined;
+      return {
+        id: d.id,
+        status: d.diffStatus,
+        confidence: d.matchConfidence,
+        matchMethod: d.matchMethod,
+        reviewState: d.reviewState,
+        v1: v1
+          ? {
+              id: v1.id,
+              code: v1.code,
+              rank: v1.rankOrder,
+              title: v1.title,
+              category: v1.category,
+              location: v1.locationTag,
+              budget: v1.estBudget,
+              votes: v1.qvTotalVotes,
+              voterCount: v1.qvVoterCount,
+            }
+          : null,
+        v2: v2
+          ? {
+              id: v2.id,
+              sourceRow: v2.sourceRow,
+              refCode: v2.refCode,
+              title: v2.title,
+              category: v2.category,
+              location: v2.locationTag,
+              budget: v2.finalBudget,
+              kind: v2.kind,
+              fundingSource: v2.fundingSource,
+            }
+          : null,
+        delta: d.budgetDelta,
+        deltaPct: d.deltaPct !== null ? Number(d.deltaPct) : null,
+        reason: d.reasonTag
+          ? {
+              tag: d.reasonTag,
+              note: d.reasonNote ?? "",
+              link: d.reasonLink,
+              version: d.reasonVersion,
+              updatedAt: d.reasonAt?.toISOString() ?? null,
+              updatedByName: "Perangkat Desa",
+            }
+          : null,
+        auditHash: d.auditHash,
+        clarificationsOpen: 0,
+      };
+    })
+    .sort((a, b) => {
+      const order = group(a) - group(b);
+      if (order !== 0) return order;
+      if (a.v1 && b.v1) return a.v1.rank - b.v1.rank;
+      if (a.status === "INJECTED") return (b.v2?.budget ?? 0) - (a.v2?.budget ?? 0);
+      return (a.v2?.sourceRow ?? 0) - (b.v2?.sourceRow ?? 0);
+    });
+
+  const createReport = async (seq: number) => {
+    const reportId = randomUUID();
+    const reportNumber = `BA-SDR-${caseDef.year}-${String(seq).padStart(4, "0")}`;
+    const chainHeadHash = lastAudit.hash;
+    const generatedAt = new Date(lastAudit.createdAt.getTime() + 500);
+    const reportHash = computeReportHash({
+      reportId,
+      cycleId,
+      v1Hash,
+      v2Hash,
+      revision,
+      summary,
+      chainHeadHash,
+      generatedAt: generatedAt.toISOString(),
+    });
+    const payload: StoredReportPayload = {
+      reportNumber,
+      regionName: caseDef.region.name,
+      regionType: caseDef.region.type,
+      district: caseDef.region.district,
+      regency: caseDef.region.regency,
+      year: caseDef.year,
+      v1Hash,
+      v1LockedAt: ctx.lockedAt.toISOString(),
+      v2Hash,
+      v2Revision: revision,
+      ballotCount: caseDef.simulatedBallotCount,
+      diffSummary: summary,
+      rows,
+      openClarifications: [],
+    };
+    await tx.insert(reports).values({
+      id: reportId,
+      cycleId,
+      v2Revision: revision,
+      reportNumber,
+      summary: payload as unknown as Record<string, unknown>,
+      reportHash,
+      chainHeadHash,
+      generatedBy: ctx.generatedBy,
+      generatedAt,
+    });
+    lastAudit = await appendAudit("REPORT_GENERATED", "report", reportId, "ADMIN", {
+      reportId,
+      reportNumber,
+      reportHash,
+      v2Revision: revision,
+    });
+  };
+
+  await createReport(1);
+  await tx.update(budgetCycles).set({ status: "PUBLISHED" }).where(eq(budgetCycles.id, cycleId));
+  lastAudit = await appendAudit("CYCLE_PUBLISHED", "budget_cycle", cycleId, "ADMIN", {
+    v1Hash,
+    v2Hash,
+    v2Revision: revision,
+  });
+  await createReport(2);
 }
 
 /**
@@ -550,7 +783,7 @@ export async function seedDatabase(
 
     const instantiated = await instantiateCaseStudy(db, {
       slug: caseDef.slug,
-      targetStage: "DIFFED",
+      targetStage: caseDef.publicStage,
       isSandbox: false,
       pepper,
       createdByUserId: adminUserId,

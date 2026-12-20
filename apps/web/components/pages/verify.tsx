@@ -38,6 +38,7 @@ export function VerifyIndexView() {
   const [query, setQuery] = useState("");
   const [notFound, setNotFound] = useState(false);
   const published = (regions.data?.cycles ?? []).filter((c) => c.status === "PUBLISHED");
+  const example = published.find((c) => c.latestReportId && isDemoRegion(c.regionName, c.district));
 
   return (
     <>
@@ -81,6 +82,14 @@ export function VerifyIndexView() {
             <button type="submit" disabled={!query.trim()} className="inline-flex h-12 items-center justify-center gap-2 rounded-full bg-scarlet px-6 text-sm font-semibold text-white transition hover:bg-scarlet-600 disabled:opacity-50">
               Cek keaslian sekarang <ArrowRight className="size-4" />
             </button>
+            {/* Tempatnya disediakan sejak awal, supaya formulir tidak melompat saat daftar desa selesai dimuat. */}
+            <ButtonLink
+              href={example ? `/verifikasi/laporan/${example.latestReportId}` : "/sandbox"}
+              variant="outline"
+              className={cx("text-sm", regions.isPending && "invisible")}
+            >
+              {example ? "Coba pakai contoh laporan" : "Buat contoh lewat simulasi"}
+            </ButtonLink>
           </form>
         </div>
       </section>
@@ -112,18 +121,28 @@ export function VerifyIndexView() {
           </Card>
         ) : (
           <div className="mt-4 grid gap-4 md:grid-cols-2 xl:grid-cols-3">
-            {published.map((c) => (
-              <Link key={c.id} href={`/c/${c.id}/laporan`} className="group flex flex-col gap-2 rounded-[var(--radius-card)] border border-line bg-white p-5 transition hover:border-ink/30">
-                <p className="font-semibold">
-                  {c.regionName} · {c.year}
-                </p>
-                <p className="text-xs text-muted">Kesesuaian usulan warga {c.alignmentScore !== null ? formatPct(c.alignmentScore) : "—"}</p>
-                {isDemoRegion(c.regionName, c.district) ? <DemoLabel className="text-xs text-ink-soft" /> : null}
-                <span className="mt-2 flex items-center gap-1 text-sm font-semibold text-sky-700">
-                  Lihat Berita Acara <ArrowRight className="size-4 transition group-hover:translate-x-1" />
-                </span>
-              </Link>
-            ))}
+            {published.map((c) => {
+              const demo = isDemoRegion(c.regionName, c.district);
+              return (
+                <div key={c.id} className="flex flex-col gap-2 rounded-[var(--radius-card)] border border-line bg-white p-5">
+                  <p className="font-semibold">
+                    {c.regionName} · {c.year}
+                  </p>
+                  <p className="text-xs text-muted">Kesesuaian usulan warga {c.alignmentScore !== null ? formatPct(c.alignmentScore) : "—"}</p>
+                  {demo ? <DemoLabel className="text-xs text-ink-soft" /> : null}
+                  <div className="mt-2 flex flex-wrap items-center gap-x-4 gap-y-1">
+                    {c.latestReportId ? (
+                      <ButtonLink href={`/verifikasi/laporan/${c.latestReportId}`} variant="dark" size="sm">
+                        {demo ? "Coba cek contoh ini" : "Cek keaslian"}
+                      </ButtonLink>
+                    ) : null}
+                    <Link href={`/c/${c.id}/laporan`} className="inline-flex min-h-10 items-center text-sm font-semibold text-sky-700 hover:underline">
+                      Lihat Berita Acara
+                    </Link>
+                  </div>
+                </div>
+              );
+            })}
           </div>
         )}
       </section>
@@ -232,7 +251,7 @@ export function VerifyReportView({ rid, h }: { rid: string; h: string | null }) 
             <Icon className="size-10" />
           </span>
           <div>
-            <p className="text-xs font-semibold tracking-[0.16em] uppercase opacity-70">Hasil Pengecekan · {report.number}</p>
+            <p className="text-xs font-semibold tracking-[0.16em] uppercase opacity-70">Hasil Pengecekan · <span className="whitespace-nowrap">{report.number}</span></p>
             <h1 className="mt-2 text-[clamp(2.25rem,5vw,4rem)] leading-[1] font-extrabold tracking-[-0.04em]">{o ? o.title : "Sedang memeriksa…"}</h1>
             <p className="mt-3 max-w-2xl text-base leading-relaxed opacity-85">{data?.reason ?? o?.desc}</p>
           </div>

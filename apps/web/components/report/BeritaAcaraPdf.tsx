@@ -12,6 +12,7 @@ import {
   REASON_TAG_LABELS,
   type DiffRowViewDto,
   type DiffStatus,
+  type StoredReportPayload,
 } from "@sandira/shared";
 import {
   formatDateTimeWib,
@@ -21,7 +22,6 @@ import {
   shortenHash,
 } from "@/lib/format";
 import { DEMO_DATA_LABEL, isDemoRegion } from "@/lib/demo";
-import type { StoredReportPayload } from "@/lib/services/report.service";
 
 const styles = StyleSheet.create({
   page: {

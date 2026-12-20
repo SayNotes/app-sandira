@@ -11,6 +11,14 @@ export interface SeedProposalDef {
   proposer: string;
   qvTotalVotes: number;
   qvVoterCount: number;
+  /** Penjelasan resmi bila usulan ini dicoret; wajib ada pada contoh yang sudah terbit. */
+  sampleReason?: SeedReasonDef;
+}
+
+export interface SeedReasonDef {
+  tag: ReasonTag;
+  note: string;
+  link?: string;
 }
 
 export interface SeedV2ItemDef {
@@ -23,11 +31,7 @@ export interface SeedV2ItemDef {
   finalBudget: number;
   kind: ItemKind;
   fundingSource: string;
-  sampleReason?: {
-    tag: ReasonTag;
-    note: string;
-    link?: string;
-  };
+  sampleReason?: SeedReasonDef;
 }
 
 export interface CaseStudyDefinition {
@@ -43,6 +47,8 @@ export interface CaseStudyDefinition {
     ceilingBudget: number;
   };
   year: number;
+  /** Tahap contoh publiknya. PUBLISHED: Berita Acara sudah terbit dan bisa dicek keasliannya. */
+  publicStage: "DIFFED" | "PUBLISHED";
   simulatedBallotCount: number;
   proposalsV1: SeedProposalDef[];
   itemsV2: SeedV2ItemDef[];
@@ -88,6 +94,7 @@ export const CASE_STUDIES: readonly CaseStudyDefinition[] = [
       ceilingBudget: 1_850_000_000,
     },
     year: 2026,
+    publicStage: "DIFFED",
     simulatedBallotCount: 148,
     proposalsV1: [
       {
@@ -366,6 +373,7 @@ export const CASE_STUDIES: readonly CaseStudyDefinition[] = [
       ceilingBudget: 1_500_000_000,
     },
     year: 2026,
+    publicStage: "PUBLISHED",
     simulatedBallotCount: 112,
     proposalsV1: [
       {
@@ -477,6 +485,10 @@ export const CASE_STUDIES: readonly CaseStudyDefinition[] = [
         proposer: "Rembug Warga RW 08",
         qvTotalVotes: 19,
         qvVoterCount: 8,
+        sampleReason: {
+          tag: "KEWENANGAN_KABUPATEN",
+          note: "Jembatan ini di ruas jalan kewenangan kota, bukan kelurahan. Usulan diteruskan ke Musrenbang tingkat kota.",
+        },
       },
     ],
     itemsV2: [
@@ -603,6 +615,7 @@ export const CASE_STUDIES: readonly CaseStudyDefinition[] = [
       ceilingBudget: 1_650_000_000,
     },
     year: 2026,
+    publicStage: "DIFFED",
     simulatedBallotCount: 126,
     proposalsV1: [
       {

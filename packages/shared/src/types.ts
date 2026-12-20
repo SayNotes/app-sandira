@@ -207,4 +207,27 @@ export interface ClarificationDto {
   answeredAt: string | null;
 }
 
+/** Isi Berita Acara yang disimpan saat laporan dibuat (kolom `reports.summary`). */
+export interface StoredReportPayload {
+  reportNumber: string;
+  regionName: string;
+  regionType: string;
+  district: string | null;
+  regency: string | null;
+  year: number;
+  v1Hash: string;
+  v1LockedAt: string | null;
+  v2Hash: string;
+  v2Revision: number;
+  ballotCount: number;
+  diffSummary: DiffSummaryDto;
+  rows: DiffRowViewDto[];
+  openClarifications: Array<{
+    id: string;
+    diffTitle: string;
+    question: string;
+    createdAt: string;
+  }>;
+}
+
 export type ReportVerificationOutcome = "VALID_INTACT" | "VALID_OUTDATED" | "INVALID";
