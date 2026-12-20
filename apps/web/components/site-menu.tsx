@@ -1,18 +1,20 @@
 "use client";
 
 import Link from "next/link";
-import { useCallback, useEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useRef, useState, type CSSProperties } from "react";
 import { createPortal } from "react-dom";
 import { ArrowUpRight, X } from "lucide-react";
+import { useSession } from "@/lib/api/hooks";
 import { LogoMark } from "./brand";
 import { TextSizeButton, TextSizePicker } from "./text-size";
 import { cx } from "./ui";
 
+const EXAMPLE_HREF = "/c/sukamaju-2026";
 const LINKS = [
   { href: "/", label: "Beranda", note: "Mengenal Sandira" },
   { href: "/masuk", label: "Masuk & Pilih Usulan", note: "Pakai kartu kode warga atau akun petugas" },
   { href: "/sandbox", label: "Coba Simulasi", note: "Latihan langsung tanpa perlu akun" },
-  { href: "/c/sukamaju-2026", label: "Contoh Desa Sukamaju", note: "Lihat anggaran tahun 2026" },
+  { href: EXAMPLE_HREF, label: "Contoh Desa Sukamaju", note: "Lihat anggaran tahun 2026" },
   { href: "/verifikasi/laporan", label: "Cek Keaslian Laporan", note: "Pastikan laporan yang Anda terima asli" },
   { href: "/admin", label: "Halaman Pengurus Desa", note: "Kelola musyawarah & cetak kartu kode" },
 ];
@@ -52,6 +54,46 @@ function RollingLabel({ text }: { text: string }) {
         ))}
       </span>
     </>
+  );
+}
+
+/**
+ * Daftar halaman. Hanya terpasang selama menu terbuka, jadi sesi baru ditanyakan saat dibutuhkan. Bila sesi ini
+ * sudah terdaftar di sebuah desa, tautan contoh diganti menjadi jalan kembali ke desa itu.
+ */
+function MenuLinks({ reveal, onNavigate }: { reveal: (delayMs: number) => CSSProperties; onNavigate: () => void }) {
+  const { session, isSandbox } = useSession();
+  const own = session.cycleId
+    ? {
+        href: `/c/${session.cycleId}`,
+        label: isSandbox ? "Lanjutkan Simulasi" : "Halaman Desa Saya",
+        note: isSandbox ? "Kembali ke desa latihan Anda" : "Sesuai kartu kode Anda",
+      }
+    : null;
+  return (
+    <ul className="border-t border-white/20">
+      {LINKS.map((link, i) => {
+        const l = link.href === EXAMPLE_HREF && own ? own : link;
+        return (
+          <li key={link.href} className="border-b border-white/20" style={reveal(380 + i * 60)}>
+            <Link
+              href={l.href}
+              onClick={onNavigate}
+              className="group flex items-center justify-between gap-6 py-3.5 outline-none transition-colors hover:text-scarlet-300 focus-visible:text-scarlet-300 md:py-4"
+            >
+              <span className="flex items-baseline gap-5">
+                <span className="font-mono text-xs text-white/60">0{i + 1}</span>
+                <span className="text-[clamp(1.6rem,4.4vw,3.25rem)] font-bold tracking-[-0.03em]">
+                  <RollingLabel text={l.label} />
+                </span>
+              </span>
+              <ArrowUpRight className="size-6 shrink-0 transition duration-300 group-hover:-translate-y-1 group-hover:translate-x-1" />
+            </Link>
+            <p className="-mt-1.5 pb-3 pl-9 text-sm text-white/70 md:hidden">{l.note}</p>
+          </li>
+        );
+      })}
+    </ul>
   );
 }
 
@@ -186,26 +228,7 @@ export function MenuButton({ tone = "light" }: { tone?: "light" | "dark" }) {
 
                 <div className="gutter flex flex-1 items-center py-8">
                   <nav aria-label="Daftar halaman" className="w-full">
-                    <ul className="border-t border-white/20">
-                      {LINKS.map((l, i) => (
-                        <li key={l.href} className="border-b border-white/20" style={reveal(380 + i * 60)}>
-                          <Link
-                            href={l.href}
-                            onClick={close}
-                            className="group flex items-center justify-between gap-6 py-3.5 outline-none transition-colors hover:text-scarlet-300 focus-visible:text-scarlet-300 md:py-4"
-                          >
-                            <span className="flex items-baseline gap-5">
-                              <span className="font-mono text-xs text-white/60">0{i + 1}</span>
-                              <span className="text-[clamp(1.6rem,4.4vw,3.25rem)] font-bold tracking-[-0.03em]">
-                                <RollingLabel text={l.label} />
-                              </span>
-                            </span>
-                            <ArrowUpRight className="size-6 shrink-0 transition duration-300 group-hover:-translate-y-1 group-hover:translate-x-1" />
-                          </Link>
-                          <p className="-mt-1.5 pb-3 pl-9 text-sm text-white/70 md:hidden">{l.note}</p>
-                        </li>
-                      ))}
-                    </ul>
+                    <MenuLinks reveal={reveal} onNavigate={close} />
                   </nav>
                 </div>
 

@@ -19,6 +19,7 @@ import {
 } from "lucide-react";
 import { DIFF_STATUS_LABELS } from "@sandira/shared/enums";
 import { AERIAL_VIDEO, ALUR_PHOTOS, CASE_PHOTOS, DESA_PHOTOS } from "@/lib/media";
+import { OWN_VILLAGE_PATH } from "@/lib/demo";
 import { getAppBaseUrl } from "@/lib/env";
 import { caseSnapshot, type CaseSlug } from "@/lib/case-snapshot";
 import { formatPct, formatRupiah, formatRupiahShort } from "@/lib/format";
@@ -560,7 +561,7 @@ export function VerifySection() {
             <ButtonLink href="/verifikasi/laporan" variant="primary" size="lg">
               Cek keaslian laporan <QrCode className="size-4" />
             </ButtonLink>
-            <ButtonLink href="/c/sukamaju-2026/audit" variant="light" size="lg">
+            <ButtonLink href={`${OWN_VILLAGE_PATH}/audit`} variant="light" size="lg">
               Lihat riwayat perubahan
             </ButtonLink>
           </div>

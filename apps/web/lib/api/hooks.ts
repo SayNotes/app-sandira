@@ -68,8 +68,8 @@ const cycleQuery = (id: string) => ({ queryKey: qk.cycle(id), queryFn: () => api
 const proposalsQuery = (id: string) => ({ queryKey: qk.proposals(id), queryFn: () => apiGet<ProposalDto[]>(`/api/cycles/${id}/proposals?sort=rank`) });
 const ballotQuery = (id: string) => ({ queryKey: qk.ballot(id), queryFn: () => apiGet<BallotState>(`/api/cycles/${id}/ballot/me`), retry: false });
 
-export function useCycleSummary(id: string) {
-  return useQuery(cycleQuery(id));
+export function useCycleSummary(id: string, enabled = true) {
+  return useQuery({ ...cycleQuery(id), enabled });
 }
 
 export function useProposals(id: string) {

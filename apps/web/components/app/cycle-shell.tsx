@@ -17,13 +17,14 @@ import {
   UserRound,
   Vote,
 } from "lucide-react";
+import { CASE_REGIONS } from "@sandira/seed-data/regions";
 import type { AppRole, CycleStatus, SandboxRole } from "@sandira/shared/enums";
 import { CYCLE_STATUSES, CYCLE_STATUS_LABELS, ROLE_LABELS } from "@sandira/shared/enums";
 import { errorMessage } from "@/lib/api/client";
 import { logout, SANDBOX_ROLES, useCycleSummary, useRefreshCycle, useRegions, useSession, useSwitchRole } from "@/lib/api/hooks";
 import type { CycleSummary } from "@/lib/api/types";
 import { can as canFor, type Capability } from "@/lib/api/access";
-import { isDemoRegion } from "@/lib/demo";
+import { isDemoRegion, OWN_VILLAGE_SLUG } from "@/lib/demo";
 import { MenuButton } from "@/components/site-menu";
 import { LogoMark } from "@/components/brand";
 import { DemoStrip } from "@/components/demo-label";
@@ -209,31 +210,47 @@ function StatusRail({ cycle }: { cycle: CycleSummary }) {
 
 const UUID_RE = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 
-/** Slug studi kasus yang ramah dibagikan (mis. /c/sukamaju-2026/diff) → siklus publik hasil seed. */
-const CASE_REGION: Record<string, string> = {
-  "sukamaju-2026": "Sukamaju",
-  "tembalang-2026": "Tembalang",
-  "wanasari-2026": "Wanasari",
-};
-
 export function CycleShell({ id, children }: { id: string; children: ReactNode }) {
   return (
     <ToastProvider>
-      {UUID_RE.test(id) ? <ShellInner id={id}>{children}</ShellInner> : <SlugResolver slug={id} />}
+      {UUID_RE.test(id) ? <ShellInner id={id}>{children}</ShellInner> : id === OWN_VILLAGE_SLUG ? <OwnVillageResolver /> : <SlugResolver slug={id} />}
     </ToastProvider>
   );
 }
 
+/** Bagian alamat setelah desanya: `/c/sukamaju-2026/v2/unggah` → `/v2/unggah`. */
+function useVillagePage(): string {
+  return usePathname().replace(/^\/c\/[^/]+/, "");
+}
+
+/** Alamat umum `/c/desa-saya/…` → desa tempat sesi ini terdaftar; tanpa sesi seperti itu, contoh utama. */
+function OwnVillageResolver() {
+  const { session, loading } = useSession();
+  const ownQ = useCycleSummary(session.cycleId ?? "", Boolean(session.cycleId));
+  const router = useRouter();
+  const page = useVillagePage();
+  const own = ownQ.data;
+  useEffect(() => {
+    if (!own) return;
+    // Belum ada yang bisa dibandingkan: Ringkasan menjelaskan tahap sekarang dan langkah berikutnya.
+    const early = page === "/diff" && own.status !== "DIFFED" && own.status !== "PUBLISHED";
+    router.replace(`/c/${own.id}${early ? "" : page}`);
+  }, [own, page, router]);
+  if (loading || own || (session.cycleId && ownQ.isPending)) return <ShellLoading />;
+  return <SlugResolver slug="sukamaju-2026" />;
+}
+
+/** Slug studi kasus yang ramah dibagikan (mis. /c/sukamaju-2026/diff) → siklus publik hasil seed. */
 function SlugResolver({ slug }: { slug: string }) {
   const regions = useRegions();
   const router = useRouter();
-  const pathname = usePathname();
-  const region = CASE_REGION[slug];
+  const page = useVillagePage();
+  const region = Object.entries(CASE_REGIONS).find(([key]) => key === slug)?.[1];
   const year = Number(slug.slice(-4));
-  const match = region ? regions.data?.cycles.find((c) => c.regionName.includes(region) && c.year === year) : undefined;
+  const match = region ? regions.data?.cycles.find((c) => c.regionName === region.name && c.year === year) : undefined;
   useEffect(() => {
-    if (match) router.replace(pathname.replace(`/c/${slug}`, `/c/${match.id}`));
-  }, [match, pathname, router, slug]);
+    if (match) router.replace(`/c/${match.id}${page}`);
+  }, [match, page, router]);
   if (regions.isPending || match) return <ShellLoading />;
   return (
     <div className="gutter py-24 text-center">
@@ -330,11 +347,11 @@ function ShellInner({ id, children }: { id: string; children: ReactNode }) {
       {boundElsewhere ? (
         <div className="gutter flex flex-col gap-1 border-b border-line bg-cloud py-2.5 sm:flex-row sm:items-center sm:gap-3 text-sm text-muted print:hidden">
           <p className="min-w-0 flex-1">
-            {isSandbox ? "Latihan" : "Kartu kode"} Anda terdaftar di desa lain. Di sini Anda hanya bisa melihat-lihat.
+            {isSandbox ? "Halaman ini bukan bagian dari simulasi Anda." : "Kartu kode Anda terdaftar di desa lain."} Di sini Anda hanya bisa melihat-lihat.
           </p>
           {session.cycleId ? (
             <Link href={`/c/${session.cycleId}`} className="shrink-0 font-semibold text-sky-700 hover:underline">
-              Kembali ke halaman desa saya
+              {isSandbox ? "Kembali ke simulasi saya" : "Kembali ke halaman desa saya"}
             </Link>
           ) : null}
         </div>

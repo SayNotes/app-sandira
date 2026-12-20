@@ -7,3 +7,10 @@ export const DEMO_DATA_LABEL = "Data fiktif untuk demonstrasi";
 export function isDemoRegion(name: string, district: string | null): boolean {
   return Object.values(CASE_REGIONS).some((r) => r.name === name && r.district === district);
 }
+
+/**
+ * Pengganti ID desa untuk tautan umum (footer, beranda): `/c/desa-saya/diff` terbuka di desa tempat sesi ini terdaftar,
+ * yaitu simulasi yang sedang berjalan atau desa pada kartu kode. Pengunjung lain diantar ke contoh Desa Sukamaju.
+ */
+export const OWN_VILLAGE_SLUG = "desa-saya";
+export const OWN_VILLAGE_PATH = `/c/${OWN_VILLAGE_SLUG}`;

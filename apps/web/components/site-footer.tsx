@@ -1,13 +1,14 @@
 import Link from "next/link";
 import { LogoMark } from "@/components/brand";
+import { OWN_VILLAGE_PATH } from "@/lib/demo";
 
 const COLUMNS = [
   {
     title: "Menu Utama",
     links: [
       { href: "/sandbox", label: "Coba simulasi" },
-      { href: "/c/sukamaju-2026/voting", label: "Pilih usulan warga" },
-      { href: "/c/sukamaju-2026/diff", label: "Bandingkan usulan & anggaran" },
+      { href: `${OWN_VILLAGE_PATH}/voting`, label: "Pilih usulan warga" },
+      { href: `${OWN_VILLAGE_PATH}/diff`, label: "Bandingkan usulan & anggaran" },
       { href: "/verifikasi/laporan", label: "Cek keaslian laporan" },
     ],
   },
@@ -16,7 +17,7 @@ const COLUMNS = [
     links: [
       { href: "/masuk", label: "Masuk warga & petugas" },
       { href: "/admin", label: "Halaman pengurus desa" },
-      { href: "/c/sukamaju-2026/audit", label: "Riwayat semua perubahan" },
+      { href: `${OWN_VILLAGE_PATH}/audit`, label: "Riwayat semua perubahan" },
     ],
   },
 ];
