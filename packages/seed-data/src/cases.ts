@@ -487,7 +487,7 @@ export const CASE_STUDIES: readonly CaseStudyDefinition[] = [
         qvVoterCount: 8,
         sampleReason: {
           tag: "KEWENANGAN_KABUPATEN",
-          note: "Jembatan ini di ruas jalan kewenangan kota, bukan kelurahan. Usulan diteruskan ke Musrenbang tingkat kota.",
+          note: "Jembatan ini bukan wewenang kelurahan. Usulan diteruskan ke Musrenbang tingkat kota.",
         },
       },
     ],
