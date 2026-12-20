@@ -222,7 +222,7 @@ export function SandboxView({ initialCase }: { initialCase: CaseSlug | null }) {
         </div>
       </section>
 
-      <div className="fixed inset-x-0 bottom-0 z-30 border-t border-line bg-white">
+      <div data-bottom-bar className="fixed inset-x-0 bottom-0 z-30 border-t border-line bg-white">
         <div className="gutter flex flex-col items-start justify-between gap-3 py-3 sm:flex-row sm:py-4 sm:items-center">
           <p className="text-sm" aria-live="polite">
             {progress ? <b className="text-sky-700">{progress}</b> : <>

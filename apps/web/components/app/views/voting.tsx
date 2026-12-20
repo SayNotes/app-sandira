@@ -118,10 +118,7 @@ export function VotingView() {
       <PageHeader kicker="Pemilihan usulan warga" title="Pilih usulan yang paling dibutuhkan desa" />
 
       <div
-        className={cx(
-          "gutter grid grid-cols-1 items-start gap-6 py-6 lg:grid-cols-[minmax(0,1fr)_23rem] xl:grid-cols-[minmax(0,1fr)_24.5rem]",
-          canVote && "pb-36 lg:pb-8",
-        )}
+        className="gutter grid grid-cols-1 items-start gap-6 pt-6 pb-8 lg:grid-cols-[minmax(0,1fr)_23rem] xl:grid-cols-[minmax(0,1fr)_24.5rem]"
       >
         <div className="flex flex-col gap-5">
           {!open ? (
@@ -487,9 +484,9 @@ export function VotingView() {
         </aside>
       </div>
 
-      {/* HP: sisa poin & tombol simpan selalu terlihat tanpa harus menggulir ke bawah */}
+      {/* HP: sisa poin & tombol simpan selalu terlihat tanpa harus menggulir ke bawah. Footer memberi ruang untuk bilah ini. */}
       {canVote ? (
-        <div className="fixed inset-x-0 bottom-0 z-30 border-t border-line bg-white shadow-lift lg:hidden print:hidden">
+        <div data-bottom-bar className="fixed inset-x-0 bottom-0 z-30 border-t border-line bg-white shadow-lift lg:hidden print:hidden">
           <div className="gutter flex items-center justify-between gap-4 py-3">
             <p data-guide="poin-hp" className="leading-tight" aria-live="polite">
               <span className="block text-sm text-muted">Sisa poin</span>

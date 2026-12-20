@@ -3,6 +3,7 @@ import Link from "next/link";
 import { ArrowRight } from "lucide-react";
 import { PHOTOS } from "@/lib/media";
 import { LogoMark } from "@/components/brand";
+import { CompactFooter } from "@/components/site-footer";
 
 export default function NotFound() {
   return (
@@ -30,6 +31,7 @@ export default function NotFound() {
           </div>
         </div>
       </div>
+      <CompactFooter className="border-white/20 text-white/80" />
     </main>
   );
 }

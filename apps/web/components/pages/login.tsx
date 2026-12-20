@@ -14,6 +14,7 @@ import { useRegions } from "@/lib/api/hooks";
 import { PHOTOS } from "@/lib/media";
 import { Field, inputClass, inputLargeClass, cx } from "@/components/ui";
 import { LogoMark } from "@/components/brand";
+import { CompactFooter } from "@/components/site-footer";
 import { TextSizeButton } from "@/components/text-size";
 
 type Mode = "token" | "staff";
@@ -85,10 +86,10 @@ export function LoginView({ initialToken, initialCycle = null, next, needsAdmin 
 
   return (
     <div className="grid min-h-svh lg:grid-cols-12">
-      <aside className="relative isolate hidden overflow-hidden bg-ink text-white lg:col-span-7 lg:block">
+      <aside className="relative isolate hidden overflow-hidden bg-ink text-white lg:col-span-7 lg:col-start-1 lg:row-start-1 lg:block">
         <Image src={PHOTOS.istanaGaruda} alt="" fill preload sizes="60vw" className="-z-10 object-cover object-[50%_40%]" />
         <div className="absolute inset-0 -z-10 bg-[linear-gradient(180deg,rgb(11_31_51/0.25)_0%,rgb(11_31_51/0.1)_40%,rgb(11_31_51/0.9)_100%)]" />
-        <div className="flex h-full flex-col justify-between p-10 xl:p-14">
+        <div className="flex h-full flex-col justify-between p-10 pb-20 xl:p-14 xl:pb-24">
           <Link href="/" className="flex items-center gap-3 font-bold tracking-tight">
             <LogoMark tone="light" /> Sandira
           </Link>
@@ -103,7 +104,7 @@ export function LoginView({ initialToken, initialCycle = null, next, needsAdmin 
         </div>
       </aside>
 
-      <main className="gutter flex flex-col justify-start py-6 sm:justify-center sm:py-8 lg:col-span-5 lg:px-12 xl:px-16">
+      <main className="gutter flex flex-col justify-start py-6 sm:justify-center sm:py-8 lg:col-span-5 lg:col-start-8 lg:row-start-1 lg:px-12 xl:px-16">
         <div className="mb-6 flex items-center justify-between gap-4">
           <Link href="/" className="flex min-h-11 items-center gap-2 text-base font-semibold text-muted hover:text-ink">
             <ArrowLeft className="size-5" /> Kembali ke beranda
@@ -237,6 +238,8 @@ export function LoginView({ initialToken, initialCycle = null, next, needsAdmin 
           </p>
         </div>
       </main>
+      {/* Desktop: menumpang di bawah foto, supaya kolom isian tetap muat satu layar. */}
+      <CompactFooter className="border-line text-muted lg:z-10 lg:col-span-7 lg:col-start-1 lg:row-start-1 lg:self-end lg:border-white/20 lg:px-10 lg:text-white/80 xl:px-14" />
     </div>
   );
 }

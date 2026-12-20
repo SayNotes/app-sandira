@@ -28,6 +28,7 @@ import { isDemoRegion, OWN_VILLAGE_SLUG } from "@/lib/demo";
 import { MenuButton } from "@/components/site-menu";
 import { LogoMark } from "@/components/brand";
 import { DemoStrip } from "@/components/demo-label";
+import { CompactFooter } from "@/components/site-footer";
 import { ButtonLink, CycleBadge, cx } from "@/components/ui";
 import { GuideOpenButton, GuideProvider } from "./guide";
 import { ToastProvider, useToast } from "./kit";
@@ -371,7 +372,8 @@ function ShellInner({ id, children }: { id: string; children: ReactNode }) {
         </div>
       ) : null}
 
-      <div className="flex-1">
+      {/* Minimal setinggi layar dikurangi header, supaya footer tidak ikut bergeser saat isi halaman selesai dimuat. */}
+      <div className="min-h-[calc(100svh-7rem)] flex-1 print:min-h-0">
         {cycleQ.isError ? (
           <div className="gutter py-24 text-center">
             <p className="text-2xl font-bold">Data anggaran desa tidak ditemukan</p>
@@ -398,6 +400,7 @@ function ShellInner({ id, children }: { id: string; children: ReactNode }) {
           </CycleCtx.Provider>
         )}
       </div>
+      <CompactFooter />
     </div>
   );
   return <GuideProvider enabled={ownSandbox}>{page}</GuideProvider>;
