@@ -27,6 +27,7 @@ import {
 } from "@sandira/db";
 import { assertCycleWriteAccess } from "../auth/guards";
 import { getReadyDb } from "../db-init";
+import { uncountedSampleFamilies } from "./ballot-count";
 import { appendAuditEntryInTx } from "./audit.service";
 
 function resolveVoterTokenHash(session: SessionIdentity, cycleId: string): string {
@@ -282,7 +283,7 @@ export async function getCycleLeaderboard(cycleId: string) {
   return {
     cycleId,
     status: cycle.status,
-    ballotCount: Number(subCount?.total ?? 0),
+    ballotCount: Number(subCount?.total ?? 0) + (await uncountedSampleFamilies(db, cycle)),
     updatedAt: new Date().toISOString(),
     items: ranked.map((p) => ({
       id: p.id,
@@ -337,6 +338,8 @@ export async function lockCycleCommitV1(cycleId: string, session: SessionIdentit
     );
   }
 
+  const ballotCount = subs.length + (await uncountedSampleFamilies(db, cycle));
+
   return await db.transaction(async (tx) => {
     const props = await tx
       .select()
@@ -355,7 +358,6 @@ export async function lockCycleCommitV1(cycleId: string, session: SessionIdentit
 
     const lockedAt = new Date();
     const lockedAtIso = lockedAt.toISOString();
-    const ballotCount = subs.length;
 
     const v1Hash = computeV1Hash({
       cycleId,

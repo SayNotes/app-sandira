@@ -35,6 +35,7 @@ import {
 import { assertCycleWriteAccess } from "../auth/guards";
 import { getReadyDb } from "../db-init";
 import { getVoterTokenPepper } from "../env";
+import { uncountedSampleFamilies } from "./ballot-count";
 import { appendAuditEntryInTx } from "./audit.service";
 
 export async function listPublicRegionsWithCycles() {
@@ -221,6 +222,10 @@ export async function getCycleSummaryById(cycleId: string) {
         .limit(1)
     : [];
   const sealedBallotCount = lockLog?.payload?.ballotCount;
+  const ballotCount =
+    typeof sealedBallotCount === "number"
+      ? sealedBallotCount
+      : Number(ballotCountRow?.total ?? 0) + (await uncountedSampleFamilies(db, cycle));
 
   const [tokenCountRow] = await db
     .select({ total: count() })
@@ -263,7 +268,7 @@ export async function getCycleSummaryById(cycleId: string) {
     createdAt: cycle.createdAt.toISOString(),
     stats: {
       proposalCount: Number(propCountRow?.total ?? 0),
-      ballotCount: typeof sealedBallotCount === "number" ? sealedBallotCount : Number(ballotCountRow?.total ?? 0),
+      ballotCount,
       tokenCount: Number(tokenCountRow?.total ?? 0),
     },
     reports: latestReports.map((r) => ({
