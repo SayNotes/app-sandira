@@ -1,7 +1,7 @@
 "use client";
 
-import { useEffect, type CSSProperties } from "react";
-import { INTRO_CURTAIN, INTRO_SEEN_ATTR } from "@/lib/intro";
+import { useEffect, useRef, type CSSProperties } from "react";
+import { INTRO_CURTAIN, INTRO_SEEN_ATTR, INTRO_STORAGE_KEY } from "@/lib/intro";
 
 /*
  * Layar pembuka beranda (±2 detik), digambar di atas hero sampai tirainya terangkat:
@@ -10,9 +10,9 @@ import { INTRO_CURTAIN, INTRO_SEEN_ATTR } from "@/lib/intro";
  * 2. titik terbang bergantian ke tempat hurufnya dan berubah menjadi kata "sandira", lalu tirai terangkat (hero.tsx).
  * Kata "sandira" sengaja baru muncul di akhir, sekali saja, supaya tidak terasa tampil dua kali.
  * Semuanya CSS murni (keyframes intro-glyph & intro-dot di globals.css), jadi sudah berjalan sejak HTML pertama tampil
- * tanpa menunggu JavaScript. Diputar setiap kali halaman dimuat (termasuk dimuat ulang). Setelah selesai, kembali ke
- * beranda lewat tautan di dalam situs (tanpa memuat ulang) langsung ke gedung: atribut data-intro-seen pada <html>
- * bertahan selama halaman belum dimuat ulang (lihat globals.css).
+ * tanpa menunggu JavaScript. Diputar sekali per sesi: sesudahnya, kembali ke beranda atau memuat ulang halaman langsung
+ * ke gedung karena <html> sudah bertanda data-intro-seen (lihat lib/intro.ts & globals.css). Pemuatan halaman lain
+ * memakai loader ringan (components/page-loader.tsx).
  */
 
 const WORD = [..."sandira"];
@@ -53,14 +53,28 @@ function dotStyle(i: number): CSSProperties {
 }
 
 export function HeroIntro() {
-  // Tandai sudah ditonton begitu tirai selesai terangkat; pengunjung yang pergi lebih cepat akan melihatnya lagi.
+  const root = useRef<HTMLDivElement>(null);
   useEffect(() => {
-    const timer = window.setTimeout(() => document.documentElement.setAttribute(INTRO_SEEN_ATTR, ""), INTRO_CURTAIN + 1500);
-    return () => window.clearTimeout(timer);
+    const el = root.current;
+    try {
+      sessionStorage.setItem(INTRO_STORAGE_KEY, "1");
+    } catch {
+      // Penyimpanan browser diblokir: penanda di <html> tetap berlaku sampai halaman dimuat ulang.
+    }
+    // Penanda <html> baru dipasang setelah tirai selesai terangkat, karena penanda itu langsung menyembunyikan layar ini.
+    const markSeen = () => document.documentElement.setAttribute(INTRO_SEEN_ATTR, "");
+    const timer = window.setTimeout(markSeen, INTRO_CURTAIN + 1500);
+    return () => {
+      window.clearTimeout(timer);
+      // Pindah halaman sebelum tirai selesai: tetap dihitung sudah ditonton. Elemen yang masih terpasang berarti ini hanya
+      // pemasangan ganda dari Strict Mode saat pengembangan.
+      if (!el?.isConnected) markSeen();
+    };
   }, []);
 
   return (
     <div
+      ref={root}
       aria-hidden
       className="hero-intro pointer-events-none absolute inset-0 z-30 flex animate-intro-curtain items-center justify-center bg-white motion-reduce:hidden"
       style={{ animationDelay: `calc(${INTRO_CURTAIN}ms - var(--intro-skip, 0ms))` }}

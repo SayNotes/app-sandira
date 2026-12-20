@@ -36,8 +36,8 @@ const PHOTO_SIZES = "(max-aspect-ratio: 1672/1166) 144vh, 100vw";
  *    ke tempatnya, jadi gedung terlihat lebih dulu (tirai & foto berdurasi dan berkurva sama, lihat globals.css);
  * 3. huruf SANDIRA naik bergantian dari kiri, lalu menu dan ajakan di bawah.
  * Gerak dikurangi: tirai tidak ditampilkan dan semuanya langsung di posisi akhir.
- * Kunjungan berikutnya dalam sesi yang sama melewati layar putih: --intro-skip (globals.css) memajukan semua jeda
- * sebesar CURTAIN_START, jadi gedung langsung naik.
+ * Kunjungan berikutnya dalam sesi yang sama (termasuk dimuat ulang) melewati layar putih: --intro-skip (globals.css)
+ * memajukan semua jeda sebesar CURTAIN_START, jadi gedung langsung naik.
  */
 const CURTAIN_START = INTRO_CURTAIN;
 const at = (ms: number) => `calc(${ms}ms - var(--intro-skip, 0ms))`;

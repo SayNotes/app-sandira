@@ -64,6 +64,8 @@
   --animate-intro-curtain: intro-curtain 1.5s cubic-bezier(0.16, 1, 0.3, 1) both;
   --animate-hero-scene: hero-scene 1.5s cubic-bezier(0.16, 1, 0.3, 1) both;
   --animate-hero-letter: hero-letter 0.8s cubic-bezier(0.16, 1, 0.3, 1) both;
+  /* Loader ringan di tepi atas (components/page-loader.tsx): melaju di awal, lalu melambat sambil menunggu. */
+  --animate-page-loading: page-loading 8s cubic-bezier(0.1, 0.7, 0.1, 1) both;
   /* Simulasi "Perbandingan terbuka" (components/landing/diff-simulation.tsx), babak perbandingan: garis pemindai
      menyapu baris, status dicap saat garis lewat, lalu sisi anggaran akhir terisi. */
   --animate-diff-rise: diff-rise 0.5s cubic-bezier(0.16, 1, 0.3, 1) both;
@@ -150,6 +152,16 @@
       opacity: 0;
       scale: 0.3;
       transform: rotate(0deg) translate(var(--x), var(--y));
+    }
+  }
+  @keyframes page-loading {
+    from {
+      opacity: 1;
+      transform: translateX(-100%);
+    }
+    to {
+      opacity: 1;
+      transform: translateX(-10%);
     }
   }
   @keyframes intro-curtain {
@@ -398,11 +410,15 @@ select {
   }
 }
 
-/* Pembuka beranda sudah ditonton sejak halaman terakhir dimuat (components/landing/hero-intro.tsx): layar putih dilewati dan semua jeda
+/* Pembuka beranda sudah ditonton di sesi ini (components/landing/hero-intro.tsx): layar putih dilewati dan semua jeda
    hero dimajukan, jadi gedung langsung naik. Di luar @layer supaya menang atas kelas utilitas "flex" pada layar itu. */
 [data-intro-seen] .hero-intro {
   display: none;
 }
 [data-intro-seen] .hero-root {
   --intro-skip: var(--intro-len);
+}
+/* Selama pembuka penuh itu diputar, loader ringan (components/page-loader.tsx) tidak ikut tampil. */
+html:not([data-intro-seen]):has(.hero-intro) .page-loader {
+  visibility: hidden;
 }
