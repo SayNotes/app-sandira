@@ -312,7 +312,7 @@ export function BeritaAcaraPdfDocument({
               {diffSummary.alignmentScore.toLocaleString("id-ID")}%
             </Text>
             <Text style={styles.kpiSub}>
-              {diffSummary.topRealized} dari {diffSummary.topCount} usulan utama warga masuk anggaran
+              Berbobot suara. {diffSummary.topRealized} dari {diffSummary.topCount} usulan utama warga masuk anggaran
             </Text>
           </View>
           <View style={styles.kpiBox}>

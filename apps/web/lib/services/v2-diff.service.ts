@@ -14,6 +14,7 @@ import {
   type SessionIdentity,
 } from "@sandira/shared";
 import {
+  computeAlignmentVotes,
   computeDiffSummary,
   computePolicyDiff,
   computeV2Hash,
@@ -438,6 +439,7 @@ export async function getCyclePolicyDiffView(
       v1Hash: cycle.v1Hash,
       v2Hash: null,
       summary: null,
+      alignmentVotes: null,
       categoryBreakdown: [],
       rows: [] as DiffRowViewDto[],
     };
@@ -501,22 +503,20 @@ export async function getCyclePolicyDiffView(
   const v1Map = new Map(propsV1.map((p, idx) => [p.id, { ...p, effectiveRank: p.rankOrder ?? idx + 1 }]));
   const v2Map = new Map(itemsV2.map((i) => [i.id, i]));
 
-  const summary = computeDiffSummary(
-    propsV1,
-    diffRowsDb.map((d) => ({
-      v1Id: d.v1Id,
-      v2Id: d.v2Id,
-      diffStatus: d.diffStatus,
-      matchMethod: d.matchMethod,
-      matchConfidence: d.matchConfidence,
-      reviewState: d.reviewState,
-      budgetV1: d.budgetV1,
-      budgetV2: d.budgetV2,
-      budgetDelta: d.budgetDelta,
-      deltaPct: d.deltaPct !== null ? Number(d.deltaPct) : null,
-      reasonTag: d.reasonTag,
-    })),
-  );
+  const scoreRows = diffRowsDb.map((d) => ({
+    v1Id: d.v1Id,
+    v2Id: d.v2Id,
+    diffStatus: d.diffStatus,
+    matchMethod: d.matchMethod,
+    matchConfidence: d.matchConfidence,
+    reviewState: d.reviewState,
+    budgetV1: d.budgetV1,
+    budgetV2: d.budgetV2,
+    budgetDelta: d.budgetDelta,
+    deltaPct: d.deltaPct !== null ? Number(d.deltaPct) : null,
+    reasonTag: d.reasonTag,
+  }));
+  const summary = computeDiffSummary(propsV1, scoreRows);
 
   const mappedRows: DiffRowViewDto[] = diffRowsDb.map((d) => {
     const v1 = d.v1Id ? v1Map.get(d.v1Id) ?? null : null;
@@ -641,6 +641,8 @@ export async function getCyclePolicyDiffView(
     v1Hash: cycle.v1Hash,
     v2Hash: cycle.v2Hash,
     summary,
+    // Di luar `summary` karena isi `summary` ikut disegel dalam hash Berita Acara.
+    alignmentVotes: computeAlignmentVotes(propsV1, scoreRows),
     categoryBreakdown,
     rows: filteredRows,
   };

@@ -365,7 +365,7 @@ export function ReportSheet({ data }: { data: SheetData }) {
         <div className="col-span-2 rounded-lg bg-ink p-3 text-white">
           <p className="text-[9px] font-semibold tracking-wider text-white/60 uppercase">Kesesuaian dengan Usulan Warga</p>
           <p className="num text-[26px] leading-tight font-extrabold">{formatPct(summary.alignmentScore)}</p>
-          <p className="text-[9px] text-white/60">dari {summary.topCount} usulan utama pilihan warga</p>
+          <p className="text-[9px] text-white/60">berbobot suara, dari {summary.topCount} usulan utama pilihan warga</p>
         </div>
         <div className="rounded-lg border border-line p-3">
           <p className="text-[9px] font-semibold tracking-wider text-muted uppercase">Kegiatan baru</p>

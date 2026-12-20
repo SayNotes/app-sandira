@@ -15,6 +15,7 @@ import type {
   RegionType,
   SessionIdentity,
 } from "@sandira/shared";
+import type { AlignmentVotes } from "@sandira/engine/score";
 
 /* Bentuk respons Route Handlers di app/api (lihat lib/services/*). */
 
@@ -143,6 +144,7 @@ export interface DiffView {
   v1Hash: string | null;
   v2Hash: string | null;
   summary: DiffSummaryDto | null;
+  alignmentVotes: AlignmentVotes | null;
   categoryBreakdown: CategoryBreakdown[];
   rows: DiffRowViewDto[];
 }

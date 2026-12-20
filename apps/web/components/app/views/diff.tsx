@@ -33,7 +33,7 @@ import type { DiffRowViewDto } from "@sandira/shared";
 import { apiDownload, apiSend } from "@/lib/api/client";
 import { useDiff, useDiffHistory } from "@/lib/api/hooks";
 import type { CategoryBreakdown, DiffView as DiffViewData } from "@/lib/api/types";
-import { formatDateTime, formatPct, formatRupiah, formatRupiahShort, formatSignedPct, formatSignedRupiah } from "@/lib/format";
+import { formatDateTime, formatNumber, formatPct, formatRupiah, formatRupiahShort, formatSignedPct, formatSignedRupiah } from "@/lib/format";
 import { Button, ButtonLink, Card, DIFF_STYLE, Field, StatusChip, inputClass, cx } from "@/components/ui";
 import { useCycleCtx } from "../cycle-shell";
 import { useGuide } from "../guide";
@@ -239,6 +239,7 @@ export function DiffView() {
 
 function ScoreCard({ data }: { data: DiffViewData }) {
   const s = data.summary!;
+  const votes = data.alignmentVotes!;
   const r = 52;
   const c = 2 * Math.PI * r;
   return (
@@ -254,8 +255,12 @@ function ScoreCard({ data }: { data: DiffViewData }) {
         </p>
         <p className="num mt-1 text-4xl font-bold tracking-tight sm:text-5xl">{formatPct(s.alignmentScore)}</p>
       </div>
-      <p className="col-span-2 max-w-sm text-sm leading-relaxed text-white/65 sm:col-span-1 sm:col-start-2 sm:self-start">
-          Seberapa banyak dari {s.topCount} usulan utama pilihan warga yang benar-benar masuk ke anggaran akhir desa. Disetujui penuh dihitung utuh, berubah biaya dihitung setengah, dan dicoret dihitung nol.
+      <p className="col-span-2 max-w-sm text-sm leading-relaxed text-white/75 sm:col-span-1 sm:col-start-2 sm:self-start">
+        Skor <b className="text-white">berbobot suara</b>:{" "}
+        <b className="num text-white">
+          {formatNumber(votes.realizedVotes)} dari {formatNumber(votes.totalVotes)} suara
+        </b>{" "}
+        pada {votes.topCount} usulan teratas warga. Disetujui dihitung penuh, berubah biaya setengah, dicoret nol.
       </p>
     </Card>
   );

@@ -2,6 +2,7 @@ import { describe, expect, it } from "vitest";
 import type { BudgetItemV2Input, ProposalV1Input } from "@sandira/shared";
 import {
   classifyBudgetPair,
+  computeAlignmentVotes,
   computeDiffSummary,
   computePairSimilarity,
   computePolicyDiff,
@@ -316,6 +317,14 @@ describe("Hybrid Semantic Matching, Policy Diff & Skor Kepatuhan Aspirasi", () =
     expect(summary.pendingReview).toBe(1);
     expect(summary.isProvisional).toBe(true);
     expect(summary.missingReason).toBe(5); // 2 DROPPED + 1 MODIFIED + 2 INJECTED
+
+    // Angka yang dipakai layar untuk menjelaskan skor: 367 dari 589 suara = 62,31%
+    expect(computeAlignmentVotes(SUKAMAJU_V1, diffRows)).toEqual({
+      topCount: 10,
+      topRealized: 8,
+      totalVotes: 589,
+      realizedVotes: 367,
+    });
 
     // Cek usulan #2 dan #4 benar-benar DROPPED
     const droppedV1Ids = diffRows

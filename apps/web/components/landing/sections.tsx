@@ -219,7 +219,7 @@ export function DiffPreviewSection() {
             <div className="rounded-2xl bg-white/5 p-4 ring-1 ring-white/10 md:p-5">
               <p className="text-xs font-semibold tracking-wider text-white/60 uppercase">Usulan Terwujud</p>
               <p className="num mt-1.5 text-[1.7rem] leading-tight font-bold whitespace-nowrap text-sky-300 md:mt-2 md:text-4xl md:leading-10">{formatPct(summary.alignmentScore)}</p>
-              <p className="mt-1 text-xs text-white/55">{summary.topRealized} dari {summary.topCount} usulan teratas warga masuk anggaran</p>
+              <p className="mt-1 text-xs text-white/55">Berbobot suara. {summary.topRealized} dari {summary.topCount} usulan teratas warga masuk anggaran</p>
             </div>
             <div className="rounded-2xl bg-white/5 p-4 ring-1 ring-white/10 md:p-5">
               <p className="text-xs font-semibold tracking-wider text-white/60 uppercase">Kegiatan baru</p>

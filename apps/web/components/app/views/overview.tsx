@@ -185,7 +185,7 @@ export function OverviewView() {
                 <div>
                   <p className="num text-5xl font-bold tracking-tight text-sky-700">{formatPct(summary.alignmentScore)}</p>
                   <p className="text-xs text-muted">
-                    Usulan utama warga yang terwujud{summary.isProvisional ? " (sementara)" : ""}
+                    Usulan utama warga yang terwujud, berbobot suara{summary.isProvisional ? " (sementara)" : ""}
                   </p>
                 </div>
                 <div className="pb-1">

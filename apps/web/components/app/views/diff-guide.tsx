@@ -41,7 +41,7 @@ export function ReasonGuide({ cycleId, summary, rows, openRow, onCloseRow }: Dif
       number: 4,
       target: ["skor"],
       title: `${formatPct(summary.alignmentScore)} sesuai pilihan warga`,
-      body: <>Angka ini menunjukkan seberapa banyak usulan utama warga yang benar-benar masuk anggaran. Yang berubah perlu Anda jelaskan.</>,
+      body: <>Angka ini berbobot suara: usulan yang dipilih lebih banyak warga berpengaruh lebih besar. Yang berubah perlu Anda jelaskan.</>,
       primary: { label: "Lanjut", onClick: () => setSeenScore(true) },
     },
     buka: {

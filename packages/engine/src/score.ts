@@ -18,16 +18,26 @@ export interface DiffRowForSummary extends DiffComputationRow {
   reasonTag?: ReasonTag | null;
 }
 
+/** Angka di balik Skor Kepatuhan Aspirasi, untuk menjelaskan cara hitungnya di layar. */
+export interface AlignmentVotes {
+  topCount: number;
+  topRealized: number;
+  /** Seluruh suara warga pada usulan teratas. */
+  totalVotes: number;
+  /** Suara pada usulan yang masuk anggaran, setelah diberi bobot. */
+  realizedVotes: number;
+}
+
 /**
- * Menghitung Skor Kepatuhan Aspirasi (Bagian 11.4) dan ringkasan dasbor diff:
+ * Pembilang dan penyebut Skor Kepatuhan Aspirasi (Bagian 11.4):
  * S = (Σ_{i ∈ TopN} w_i * suara_i) / (Σ_{i ∈ TopN} suara_i) * 100
  * w_i = 1 (MATCHED), modifiedWeight = 0,5 (MODIFIED), 0 (DROPPED).
  */
-export function computeDiffSummary(
+export function computeAlignmentVotes(
   proposalsV1: readonly ProposalV1Input[],
   diffRows: readonly DiffRowForSummary[],
   options: ScoreOptions = {},
-): DiffSummaryDto {
+): AlignmentVotes {
   const topN = options.topN ?? TOP_N_FOR_SCORE;
   const modifiedWeight = options.modifiedWeight ?? MODIFIED_WEIGHT;
 
@@ -41,29 +51,40 @@ export function computeDiffSummary(
     }
   }
 
-  let totalTopVotes = 0;
-  let weightedRealizedVotes = 0;
+  let totalVotes = 0;
+  let realizedVotes = 0;
   let topRealized = 0;
 
   for (const proposal of topProposals) {
     const votes = proposal.qvTotalVotes;
-    totalTopVotes += votes;
+    totalVotes += votes;
     const diffRow = rowByV1Id.get(proposal.id);
 
     if (!diffRow) continue;
 
     if (diffRow.diffStatus === "MATCHED") {
-      weightedRealizedVotes += 1 * votes;
+      realizedVotes += 1 * votes;
       topRealized += 1;
     } else if (diffRow.diffStatus === "MODIFIED") {
-      weightedRealizedVotes += modifiedWeight * votes;
+      realizedVotes += modifiedWeight * votes;
       topRealized += 1;
     }
   }
 
+  return { topCount: topProposals.length, topRealized, totalVotes, realizedVotes };
+}
+
+/** Menghitung Skor Kepatuhan Aspirasi dan ringkasan dasbor diff. */
+export function computeDiffSummary(
+  proposalsV1: readonly ProposalV1Input[],
+  diffRows: readonly DiffRowForSummary[],
+  options: ScoreOptions = {},
+): DiffSummaryDto {
+  const { topCount, topRealized, totalVotes, realizedVotes } = computeAlignmentVotes(proposalsV1, diffRows, options);
+
   const alignmentScore =
-    totalTopVotes > 0
-      ? Math.round((weightedRealizedVotes / totalTopVotes) * 10000) / 100
+    totalVotes > 0
+      ? Math.round((realizedVotes / totalVotes) * 10000) / 100
       : 0;
 
   let injectedTotal = 0;
@@ -86,7 +107,7 @@ export function computeDiffSummary(
     alignmentScore,
     isProvisional: pendingReview > 0,
     topRealized,
-    topCount: topProposals.length,
+    topCount,
     injectedTotal,
     counts: countDiffStatuses(diffRows),
     missingReason,

@@ -39,7 +39,7 @@ function RollingLabel({ text }: { text: string }) {
         {text.split(" ").map((word, w) => (
           <span key={w}>
             {w > 0 ? " " : null}
-            <span className="inline-block overflow-hidden align-bottom leading-[1.1] whitespace-nowrap">
+            <span className="-mb-[0.14em] inline-block overflow-hidden pb-[0.14em] align-bottom leading-[1.1] whitespace-nowrap">
               {[...word].map((ch, c) => (
                 <span
                   key={c}
