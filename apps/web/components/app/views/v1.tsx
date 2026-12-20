@@ -9,7 +9,7 @@ import { sha256Hex } from "@/lib/crypto";
 import { formatDateTime, formatNumber, formatRupiah } from "@/lib/format";
 import { Button, Card, inputClass, cx } from "@/components/ui";
 import { useCycleCtx } from "../cycle-shell";
-import { HashBadge, Notice, PageHeader, RoleGate, useAction } from "../kit";
+import { ContentLoading, HashBadge, Notice, PageHeader, RoleGate, useAction } from "../kit";
 
 export function V1View() {
   const { id, cycle, role, can, isSandbox, refresh } = useCycleCtx();
@@ -43,12 +43,25 @@ export function V1View() {
     setCheck(hash === cycle.v1Hash ? "ok" : "fail");
   };
 
+  const header = (
+    <PageHeader
+      kicker="Hasil Suara Warga"
+      title={locked ? "Hasil pilihan warga sudah dikunci aman" : "Kunci hasil pemungutan suara warga"}
+    />
+  );
+
+  if (locked && v1Q.isPending) {
+    return (
+      <>
+        {header}
+        <ContentLoading />
+      </>
+    );
+  }
+
   return (
     <>
-      <PageHeader
-        kicker="Hasil Suara Warga"
-        title={locked ? "Hasil pilihan warga sudah dikunci aman" : "Kunci hasil pemungutan suara warga"}
-      />
+      {header}
 
       <div className="gutter flex flex-col gap-6 py-6">
         {locked && v1 ? (

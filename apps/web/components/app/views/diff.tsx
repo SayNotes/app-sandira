@@ -37,7 +37,7 @@ import { formatDateTime, formatNumber, formatPct, formatRupiah, formatRupiahShor
 import { Button, ButtonLink, Card, DIFF_STYLE, Field, StatusChip, inputClass, cx } from "@/components/ui";
 import { useCycleCtx } from "../cycle-shell";
 import { useGuide } from "../guide";
-import { Drawer, EmptyState, HashBadge, Notice, PageHeader, useAction } from "../kit";
+import { ContentLoading, Drawer, EmptyState, HashBadge, Notice, PageHeader, useAction } from "../kit";
 import { AuditorGuide, ReasonGuide } from "./diff-guide";
 
 type Filter = DiffStatus | "ALL" | "PENDING" | "NEEDS_REASON";
@@ -81,13 +81,29 @@ export function DiffView() {
     window.history.replaceState(null, "", `${window.location.pathname}${next.size ? `?${next}` : ""}`);
   };
 
+  // Segel & nomor revisi sudah ada di ringkasan desa. Kepala halaman tampil utuh sejak awal, jadi tidak bertambah tinggi
+  // dan mendorong isi di bawahnya saat baris perbandingan selesai dimuat.
+  const header = (
+    <PageHeader
+      kicker="Perbandingan Anggaran"
+      title="Usulan warga dibanding anggaran akhir desa"
+      actions={
+        <>
+          <HashBadge hash={cycle.v1Hash} label="Segel Suara" />
+          <HashBadge hash={cycle.v2Hash} label={`Segel Anggaran ke-${cycle.v2Revision}`} />
+          <Button variant="outline" size="sm" onClick={() => void apiDownload(`/api/cycles/${id}/diff/export.csv`, `sandira-perbandingan-${id.slice(0, 8)}-v${cycle.v2Revision}.csv`)}>
+            <Download className="size-4" /> Unduh Tabel (CSV)
+          </Button>
+        </>
+      }
+    />
+  );
+
   if (diffQ.isPending && (cycle.status === "DIFFED" || cycle.status === "PUBLISHED")) {
     return (
       <>
-        <PageHeader kicker="Perbandingan Anggaran" title="Usulan warga dibanding anggaran akhir desa" />
-        <div className="gutter py-8">
-          <div className="h-96 animate-pulse rounded-2xl bg-line/40" />
-        </div>
+        {header}
+        <ContentLoading />
       </>
     );
   }
@@ -125,23 +141,9 @@ export function DiffView() {
     f === "ALL" ? allRows.length : f === "PENDING" ? summary.pendingReview : f === "NEEDS_REASON" ? summary.missingReason : summary.counts[f];
   const openRow = allRows.find((r) => r.id === openId) ?? null;
 
-  const exportCsv = () => apiDownload(`/api/cycles/${id}/diff/export.csv`, `sandira-perbandingan-${id.slice(0, 8)}-v${data.revision}.csv`);
-
   return (
     <>
-      <PageHeader
-        kicker="Perbandingan Anggaran"
-        title="Usulan warga dibanding anggaran akhir desa"
-        actions={
-          <>
-            <HashBadge hash={data.v1Hash} label="Segel Suara" />
-            <HashBadge hash={data.v2Hash} label={`Segel Anggaran ke-${data.revision}`} />
-            <Button variant="outline" size="sm" onClick={() => void exportCsv()}>
-              <Download className="size-4" /> Unduh Tabel (CSV)
-            </Button>
-          </>
-        }
-      />
+      {header}
 
       <div className="gutter flex flex-col gap-6 py-6">
         <div className="grid gap-4 lg:grid-cols-12">

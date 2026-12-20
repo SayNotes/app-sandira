@@ -111,7 +111,7 @@ export function VerifyIndexView() {
       <section className="gutter pb-16">
         <h2 className="text-lg font-bold">Berita Acara desa yang sudah terbit</h2>
         {regions.isPending ? (
-          <div className="mt-4 h-24 animate-pulse rounded-2xl bg-line/50" />
+          <div key="memuat" className="mt-4 h-24 animate-pulse rounded-2xl bg-line/50" />
         ) : published.length === 0 ? (
           <Card className="mt-4 flex flex-col items-start gap-3 p-6 sm:flex-row sm:items-center sm:justify-between">
             <p className="text-sm text-muted">Belum ada desa yang menerbitkan Berita Acara resmi saat ini. Anda bisa mencoba membuat dan mengecek Berita Acara melalui mode simulasi.</p>

@@ -125,6 +125,19 @@ export function PageHeader({ kicker, title, actions, children }: { kicker?: Reac
   );
 }
 
+/**
+ * Kerangka setinggi layar di bawah PageHeader, ditampilkan sampai semua data isinya siap. Kalau isi muncul bertahap,
+ * bagian yang tampil duluan terdorong turun oleh yang menyusul. Komponen sendiri (bukan <div> di tempat) supaya elemen
+ * yang berdenyut tidak dipakai ulang React sebagai wadah isi; itu pun dihitung browser sebagai lompatan.
+ */
+export function ContentLoading() {
+  return (
+    <div className="gutter py-6" aria-busy="true">
+      <div className="h-[80svh] animate-pulse rounded-[var(--radius-card)] bg-line/40" />
+    </div>
+  );
+}
+
 /* ------------------------------------------------------- pemberitahuan */
 
 export function Notice({ tone = "info", title, children, action, className }: { tone?: "info" | "warn" | "lock" | "ok" | "error"; title: ReactNode; children?: ReactNode; action?: ReactNode; className?: string }) {

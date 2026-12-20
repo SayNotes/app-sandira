@@ -12,7 +12,7 @@ import { formatDateTime, formatRupiahShort } from "@/lib/format";
 import { Button, ButtonLink, Card, cx } from "@/components/ui";
 import { useCycleCtx } from "../cycle-shell";
 import { useGuide } from "../guide";
-import { Drawer, HashBadge, Notice, PageHeader, RoleGate, useAction } from "../kit";
+import { ContentLoading, Drawer, HashBadge, Notice, PageHeader, RoleGate, useAction } from "../kit";
 import { VotingGuide } from "./voting-guide";
 
 const SCALE_STEPS = [1, 2, 3, 4, 5] as const;
@@ -113,9 +113,21 @@ export function VotingView() {
   const matrixTotal = quota > 0 ? quota : 100;
   const matrixRows = Math.ceil(matrixTotal / 10);
 
+  const header = <PageHeader kicker="Pemilihan usulan warga" title="Pilih usulan yang paling dibutuhkan desa" />;
+
+  // Tanpa menunggu keduanya, panel poin (di HP letaknya di bawah daftar) sempat terlihat lalu terdorong jauh ke bawah.
+  if (proposalsQ.isPending || (isWarga && ballotQ.isPending)) {
+    return (
+      <>
+        {header}
+        <ContentLoading />
+      </>
+    );
+  }
+
   return (
     <>
-      <PageHeader kicker="Pemilihan usulan warga" title="Pilih usulan yang paling dibutuhkan desa" />
+      {header}
 
       <div
         className="gutter grid grid-cols-1 items-start gap-6 pt-6 pb-8 lg:grid-cols-[minmax(0,1fr)_23rem] xl:grid-cols-[minmax(0,1fr)_24.5rem]"

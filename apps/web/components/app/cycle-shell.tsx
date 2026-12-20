@@ -273,12 +273,13 @@ function ShellInner({ id, children }: { id: string; children: ReactNode }) {
   const cycle = cycleQ.data ?? null;
   // Di HP tab tidak muat semua: geser deretannya supaya tab yang sedang dibuka selalu terlihat.
   const navRef = useRef<HTMLElement>(null);
-  const tabsReady = !!cycle && !loading;
+  const ready = !!cycle && !loading;
+  const waiting = !ready && !cycleQ.isError;
   useEffect(() => {
     const nav = navRef.current;
     const tab = nav?.querySelector<HTMLElement>("[aria-current='page']");
     if (nav && tab) nav.scrollTo({ left: tab.offsetLeft - (nav.clientWidth - tab.offsetWidth) / 2 });
-  }, [pathname, sessionRole, tabsReady]);
+  }, [pathname, sessionRole, ready]);
   const name = session.userName ?? ROLE_LABELS[sessionRole];
   const ownSandbox = isSandbox && session.cycleId === id;
   // Sesi sandbox & token warga terikat ke satu siklus; di siklus lain mereka hanya publik.
@@ -342,10 +343,9 @@ function ShellInner({ id, children }: { id: string; children: ReactNode }) {
         </nav>
       </div>
 
-      {/* Menunggu sesi juga, supaya muncul bersamaan dengan isi halaman dan tidak mendorongnya turun. */}
-      {cycle && !loading && isDemoRegion(cycle.region.name, cycle.region.district) ? <DemoStrip /> : null}
+      {ready && isDemoRegion(cycle.region.name, cycle.region.district) ? <DemoStrip /> : null}
 
-      {boundElsewhere ? (
+      {boundElsewhere && !waiting ? (
         <div className="gutter flex flex-col gap-1 border-b border-line bg-cloud py-2.5 sm:flex-row sm:items-center sm:gap-3 text-sm text-muted print:hidden">
           <p className="min-w-0 flex-1">
             {isSandbox ? "Halaman ini bukan bagian dari simulasi Anda." : "Kartu kode Anda terdaftar di desa lain."} Di sini Anda hanya bisa melihat-lihat.
@@ -358,7 +358,7 @@ function ShellInner({ id, children }: { id: string; children: ReactNode }) {
         </div>
       ) : null}
 
-      {ownSandbox ? (
+      {ownSandbox && !waiting ? (
         <div className="gutter flex items-center gap-3 border-b border-sky/15 bg-sky-50 py-2.5 text-sm text-sky-900 print:hidden">
           <span className="rounded-full bg-sky px-2 py-0.5 text-xs font-bold tracking-wider text-white uppercase">Latihan</span>
           <p className="min-w-0 flex-1">
@@ -372,8 +372,9 @@ function ShellInner({ id, children }: { id: string; children: ReactNode }) {
         </div>
       ) : null}
 
-      {/* Minimal setinggi layar dikurangi header, supaya footer tidak ikut bergeser saat isi halaman selesai dimuat. */}
-      <div className="min-h-[calc(100svh-7rem)] flex-1 print:min-h-0">
+      {/* `key`: ketiga pita di atas dan isi halaman menggantikan kerangka sekaligus, jadi pita tidak mendorong isinya turun.
+          Minimal setinggi layar dikurangi header, supaya footer tidak ikut bergeser saat isi halaman selesai dimuat. */}
+      <div key={waiting ? "memuat" : "isi"} className="min-h-[calc(100svh-7rem)] flex-1 print:min-h-0">
         {cycleQ.isError ? (
           <div className="gutter py-24 text-center">
             <p className="text-2xl font-bold">Data anggaran desa tidak ditemukan</p>
@@ -382,7 +383,7 @@ function ShellInner({ id, children }: { id: string; children: ReactNode }) {
               Buka simulasi
             </ButtonLink>
           </div>
-        ) : !cycle || loading ? (
+        ) : !ready ? (
           <ShellLoading />
         ) : (
           <CycleCtx.Provider
