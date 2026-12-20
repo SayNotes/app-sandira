@@ -291,7 +291,7 @@ function ShellInner({ id, children }: { id: string; children: ReactNode }) {
       <div data-guide-header className="sticky top-0 z-40 border-b border-line bg-white/95 print:hidden">
         <div className="gutter flex h-16 items-center justify-between gap-2 sm:gap-4">
           <div className="flex min-w-0 items-center gap-2.5 sm:gap-4">
-            <Link href="/" className="flex shrink-0 items-center gap-2.5 font-bold tracking-tight">
+            <Link href="/" aria-label="Sandira, beranda" className="flex shrink-0 items-center gap-2.5 font-bold tracking-tight">
               <LogoMark /> <span className="hidden sm:inline">Sandira</span>
             </Link>
             <span className="hidden h-6 w-px bg-line sm:block" />
@@ -374,7 +374,7 @@ function ShellInner({ id, children }: { id: string; children: ReactNode }) {
 
       {/* `key`: ketiga pita di atas dan isi halaman menggantikan kerangka sekaligus, jadi pita tidak mendorong isinya turun.
           Minimal setinggi layar dikurangi header, supaya footer tidak ikut bergeser saat isi halaman selesai dimuat. */}
-      <div key={waiting ? "memuat" : "isi"} className="min-h-[calc(100svh-7rem)] flex-1 print:min-h-0">
+      <main key={waiting ? "memuat" : "isi"} className="min-h-[calc(100svh-7rem)] flex-1 print:min-h-0">
         {cycleQ.isError ? (
           <div className="gutter py-24 text-center">
             <p className="text-2xl font-bold">Data anggaran desa tidak ditemukan</p>
@@ -400,7 +400,7 @@ function ShellInner({ id, children }: { id: string; children: ReactNode }) {
             {children}
           </CycleCtx.Provider>
         )}
-      </div>
+      </main>
       <CompactFooter />
     </div>
   );
