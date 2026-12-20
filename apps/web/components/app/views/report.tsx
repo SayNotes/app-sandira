@@ -399,7 +399,7 @@ export function ReportSheet({ data }: { data: SheetData }) {
             const b = r.v2;
             const reason = r.reason;
             return (
-              <tr key={r.id} className="border-b border-line align-top">
+              <tr key={r.id} className="break-inside-avoid border-b border-line align-top">
                 <td className="num py-1.5 pr-2 text-muted">{i + 1}</td>
                 <td className="py-1.5 pr-2">{a ? <>#{a.rank} {a.title} <span className="num text-muted">({formatRupiahShort(a.budget)})</span></> : <span className="text-muted">—</span>}</td>
                 <td className="py-1.5 pr-2">{b ? <>{b.title} <span className="num text-muted">({formatRupiahShort(b.budget)})</span></> : <span className="text-muted">—</span>}</td>
@@ -419,7 +419,7 @@ export function ReportSheet({ data }: { data: SheetData }) {
         </p>
       ) : null}
 
-      <section className="mt-5 grid grid-cols-[1fr_auto] gap-5 rounded-lg border border-line p-3">
+      <section className="mt-5 grid break-inside-avoid grid-cols-[1fr_auto] gap-5 rounded-lg border border-line p-3">
         <div className="min-w-0">
           <p className="text-[9px] font-bold tracking-wider uppercase">Kode Segel Keaslian Dokumen</p>
           <dl className="mt-1.5 grid grid-cols-[7.5rem_1fr] gap-x-2 gap-y-0.5 font-mono text-[8.5px] break-all">
@@ -441,21 +441,24 @@ export function ReportSheet({ data }: { data: SheetData }) {
         </div>
       </section>
 
-      <section className="mt-6 grid grid-cols-3 gap-6 text-center text-[9.5px]">
-        {(["ADMIN", "AUDITOR", "PERANGKAT"] as const).map((r) => (
-          <div key={r}>
-            <p className="text-muted">{r === "AUDITOR" ? "Mengetahui," : r === "ADMIN" ? "Diterbitkan oleh," : "Disusun oleh,"}</p>
-            <p className="font-semibold">{ROLE_LABELS[r]}</p>
-            <div className="mx-auto mt-10 w-4/5 border-b border-ink/60" />
-            <p className="mt-1 text-muted">nama &amp; tanda tangan</p>
-          </div>
-        ))}
-      </section>
+      {/* Tanda tangan tidak boleh terbelah dua halaman. Jaraknya padding, bukan margin, supaya tetap ada di awal halaman baru. */}
+      <div className="break-inside-avoid pt-6 print:pt-[14mm]">
+        <section className="grid grid-cols-3 gap-6 text-center text-[9.5px]">
+          {(["ADMIN", "AUDITOR", "PERANGKAT"] as const).map((r) => (
+            <div key={r}>
+              <p className="text-muted">{r === "AUDITOR" ? "Mengetahui," : r === "ADMIN" ? "Diterbitkan oleh," : "Disusun oleh,"}</p>
+              <p className="font-semibold">{ROLE_LABELS[r]}</p>
+              <div className="mx-auto mt-10 w-4/5 border-b border-ink/60" />
+              <p className="mt-1 text-muted">nama &amp; tanda tangan</p>
+            </div>
+          ))}
+        </section>
 
-      <footer className="mt-6 flex justify-between border-t border-line pt-2 text-[8.5px] text-muted">
-        <span>Dihasilkan otomatis oleh Sandira{report ? ` · ${formatDateTime(report.generatedAt)}` : ""}</span>
-        <span>Usulan warga bersumber dari Musrenbang {data.year}</span>
-      </footer>
+        <footer className="mt-6 flex justify-between border-t border-line pt-2 text-[8.5px] text-muted">
+          <span>Dihasilkan otomatis oleh Sandira{report ? ` · ${formatDateTime(report.generatedAt)}` : ""}</span>
+          <span>Usulan warga bersumber dari Musrenbang {data.year}</span>
+        </footer>
+      </div>
     </article>
   );
 }

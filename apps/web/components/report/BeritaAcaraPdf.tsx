@@ -50,6 +50,7 @@ const styles = StyleSheet.create({
   },
   docTitle: {
     fontSize: 15,
+    lineHeight: 1.2,
     fontFamily: "Helvetica-Bold",
     color: "#111827",
   },
@@ -132,6 +133,7 @@ const styles = StyleSheet.create({
   },
   kpiValue: {
     fontSize: 13,
+    lineHeight: 1.3,
     fontFamily: "Helvetica-Bold",
     marginTop: 2,
     color: "#111827",
@@ -219,6 +221,11 @@ const styles = StyleSheet.create({
     fontFamily: "Courier",
     color: "#111827",
     marginTop: 1,
+  },
+  // react-pdf mengalikan lineHeight dengan fontSize lagi setiap kali halaman ditata ulang. Pada teks dengan `render`
+  // nilainya membengkak sampai seluruh kaki halaman (termasuk QR) terdorong keluar kertas; nol tetap nol.
+  footerPageInfo: {
+    lineHeight: 0,
   },
   qrImage: {
     width: 62,
@@ -465,7 +472,7 @@ export function BeritaAcaraPdfDocument({
             </Text>
             <Text style={styles.footerMono}>{verificationUrl}</Text>
             <Text
-              style={styles.footerMono}
+              style={[styles.footerMono, styles.footerPageInfo]}
               render={({ pageNumber, totalPages }) =>
                 `Kode Segel Laporan: ${shortenHash(reportHash, 12, 8)} · Halaman ${pageNumber} dari ${totalPages}${isDemo ? ` · ${DEMO_DATA_LABEL}` : ""}`
               }

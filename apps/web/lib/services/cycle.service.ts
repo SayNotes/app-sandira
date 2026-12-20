@@ -17,6 +17,7 @@ import {
 import {
   and,
   asc,
+  auditLog,
   ballotSubmissions,
   budgetCycles,
   count,
@@ -210,6 +211,17 @@ export async function getCycleSummaryById(cycleId: string) {
     .from(ballotSubmissions)
     .where(eq(ballotSubmissions.cycleId, cycleId));
 
+  // Setelah hasil suara dikunci, jumlah pemilih resmi adalah angka yang ikut tersegel di catatan V1_LOCKED,
+  // sama dengan halaman Hasil Suara dan PDF Berita Acara.
+  const [lockLog] = cycle.v1Hash
+    ? await db
+        .select({ payload: auditLog.payload })
+        .from(auditLog)
+        .where(and(eq(auditLog.cycleId, cycleId), eq(auditLog.action, "V1_LOCKED")))
+        .limit(1)
+    : [];
+  const sealedBallotCount = lockLog?.payload?.ballotCount;
+
   const [tokenCountRow] = await db
     .select({ total: count() })
     .from(voterTokens)
@@ -251,7 +263,7 @@ export async function getCycleSummaryById(cycleId: string) {
     createdAt: cycle.createdAt.toISOString(),
     stats: {
       proposalCount: Number(propCountRow?.total ?? 0),
-      ballotCount: Number(ballotCountRow?.total ?? 0),
+      ballotCount: typeof sealedBallotCount === "number" ? sealedBallotCount : Number(ballotCountRow?.total ?? 0),
       tokenCount: Number(tokenCountRow?.total ?? 0),
     },
     reports: latestReports.map((r) => ({
