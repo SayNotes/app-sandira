@@ -6,6 +6,7 @@ import { CATEGORY_LABELS } from "@sandira/shared/enums";
 import { apiDownload, apiSend } from "@/lib/api/client";
 import { useBallot, useLeaderboard, useV1 } from "@/lib/api/hooks";
 import { sha256Hex } from "@/lib/crypto";
+import { isDemoRegion } from "@/lib/demo";
 import { formatDateTime, formatNumber, formatRupiah } from "@/lib/format";
 import { Button, Card, inputClass, cx } from "@/components/ui";
 import { useCycleCtx } from "../cycle-shell";
@@ -146,7 +147,10 @@ export function V1View() {
                   {receiptResult ? "Tercatat! Suara keluarga Anda sudah masuk dalam perhitungan resmi." : "Kode ini belum ditemukan dalam daftar hasil suara yang dikunci."}
                 </p>
               ) : null}
-              <p className="mt-5 text-xs text-muted">{formatNumber(v1.snapshot.receipts.length)} tanda terima suara keluarga tercatat resmi.</p>
+              {/* Suara desa contoh sebagian besar data jadi, tanpa surat suara satu per satu. Jumlahnya tidak akan cocok dengan "Keluarga memilih". */}
+              {isDemoRegion(cycle.region.name, cycle.region.district) ? null : (
+                <p className="mt-5 text-xs text-muted">{formatNumber(v1.snapshot.receipts.length)} tanda terima suara keluarga tercatat resmi.</p>
+              )}
             </Card>
           </div>
         ) : locked ? (
