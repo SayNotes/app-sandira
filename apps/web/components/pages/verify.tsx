@@ -14,7 +14,9 @@ import type { AuditPage, ReportVerify } from "@/lib/api/types";
 import { verifyChain, type ChainVerification } from "@/lib/chain";
 import { sha256Hex } from "@/lib/crypto";
 import { DESA_PHOTOS } from "@/lib/media";
+import { isDemoRegion } from "@/lib/demo";
 import { formatDateTime, formatPct, formatRupiahShort } from "@/lib/format";
+import { DemoLabel, DemoStrip } from "@/components/demo-label";
 import { ButtonLink, Card, inputLargeClass, cx } from "@/components/ui";
 import { HashBadge } from "@/components/app/kit";
 import { OUTCOME_COPY } from "@/components/app/views/report";
@@ -116,6 +118,7 @@ export function VerifyIndexView() {
                   {c.regionName} · {c.year}
                 </p>
                 <p className="text-xs text-muted">Kesesuaian usulan warga {c.alignmentScore !== null ? formatPct(c.alignmentScore) : "—"}</p>
+                {isDemoRegion(c.regionName, c.district) ? <DemoLabel className="text-xs text-ink-soft" /> : null}
                 <span className="mt-2 flex items-center gap-1 text-sm font-semibold text-sky-700">
                   Lihat Berita Acara <ArrowRight className="size-4 transition group-hover:translate-x-1" />
                 </span>
@@ -222,6 +225,7 @@ export function VerifyReportView({ rid, h }: { rid: string; h: string | null }) 
 
   return (
     <div className="pb-16">
+      {isDemoRegion(reportData.payload.regionName, reportData.payload.district) ? <DemoStrip /> : null}
       <section className={cx("transition-colors", o ? o.tone.split(" ").filter((c) => c.startsWith("bg-") || c.startsWith("text-")).join(" ") : "bg-cloud")}>
         <div className="gutter flex flex-col gap-6 py-12 md:flex-row md:items-center md:py-16">
           <span className="flex size-20 shrink-0 items-center justify-center rounded-3xl bg-white/70 ring-1 ring-current/15">

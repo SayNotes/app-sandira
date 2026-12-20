@@ -20,6 +20,7 @@ import {
   formatRupiahDelta,
   shortenHash,
 } from "@/lib/format";
+import { DEMO_DATA_LABEL, isDemoRegion } from "@/lib/demo";
 import type { StoredReportPayload } from "@/lib/services/report.service";
 
 const styles = StyleSheet.create({
@@ -69,6 +70,15 @@ const styles = StyleSheet.create({
     fontSize: 8,
     color: "#4B5563",
     marginTop: 2,
+  },
+  demoTag: {
+    fontFamily: "Helvetica-Bold",
+    fontSize: 8.5,
+    color: "#0B1F33",
+    backgroundColor: "#EEF7FC",
+    paddingVertical: 2,
+    paddingHorizontal: 5,
+    marginBottom: 4,
   },
   sectionTitle: {
     fontSize: 10.5,
@@ -242,6 +252,7 @@ export function BeritaAcaraPdfDocument({
   verificationUrl: string;
 }) {
   const { diffSummary } = payload;
+  const isDemo = isDemoRegion(payload.regionName, payload.district);
 
   return (
     <Document
@@ -261,6 +272,7 @@ export function BeritaAcaraPdfDocument({
             </Text>
           </View>
           <View style={styles.metaRight}>
+            {isDemo ? <Text style={styles.demoTag}>{DEMO_DATA_LABEL}</Text> : null}
             <Text style={styles.metaMono}>{payload.reportNumber}</Text>
             <Text style={styles.metaSmall}>Diterbitkan: {formatDateTimeWib(generatedAt)}</Text>
             <Text style={styles.metaSmall}>Nomor Cek: {reportId.slice(0, 8)}</Text>
@@ -455,7 +467,7 @@ export function BeritaAcaraPdfDocument({
             <Text
               style={styles.footerMono}
               render={({ pageNumber, totalPages }) =>
-                `Kode Segel Laporan: ${shortenHash(reportHash, 12, 8)} · Halaman ${pageNumber} dari ${totalPages}`
+                `Kode Segel Laporan: ${shortenHash(reportHash, 12, 8)} · Halaman ${pageNumber} dari ${totalPages}${isDemo ? ` · ${DEMO_DATA_LABEL}` : ""}`
               }
             />
           </View>

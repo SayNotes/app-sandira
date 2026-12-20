@@ -1,4 +1,5 @@
 import type { Category, ItemKind, ReasonTag, RegionType } from "@sandira/shared";
+import { CASE_REGIONS, type CaseSlug } from "./regions";
 
 export interface SeedProposalDef {
   code: string;
@@ -30,7 +31,7 @@ export interface SeedV2ItemDef {
 }
 
 export interface CaseStudyDefinition {
-  slug: "sukamaju-2026" | "tembalang-2026" | "wanasari-2026";
+  slug: CaseSlug;
   badge: string;
   headline: string;
   summary: string;
@@ -83,10 +84,7 @@ export const CASE_STUDIES: readonly CaseStudyDefinition[] = [
     summary:
       "Dua usulan penting warga dicoret, biaya jalan tani dipotong separuh, muncul dua kegiatan baru Rp380 juta, dan satu kegiatan air bersih perlu dicek BPD.",
     region: {
-      name: "Desa Sukamaju",
-      type: "DESA",
-      district: "Kec. Boja",
-      regency: "Kab. Kendal",
+      ...CASE_REGIONS["sukamaju-2026"],
       ceilingBudget: 1_850_000_000,
     },
     year: 2026,
@@ -364,10 +362,7 @@ export const CASE_STUDIES: readonly CaseStudyDefinition[] = [
     summary:
       "Contoh kelurahan yang tertib: hampir semua usulan warga masuk ke anggaran akhir sesuai musyawarah, tanpa tambahan kegiatan mendadak.",
     region: {
-      name: "Kelurahan Tembalang",
-      type: "KELURAHAN",
-      district: "Kec. Tembalang",
-      regency: "Kota Semarang",
+      ...CASE_REGIONS["tembalang-2026"],
       ceilingBudget: 1_500_000_000,
     },
     year: 2026,
@@ -604,10 +599,7 @@ export const CASE_STUDIES: readonly CaseStudyDefinition[] = [
     summary:
       "Nama kegiatan di anggaran ditulis berbeda oleh kantor desa dan ada kegiatan serupa di RW berbeda (RW 02 vs RW 06), sehingga perlu dicek bersama BPD.",
     region: {
-      name: "Desa Wanasari",
-      type: "DESA",
-      district: "Kec. Suruh",
-      regency: "Kab. Semarang",
+      ...CASE_REGIONS["wanasari-2026"],
       ceilingBudget: 1_650_000_000,
     },
     year: 2026,

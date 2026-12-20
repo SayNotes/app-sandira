@@ -10,6 +10,7 @@ import { apiDownload, apiGet, apiSend } from "@/lib/api/client";
 import { useDiff } from "@/lib/api/hooks";
 import type { ReportCreated, ReportVerify } from "@/lib/api/types";
 import { useQuery } from "@tanstack/react-query";
+import { DEMO_DATA_LABEL, isDemoRegion } from "@/lib/demo";
 import { formatDate, formatDateTime, formatPct, formatRupiah, formatRupiahShort, formatSignedPct } from "@/lib/format";
 import { Button, ButtonLink, Card, cx } from "@/components/ui";
 import { LogoMark } from "@/components/brand";
@@ -107,7 +108,6 @@ export function ReportView() {
         rows: data.rows,
         chainHeadHash: report?.chainHeadHash ?? null,
         report: report ? { id: report.id, number: report.reportNumber, hash: report.reportHash, generatedAt: report.generatedAt } : null,
-        sandbox: cycle.region.isSandbox,
       }
     : null;
 
@@ -288,7 +288,6 @@ export interface SheetData {
   rows: DiffRowViewDto[];
   chainHeadHash: string | null;
   report: { id: string; number: string; hash: string; generatedAt: string } | null;
-  sandbox: boolean;
 }
 
 /** Ubah payload Berita Acara dari server menjadi data lembar cetak. */
@@ -310,7 +309,6 @@ export function sheetFromReport(v: ReportVerify): SheetData | null {
     rows: r.payload.rows as DiffRowViewDto[],
     chainHeadHash: r.chainHeadHash,
     report: { id: r.id, number: r.reportNumber, hash: r.reportHash, generatedAt: r.generatedAt },
-    sandbox: false,
   };
 }
 
@@ -350,7 +348,7 @@ export function ReportSheet({ data }: { data: SheetData }) {
           </p>
         </div>
         <div className="text-right">
-          {data.sandbox ? <p className="rounded bg-sky-50 px-2 py-0.5 text-[9px] font-bold tracking-wider text-sky-800 uppercase">Simulasi · Data Latihan</p> : null}
+          {isDemoRegion(data.regionName, data.district) ? <p className="rounded bg-sky-50 px-2 py-0.5 text-[9px] font-bold tracking-wider text-sky-800 uppercase">{DEMO_DATA_LABEL}</p> : null}
           <p className="mt-1 font-mono text-[10px] text-muted">{report?.number ?? "BELUM DITERBITKAN"}</p>
         </div>
       </header>

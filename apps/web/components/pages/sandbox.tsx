@@ -12,6 +12,7 @@ import { apiSend } from "@/lib/api/client";
 import { launchSandbox, SANDBOX_ROLES, useLaunchPractice, useSession } from "@/lib/api/hooks";
 import { CASE_PHOTOS, PHOTOS } from "@/lib/media";
 import { formatNumber, formatRupiahShort } from "@/lib/format";
+import { DemoLabel } from "@/components/demo-label";
 import { Button, cx } from "@/components/ui";
 import { ROLE_HINTS } from "@/components/app/cycle-shell";
 import { useAction } from "@/components/app/kit";
@@ -95,9 +96,8 @@ export function SandboxView({ initialCase }: { initialCase: CaseSlug | null }) {
               <br />
               tanpa daftar akun.
             </h1>
-            <p className="mt-4 max-w-xl text-base text-white/80">
-              Data di halaman ini hanya contoh latihan sehingga Anda bebas menekan tombol apa saja tanpa takut mengubah data desa asli.
-            </p>
+            <DemoLabel className="mt-7 rounded-full bg-white px-3.5 py-1.5 text-sm text-ink" />
+            <p className="mt-4 max-w-xl text-base text-white/80">Anda bebas menekan tombol apa saja tanpa takut mengubah data desa asli.</p>
             <Button variant="primary" size="lg" className="mt-6" onClick={() => void practiceVoting()} disabled={!!busy || !sandboxEnabled}>
               {busy === "practice" ? <Loader2 className="size-5 animate-spin" /> : null} Mulai latihan terpandu <ArrowRight className="size-5" />
             </Button>
@@ -107,7 +107,10 @@ export function SandboxView({ initialCase }: { initialCase: CaseSlug | null }) {
       </section>
 
       <section className="gutter mt-10">
-        <StepTitle n={1} title="Pilih contoh desa" />
+        <div className="flex flex-wrap items-center justify-between gap-x-6 gap-y-2">
+          <StepTitle n={1} title="Pilih contoh desa" />
+          <DemoLabel className="text-sm text-ink-soft" />
+        </div>
         <div className="mt-5 grid gap-4 lg:grid-cols-3">
           {CASE_STUDIES.map((c) => {
             const active = c.slug === slug;

@@ -22,6 +22,7 @@ import { AERIAL_VIDEO, ALUR_PHOTOS, CASE_PHOTOS, DESA_PHOTOS } from "@/lib/media
 import { getAppBaseUrl } from "@/lib/env";
 import { caseSnapshot, type CaseSlug } from "@/lib/case-snapshot";
 import { formatPct, formatRupiah, formatRupiahShort } from "@/lib/format";
+import { DemoLabel } from "@/components/demo-label";
 import { ButtonLink, Card, Eyebrow, SectionCurve, SectionTitle, cx } from "@/components/ui";
 import { DemoVideo } from "./demo-video";
 import { DiffSimulation, type SimulationRow } from "./diff-simulation";
@@ -274,6 +275,7 @@ export function CaseStudiesSection() {
         title="Tiga contoh desa, tiga cerita anggaran."
         className="max-w-3xl"
       />
+      <DemoLabel className="mx-auto mt-5 text-sm text-white/85" />
       {/* HP dan tablet: digeser ke samping, kartu berikutnya mengintip di tepi. Mulai lg: tiga kolom. */}
       <div className="no-scrollbar -mx-5 mt-7 flex snap-x snap-mandatory scroll-px-5 gap-3 overflow-x-auto px-5 pb-1 md:-mx-8 md:mt-10 md:scroll-px-8 md:px-8 lg:mx-0 lg:grid lg:snap-none lg:grid-cols-3 lg:gap-5 lg:overflow-visible lg:px-0 lg:pb-0">
         {slugs.map((slug) => {

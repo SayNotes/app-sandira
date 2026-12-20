@@ -12,8 +12,10 @@ import { apiSend } from "@/lib/api/client";
 import { useAdminStats, useRefreshCycle, useRegions, useSession } from "@/lib/api/hooks";
 import type { AdminCycleStats, PublicCycleItem } from "@/lib/api/types";
 import { adminTasks } from "@/lib/admin-tasks";
+import { isDemoRegion } from "@/lib/demo";
 import { PHOTOS, resolveCasePhoto } from "@/lib/media";
 import { formatDateTime, formatNumber, formatPct, formatRupiah, formatRupiahShort } from "@/lib/format";
+import { DemoLabel } from "@/components/demo-label";
 import { Button, ButtonLink, Card, CycleBadge, Field, inputClass, cx } from "@/components/ui";
 import { LogoMark } from "@/components/brand";
 import { EmptyState, useAction } from "@/components/app/kit";
@@ -298,6 +300,7 @@ function CycleRow({ cycle, stats, busy, run, refresh }: { cycle: PublicCycleItem
             <p className="text-xs text-muted">
               {[cycle.district, cycle.regency].filter(Boolean).join(", ")} · dana desa {formatRupiahShort(cycle.ceilingBudget)} · dibuat {formatDateTime(cycle.createdAt)}
             </p>
+            {isDemoRegion(cycle.regionName, cycle.district) ? <DemoLabel className="mt-1.5 text-xs text-ink-soft" /> : null}
           </div>
           <CycleBadge status={cycle.status} />
         </div>

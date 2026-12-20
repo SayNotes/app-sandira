@@ -23,8 +23,10 @@ import { errorMessage } from "@/lib/api/client";
 import { logout, SANDBOX_ROLES, useCycleSummary, useRefreshCycle, useRegions, useSession, useSwitchRole } from "@/lib/api/hooks";
 import type { CycleSummary } from "@/lib/api/types";
 import { can as canFor, type Capability } from "@/lib/api/access";
+import { isDemoRegion } from "@/lib/demo";
 import { MenuButton } from "@/components/site-menu";
 import { LogoMark } from "@/components/brand";
+import { DemoStrip } from "@/components/demo-label";
 import { ButtonLink, CycleBadge, cx } from "@/components/ui";
 import { GuideOpenButton, GuideProvider } from "./guide";
 import { ToastProvider, useToast } from "./kit";
@@ -321,6 +323,9 @@ function ShellInner({ id, children }: { id: string; children: ReactNode }) {
           })}
         </nav>
       </div>
+
+      {/* Menunggu sesi juga, supaya muncul bersamaan dengan isi halaman dan tidak mendorongnya turun. */}
+      {cycle && !loading && isDemoRegion(cycle.region.name, cycle.region.district) ? <DemoStrip /> : null}
 
       {boundElsewhere ? (
         <div className="gutter flex flex-col gap-1 border-b border-line bg-cloud py-2.5 sm:flex-row sm:items-center sm:gap-3 text-sm text-muted print:hidden">
