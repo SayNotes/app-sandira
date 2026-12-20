@@ -173,7 +173,7 @@ export function RoleSwitcher({ role, cycleId, isSandbox }: { role: AppRole; cycl
             </>
           ) : role === "PUBLIK" ? (
             <Link href="/masuk" role="menuitem" className="flex w-full items-center gap-3 rounded-xl px-3 py-2.5 text-sm font-semibold hover:bg-cloud">
-              <UserRound className="size-4 text-sky" /> Masuk sebagai warga atau pengurus desa
+              <UserRound className="size-4 text-sky" /> Masuk sebagai warga atau petugas desa
             </Link>
           ) : (
             <button type="button" role="menuitem" disabled={busy} onClick={() => void signOut()} className="flex w-full items-center gap-3 rounded-xl px-3 py-2.5 text-left text-sm font-semibold hover:bg-cloud disabled:opacity-60">

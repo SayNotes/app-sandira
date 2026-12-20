@@ -14,7 +14,7 @@ export async function requireRole(allowedRoles: readonly AppRole[]): Promise<Ses
   if (session.role === "PUBLIK") {
     throw new SandiraError(
       "AUTH_REQUIRED",
-      "Silakan masuk terlebih dahulu menggunakan kartu suara keluarga atau akun pengurus desa untuk melakukan ini.",
+      "Silakan masuk terlebih dahulu menggunakan kartu suara keluarga atau akun petugas desa untuk melakukan ini.",
     );
   }
 

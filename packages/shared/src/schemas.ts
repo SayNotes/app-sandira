@@ -204,6 +204,6 @@ export const createStaffUserSchema = z.object({
   regionId: z.string().uuid().optional().nullable(),
   name: z.string().trim().min(2).max(120),
   email: z.string().trim().email(),
-  password: z.string().min(8, "Kata sandi pengurus desa minimal 8 huruf atau angka."),
+  password: z.string().min(8, "Kata sandi petugas desa minimal 8 huruf atau angka."),
   role: z.enum(USER_ROLES),
 });

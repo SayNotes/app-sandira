@@ -117,7 +117,7 @@ export function LoginView({ initialToken, initialCycle = null, next, needsAdmin 
         </p>
 
         {needsAdmin ? (
-          <p className="mt-4 rounded-xl bg-sky-50 px-4 py-3 text-sm font-medium text-sky-900 ring-1 ring-sky/20">Halaman Pengurus Desa memerlukan akun pengurus utama (Admin). Silakan masuk memakai email pengurus.</p>
+          <p className="mt-4 rounded-xl bg-sky-50 px-4 py-3 text-sm font-medium text-sky-900 ring-1 ring-sky/20">Halaman ini khusus Pengurus Desa (Admin). Silakan masuk memakai email pengurus desa.</p>
         ) : null}
 
         <div role="tablist" aria-label="Cara masuk" className="mt-8 grid grid-cols-2 rounded-full bg-cloud p-1 ring-1 ring-line">

@@ -98,7 +98,7 @@ cp .env.example apps/web/.env
 # 3. Terapkan skema + trigger PL/pgSQL & kebijakan RLS ke database tersebut
 pnpm --filter @sandira/db exec tsx --env-file=../../apps/web/.env src/migrate.ts
 
-# 4. Isi 3 contoh desa, akun pengurus demo, & sampel CSV/XLSX
+# 4. Isi 3 contoh desa, akun petugas demo, & sampel CSV/XLSX
 pnpm --filter @sandira/seed-data exec tsx --env-file=../../apps/web/.env src/seed.ts
 
 # 5. Jalankan server pengembangan
@@ -140,7 +140,7 @@ Anda dapat langsung menekan tombol **Coba Simulasi** (`/sandbox`) tanpa login, a
 | `tembalang-2026` | **Kelurahan Tembalang 2026** | Pencocokan langsung lewat nomor usulan (`USL-2026-NNN`), hampir seluruh prioritas warga disetujui tanpa kegiatan tambahan baru di luar musyawarah. | Kesesuaian **96,32%** · Tanpa Kegiatan Baru |
 | `wanasari-2026` | **Desa Wanasari 2026** | Penulisan nama kegiatan di anggaran sangat berbeda dari bahasa warga, uji beda lokasi (`RW 02` vs `RW 06`), serta ≥ 3 kegiatan menunggu pemeriksaan BPD & pemasangan manual. | Kesesuaian **74,54%** · ≥ 3 Perlu Dicek BPD |
 
-### Akun Pengurus Desa Demo (`/masuk` → Tab "Saya petugas")
+### Akun Petugas Desa Demo (`/masuk` → Tab "Saya petugas")
 
 | Peran di Layar | Kode Peran | Email | Kata Sandi | Tugas Utama |
 | :--- | :---: | :--- | :--- | :--- |
@@ -167,7 +167,7 @@ Anda dapat langsung menekan tombol **Coba Simulasi** (`/sandbox`) tanpa login, a
 | :--- | :--- | :--- |
 | `/` | **Beranda** | Penjelasan visual 5 tahap, latihan langsung pembagian 100 poin suara, cuplikan perbandingan anggaran, & 3 kartu contoh desa. |
 | `/sandbox` | **Coba Simulasi** | Memulai ruang latihan terisolasi dalam 1 klik dengan pilihan contoh desa, tahap awal, dan peran. |
-| `/masuk` | **Masuk** | Masuk bagi warga (memakai kode Kartu Suara Keluarga 12 karakter) maupun pengurus desa (email & kata sandi). |
+| `/masuk` | **Masuk** | Masuk bagi warga (memakai kode Kartu Suara Keluarga 12 karakter) maupun petugas desa (email & kata sandi). |
 | `/c/[id]` | **Ringkasan Desa** | Kemajuan 5 tahap, panduan langkah berikutnya sesuai peran aktif, urutan suara teratas, ringkasan perbandingan, & catatan terbaru. |
 | `/c/[id]/usulan` | **Daftar Usulan** | Pencarian & penyaringan bidang kegiatan, tambah/ubah/hapus usulan sebelum pemilihan dibuka, serta perbandingan total biaya terhadap dana desa. |
 | `/c/[id]/voting` | **Pilih Usulan** | Pembagian 100 poin suara keluarga dengan tampilan sisa poin visual, urutan suara langsung, dan penerbitan kode tanda terima suara. |
@@ -298,7 +298,7 @@ Jalankan dari direktori utama repositori:
 | `pnpm test` | Menjalankan rangkaian pengujian unit & integrasi Vitest (`engine`, `db`, `seed-data`). |
 | `pnpm test:coverage` | Menjalankan Vitest beserta laporan cakupan kode V8 (`@sandira/engine` > 86%). |
 | `pnpm db:migrate` | Menerapkan migrasi tabel Drizzle, trigger PL/pgSQL, dan kebijakan RLS ke PGlite lokal, atau ke `DATABASE_URL` yang disetel di terminal. |
-| `pnpm db:seed` | Mengisi 3 contoh desa, akun pengurus demo, kartu suara, & sampel CSV/XLSX. Data yang sudah ada dilewati, tidak ditimpa. |
+| `pnpm db:seed` | Mengisi 3 contoh desa, akun petugas demo, kartu suara, & sampel CSV/XLSX. Data yang sudah ada dilewati, tidak ditimpa. |
 
 ---
 

@@ -347,7 +347,7 @@ const ROLES = [
     photo: DESA_PHOTOS.perawatanSaluran,
   },
   {
-    name: "Pengurus Utama",
+    name: "Pengurus Desa",
     who: "Pengelola sistem musyawarah anggaran di desa.",
     can: ["Membuka waktu pemilihan warga", "Mengunci hasil suara warga", "Mengumumkan laporan Berita Acara"],
     icon: Fingerprint,
